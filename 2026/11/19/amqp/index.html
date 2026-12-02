@@ -32,8 +32,14 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/queueDeclare.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/queueDeclareOk.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/queueBind.png">
+<meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/basicConsume.png">
+<meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/basicConsumeOk.png">
+<meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/basicGet.png">
+<meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/basicGetOk.png">
+<meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/basicGetEmpty.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/connectionClose.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/basicPublish.png">
+<meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/basicDeliver.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/contentHeader.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/contentHeader2.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/contentHeader3.png">
@@ -41,7 +47,7 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/contentBody.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/11/19/amqp/basicAck.png">
 <meta property="article:published_time" content="2026-11-19T12:59:01.000Z">
-<meta property="article:modified_time" content="2026-11-27T02:29:54.522Z">
+<meta property="article:modified_time" content="2026-12-02T09:22:51.571Z">
 <meta property="article:author" content="Ivan Chan">
 <meta property="article:tag" content="作业">
 <meta name="twitter:card" content="summary_large_image">
@@ -367,7 +373,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          6k 字
+          8.2k 字
         
       </span>
     
@@ -378,7 +384,7 @@
         
         
         
-          50 分钟
+          69 分钟
         
       </span>
     
@@ -437,7 +443,7 @@
                 
                 <p>本次需要使用 Python 包 <a target="_blank" rel="noopener" href="https://pypi.org/project/pika/"><code>pika</code></a>，用于与消息队列进行交互。</p>
 <h2 id="概念"><a href="#概念" class="headerlink" title="概念"></a>概念</h2><h3 id="技术选型"><a href="#技术选型" class="headerlink" title="技术选型"></a>技术选型</h3><p>消息队列的收发需要一定的协议约束。常见的应用层协议有 MQTT、AMQP、STOMP 等，其中 MQTT 广泛应用于 IoT 领域，软件开发一般使用 AMQP（RabbitMQ）或各产品自己的私有协议（如 Kafka 的二进制协议）。此处主要使用 AMQP 0-9-1。</p>
-<p>AMQP 0-9-1 自带 exchange&#x2F;queue&#x2F;binding，天然支持发布订阅模式，为后续开发提供便利。不少云厂商的消息服务（如 Azure Service Bus、Event Hubs）采用 AMQP 1.0；它没有 exchange&#x2F;queue&#x2F;binding 模型，路由需要自行实现。</p>
+<p>AMQP 0-9-1 自带 exchange&#x2F;queue&#x2F;binding，天然支持发布订阅模式，为后续开发提供便利。不少云厂商的消息服务（如 Azure Service Bus、Event Hubs）采用 AMQP 1.0；它这一层没有 exchange&#x2F;queue&#x2F;binding 模型，路由语义由各产品自行定义（如 Service Bus 的 topic&#x2F;subscription）。</p>
 <h3 id="帧结构"><a href="#帧结构" class="headerlink" title="帧结构"></a>帧结构</h3><p>在 TCP 网络编程中，读取包体一般按照如下的规则：读定长头 + 从头上读出 body 长度 + 按长度读 body + 拼成完整消息。</p>
 <table>
     <tbody>
@@ -612,8 +618,8 @@
 <p><img src="queueDeclare.png" srcset="/img/loading.gif" lazyload alt="queue.declare 抓包"></p>
 <p><code>queue.declare</code> 的参数如下</p>
 <ul>
-<li><code>Ticket</code> 已弃用，必须为 0</li>
-<li><code>Queue</code> 队列名</li>
+<li><code>ticket</code> 已弃用，必须为 0</li>
+<li><code>queue</code> 队列名（为空时由服务端生成）</li>
 <li>5 个 bit 位的含义如下<table>
 <thead>
 <tr>
@@ -624,7 +630,7 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code>Passive</code></td>
+<td><code>passive</code></td>
 <td>检查队列是否已存在</td>
 <td>存在时回 <code>declare-ok</code>，并带上队列名、消息数和消费者数；不存在返回 404</td>
 <td>队列不存在时创建；已存在时校验属性，不一致返回 406</td>
@@ -650,18 +656,86 @@
 <tr>
 <td><code>no-wait</code></td>
 <td>是否同步回复</td>
-<td>服务端不会 <code>declare-ok</code>，失败后异步报错</td>
+<td>服务端不会回 <code>declare-ok</code>；声明失败时不是返回失败码，而是异步关闭信道（<code>channel.close</code>）</td>
 <td>服务端必回 <code>declare-ok</code> 或失败码，客户端同步拿到结果和 <code>message-count</code></td>
 </tr>
 </tbody></table>
 </li>
 </ul>
 <p><img src="queueDeclareOk.png" srcset="/img/loading.gif" lazyload alt="queue.declare-ok 抓包"></p>
-<h3 id="路由绑定"><a href="#路由绑定" class="headerlink" title="路由绑定"></a>路由绑定</h3><figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs py"><span class="hljs-keyword">import</span> pika<br>conn = pika.BlockingConnection(pika.ConnectionParameters(<span class="hljs-string">&#x27;localhost&#x27;</span>))<br>ch = conn.channel()<br>ch.exchange_declare(<span class="hljs-string">&#x27;ex8&#x27;</span>, <span class="hljs-string">&#x27;topic&#x27;</span>)<br><br><span class="hljs-keyword">for</span> q, key <span class="hljs-keyword">in</span> [(<span class="hljs-string">&#x27;q8a&#x27;</span>, <span class="hljs-string">&#x27;order.*.cn&#x27;</span>),<br>               (<span class="hljs-string">&#x27;q8b&#x27;</span>, <span class="hljs-string">&#x27;order.#&#x27;</span>),<br>               (<span class="hljs-string">&#x27;q8c&#x27;</span>, <span class="hljs-string">&#x27;#.created&#x27;</span>),<br>               (<span class="hljs-string">&#x27;q8d&#x27;</span>, <span class="hljs-string">&#x27;order.created.cn&#x27;</span>)]:<br>    ch.queue_declare(q)<br>    ch.queue_bind(q, <span class="hljs-string">&#x27;ex8&#x27;</span>, routing_key=key)<br></code></pre></td></tr></table></figure>
+<blockquote>
+<p>若需要一个干净的队列，可以使用 <code>queue.purge</code> 方法清空队列中的所有数据。消息队列会返回 <code>queue.purge-ok</code> 告知清掉了多少条消息。</p>
+</blockquote>
+<h3 id="路由绑定"><a href="#路由绑定" class="headerlink" title="路由绑定"></a>路由绑定</h3><figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs py"><span class="hljs-keyword">import</span> pika<br>conn = pika.BlockingConnection(pika.ConnectionParameters(<span class="hljs-string">&#x27;localhost&#x27;</span>))<br>ch = conn.channel()<br>ch.exchange_declare(<span class="hljs-string">&#x27;ex8&#x27;</span>, <span class="hljs-string">&#x27;topic&#x27;</span>)<br><br><span class="hljs-keyword">for</span> q, key <span class="hljs-keyword">in</span> [(<span class="hljs-string">&#x27;q8a&#x27;</span>, <span class="hljs-string">&#x27;order.*.cn&#x27;</span>),<br>               (<span class="hljs-string">&#x27;q8b&#x27;</span>, <span class="hljs-string">&#x27;order.#&#x27;</span>),<br>               (<span class="hljs-string">&#x27;q8c&#x27;</span>, <span class="hljs-string">&#x27;#.created&#x27;</span>),<br>               (<span class="hljs-string">&#x27;q8d&#x27;</span>, <span class="hljs-string">&#x27;order.created.cn&#x27;</span>)]:<br>    ch.queue_declare(q)<br>    ch.queue_bind(q, <span class="hljs-string">&#x27;ex8&#x27;</span>, routing_key=key)<br><br>ch.basic_publish(exchange=<span class="hljs-string">&#x27;ex8&#x27;</span>, routing_key=<span class="hljs-string">&#x27;order.created.cn&#x27;</span>, body=<span class="hljs-string">b&#x27;hello&#x27;</span>)<br><span class="hljs-comment"># 命中 q8a（order.*.cn）、q8b（order.#）和 q8d（精确匹配）；q8c（#.created）不命中</span><br></code></pre></td></tr></table></figure>
 
 <p><img src="queueBind.png" srcset="/img/loading.gif" lazyload alt="queue.bind 的抓包数据"></p>
 <p><code>queue.bind</code> 的路由规则是 <code>(exchange, routing-key) -&gt; queue</code>。即某个交换机 <code>exchange</code>，通过特定的规则 <code>routing-key</code>，指向特定的队列 <code>queue</code>。</p>
+<p>交换机有 <code>direct</code>（路由键完全相等）、<code>fanout</code>（忽略路由键，广播给所有绑定的队列）、<code>topic</code>（按 <code>*</code> &#x2F; <code>#</code> 通配）、<code>headers</code>（按消息头匹配）四种类型，示例里的 <code>ex8</code> 就是 <code>topic</code> 类型。</p>
 <p>绑定规则中，<strong><code>*</code></strong> 匹配恰好一个词，<strong><code>#</code></strong> 匹配 0 个或多个词，<strong><code>.</code></strong> 是词分隔符。</p>
+<h3 id="消费者绑定"><a href="#消费者绑定" class="headerlink" title="消费者绑定"></a>消费者绑定</h3><p>消费者绑定消息队列有两种方式：推模式和拉模式。</p>
+<h4 id="推模式"><a href="#推模式" class="headerlink" title="推模式"></a>推模式</h4><p>推模式下，消费者长期订阅，直到 <code>basic.cancel</code> 或信道关闭，一般由 broker 主动 <code>basic.deliver</code>，消费者再 ack。</p>
+<figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs py"><span class="hljs-keyword">import</span> pika<br>conn = pika.BlockingConnection(pika.ConnectionParameters(<span class="hljs-string">&#x27;localhost&#x27;</span>))<br>ch = conn.channel()<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">on_message</span>(<span class="hljs-params">ch, method, properties, body</span>):<br>    <span class="hljs-built_in">print</span>(body)<br>    ch.basic_ack(delivery_tag=method.delivery_tag)  <span class="hljs-comment"># auto_ack=False 时必须手动确认</span><br><br>ch.basic_consume(QUEUE, on_message_callback=on_message,<br>                 auto_ack=<span class="hljs-literal">False</span>, consumer_tag=CTAG)<br></code></pre></td></tr></table></figure>
+
+<p><img src="basicConsume.png" srcset="/img/loading.gif" lazyload alt="推模式下的抓包情况"></p>
+<p>相关参数如下</p>
+<ul>
+<li><code>ticket</code> 已弃用</li>
+<li><code>queue</code> 要消费的队列名</li>
+<li><code>consumer-tag</code> 消费者标识。自己指定时需要一个字符串，且在同一信道上唯一；为空时由服务端指定</li>
+<li>4 个 bit 位<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th>为 True 时的反应</th>
+<th>为 False 时的反应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>no-local</code></td>
+<td>RabbitMQ 不生效，是否允许本地消费者消费</td>
+<td>否</td>
+<td>是，默认行为</td>
+</tr>
+<tr>
+<td><code>no-ack</code></td>
+<td>是否自动确认</td>
+<td>是，broker 发出即视为确认，prefetch 失效</td>
+<td>否，需要消费者手动确认</td>
+</tr>
+<tr>
+<td><code>exclusive</code></td>
+<td>该队列是否为指定消费者独占</td>
+<td>是，其他消费者被拒(403)</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>no-wait</code></td>
+<td>是否等待 <code>consume-ok</code></td>
+<td>是</td>
+<td>否</td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+<p><img src="basicConsumeOk.png" srcset="/img/loading.gif" lazyload alt="basic.consume-ok 的抓包信息"></p>
+<p><code>consume-ok</code> 只回 <code>consumer-tag</code>，具体的消息将由后续的 <code>basic.deliver</code> 发送。</p>
+<h4 id="拉模式"><a href="#拉模式" class="headerlink" title="拉模式"></a>拉模式</h4><p>拉模式下，客户端主动获取消息，没有消息时返回 <code>get-empty</code>。该模式取消息不受 <code>basic.qos</code> 的 prefetch 限制。</p>
+<p><img src="basicGet.png" srcset="/img/loading.gif" lazyload alt="拉模式下的抓包情况"></p>
+<figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs py"><span class="hljs-keyword">import</span> pika<br>conn = pika.BlockingConnection(pika.ConnectionParameters(<span class="hljs-string">&#x27;localhost&#x27;</span>))<br>ch = conn.channel()<br>ch.basic_get(QUEUE, auto_ack=<span class="hljs-literal">False</span>)<br></code></pre></td></tr></table></figure>
+
+<p>拉模式的请求消息体较为简单，只需要指定队列即可。</p>
+<p><img src="basicGetOk.png" srcset="/img/loading.gif" lazyload alt="有消息时的抓包情况"></p>
+<p>相关参数如下</p>
+<ul>
+<li><code>delivery-tag</code> 本次投递在信道的编号，用于发送 ack 时提供唯一标识</li>
+<li><code>redelivered</code> 是否是重投消息</li>
+<li><code>exchange</code> 消息<strong>发布时</strong>用的交换机</li>
+<li><code>routing-key</code> 消息<strong>发布时</strong>用的路由键</li>
+<li><code>message-count</code> 取走这条消息后，队列中剩余的消息数</li>
+</ul>
+<p>broker 回完 <code>basic.get-ok</code> 后，会紧接着在同一信道上发送 content header 和 content body 帧。</p>
+<p><img src="basicGetEmpty.png" srcset="/img/loading.gif" lazyload alt="没有消息时的抓包情况"></p>
 <h3 id="挥手"><a href="#挥手" class="headerlink" title="挥手"></a>挥手</h3><p>关闭（挥手）的规则：</p>
 <ul>
 <li>收到 <code>close</code> 后，除 <code>close</code> &#x2F; <code>close-ok</code> 外<strong>所有方法必须丢弃</strong></li>
@@ -669,11 +743,11 @@
 </ul>
 <p><img src="connectionClose.png" srcset="/img/loading.gif" lazyload alt="connection.close 的抓包"></p>
 <h3 id="心跳"><a href="#心跳" class="headerlink" title="心跳"></a>心跳</h3><p>在 <code>connection.tune</code> 时会协商心跳时间。双方在无其他数据发送时，各自每隔 <code>heartbeat / 2</code> 秒发一次心跳；若连续 <code>heartbeat * 2</code> 的时间收不到对端任何数据，就判定连接失效。</p>
-<p>心跳帧只有帧头（type&#x3D;8、channel&#x3D;0、size&#x3D;0），没有负载。</p>
+<p>心跳帧只有帧头和结束符（type&#x3D;8、channel&#x3D;0、size&#x3D;0，整帧 8 字节），没有负载。</p>
 <h2 id="收发"><a href="#收发" class="headerlink" title="收发"></a>收发</h2><h3 id="发送"><a href="#发送" class="headerlink" title="发送"></a>发送</h3><figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs py"><span class="hljs-keyword">import</span> pika<br>conn = pika.BlockingConnection(pika.ConnectionParameters(<span class="hljs-string">&#x27;localhost&#x27;</span>))<br>ch = conn.channel()<br>ch.queue_declare(queue=<span class="hljs-string">&#x27;big&#x27;</span>)<br>body = <span class="hljs-string">b&#x27;A&#x27;</span> * (<span class="hljs-number">200</span> * <span class="hljs-number">1024</span>)<br>ch.basic_publish(exchange=<span class="hljs-string">&#x27;&#x27;</span>, routing_key=<span class="hljs-string">&#x27;big&#x27;</span>, body=body)<br></code></pre></td></tr></table></figure>
 
 <p><img src="basicPublish.png" srcset="/img/loading.gif" lazyload alt="basic.publish 的抓包"></p>
-<p>该方法本身不等待回执，但后面会紧跟 content header 和 content body 帧；它用于告诉服务端把消息投递到哪个 <code>exchange</code>、用哪个 <code>routing key</code>。如果 <code>exchange</code> 为空，则投递到默认交换机。</p>
+<p>该方法本身不等待回执，但后面会紧跟 content header 和 content body 帧；它用于告诉服务端把消息投递到哪个 <code>exchange</code>、用哪个 <code>routing key</code>。如果 <code>exchange</code> 为空，则投递到默认交换机（名称为空串），此时 <code>routing_key</code> 必须等于目标队列名。</p>
 <p>两个 bit 参数的含义为</p>
 <table>
 <thead>
@@ -697,6 +771,17 @@
 <td>静默丢弃</td>
 </tr>
 </tbody></table>
+<h3 id="推送"><a href="#推送" class="headerlink" title="推送"></a>推送</h3><p>在推模式下，服务端（也就是消息队列）在有消息可投递时，主动向消费者推送消息。推送的方法为 <code>basic.deliver</code>。</p>
+<p><img src="basicDeliver.png" srcset="/img/loading.gif" lazyload alt="basic.deliver 的抓包信息"></p>
+<p>参数如下</p>
+<ul>
+<li><code>consumer-tag</code> 这条消息投递给哪个消费者</li>
+<li><code>delivery-tag</code> 投递编号，用于发送 ack 时提供唯一标识</li>
+<li><code>redelivered</code> 是否是重投消息</li>
+<li><code>exchange</code> 消息<strong>发布时</strong>用的交换机</li>
+<li><code>routing-key</code> 消息<strong>发布时</strong>用的路由键</li>
+</ul>
+<p><code>basic.deliver</code> 之后，broker 会在同一信道上紧接着发送 content header 和 content body 帧。</p>
 <h3 id="消息帧"><a href="#消息帧" class="headerlink" title="消息帧"></a>消息帧</h3><p>除 <code>basic.publish</code> 方法帧外，消息内容至少需要 2 帧：content header 和 content body；body 超过单帧可承载的 payload（<code>frame-max - 8</code>）时会拆成多个 BODY 帧。</p>
 <h4 id="消息头"><a href="#消息头" class="headerlink" title="消息头"></a>消息头</h4><p><img src="contentHeader.png" srcset="/img/loading.gif" lazyload alt="消息头的抓包"></p>
 <p>其中的 <code>weight</code> 已弃用。</p>
@@ -853,7 +938,7 @@
 <p><img src="contentHeader3.png" srcset="/img/loading.gif" lazyload alt="header 的指定规则：参数对照"><br><img src="contentHeader4.png" srcset="/img/loading.gif" lazyload alt="header 的指定规则：原始信息，参照蓝色部分"></p>
 <h4 id="消息体"><a href="#消息体" class="headerlink" title="消息体"></a>消息体</h4><p><img src="contentBody.png" srcset="/img/loading.gif" lazyload alt="消息体的抓包"></p>
 <p>图中的 <code>channel.close</code> 不是协议自动触发的，而是客户端在消费结束后显式关闭信道；消费消息本身不会删除队列（除非声明时设置了 <code>auto-delete</code>）。TCP 报文段不感知 AMQP 帧的语义，可能把多个 AMQP 帧放在同一个段里，解析时要按各帧头部的 <code>size</code> 依次切分。</p>
-<p>同一条消息的 content body 帧必须在同一信道上连续发送，不能与其他帧交错，否则会触发协议错误。</p>
+<p>同一条消息的 content body 帧必须在<strong>同一信道上连续</strong>发送，在这条信道上穿插其他帧会触发协议错误；跨信道的帧交错则是允许的，这正是信道复用的意义。</p>
 <h3 id="发布确认"><a href="#发布确认" class="headerlink" title="发布确认"></a>发布确认</h3><figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs py"><span class="hljs-keyword">import</span> pika<br>conn = pika.BlockingConnection(pika.ConnectionParameters(<span class="hljs-string">&#x27;localhost&#x27;</span>))<br>ch = conn.channel()<br>ch.queue_declare(<span class="hljs-string">&#x27;q9&#x27;</span>)<br>ch.confirm_delivery()<br></code></pre></td></tr></table></figure>
 
 <p>向 broker 发送 <code>confirm.select</code>（RabbitMQ 对 AMQP 0-9-1 的扩展）后，broker 会在处理完消息后回 <code>basic.ack</code>；多条消息的确认可以合并到一个 ack 帧里。</p>
@@ -864,6 +949,29 @@
 <blockquote>
 <p>RabbitMQ 还提供 <code>basic.nack</code>：broker 无法处理消息时会用它否定确认；消费者也可以用 <code>basic.nack</code> 否定确认，并选择是否重新入队（requeue）。</p>
 </blockquote>
+<h3 id="接收"><a href="#接收" class="headerlink" title="接收"></a>接收</h3><h4 id="流量控制"><a href="#流量控制" class="headerlink" title="流量控制"></a>流量控制</h4><figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs py"><span class="hljs-keyword">import</span> pika<br>conn = pika.BlockingConnection(pika.ConnectionParameters(<span class="hljs-string">&#x27;localhost&#x27;</span>))<br>ch = conn.channel()<br>ch.basic_qos(prefetch_count=<span class="hljs-number">2</span>)<br></code></pre></td></tr></table></figure>
+
+<p>该方法用于控制已经投递给消费者、但还没有收到 ack 的消息数量。参数有 3 个</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>prefetch-size</code></td>
+<td>允许已投递但未 ack 的消息最大尺寸。RabbitMQ 中实际不生效</td>
+</tr>
+<tr>
+<td><code>prefetch-count</code></td>
+<td>允许已投递但未 ack 的消息最大条数；<code>0</code> 表示不限</td>
+</tr>
+<tr>
+<td><code>global</code></td>
+<td>RabbitMQ 中，false 时表示每个消费者各自有一个窗口，true 时表示<strong>该信道上</strong>所有消费者共享一个窗口（不是连接级）</td>
+</tr>
+</tbody></table>
 
                 
               </div>
@@ -953,6 +1061,12 @@
                 <div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
+                    
+                      <a href="../../29/mul-mat/" title="矩阵乘法算法的优化">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">矩阵乘法算法的优化</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
                     
                   </article>
                   <article class="post-next col-6">

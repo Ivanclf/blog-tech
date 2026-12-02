@@ -1,0 +1,935 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="../../../../img/image.jpg">
+  <link rel="icon" href="../../../../img/image.jpg">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ivan Chan">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="参考视频https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1iPnM6NEN1 我们定义一个矩阵的结构体为 12345typedef struct&#123;    __uint32_t row, col;    float *data;&#125; Matrix;  其中 *data 是指向一片连续的内存空间 12345#define MATRIX_SIZE 800float *">
+<meta property="og:type" content="article">
+<meta property="og:title" content="矩阵乘法算法的优化">
+<meta property="og:url" content="https://tech.ivanclf.com/2026/11/29/mul-mat/index.html">
+<meta property="og:site_name" content="Ivan的技术笔记">
+<meta property="og:description" content="参考视频https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1iPnM6NEN1 我们定义一个矩阵的结构体为 12345typedef struct&#123;    __uint32_t row, col;    float *data;&#125; Matrix;  其中 *data 是指向一片连续的内存空间 12345#define MATRIX_SIZE 800float *">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-11-29T12:29:26.000Z">
+<meta property="article:modified_time" content="2026-11-30T15:41:42.846Z">
+<meta property="article:author" content="Ivan Chan">
+<meta property="article:tag" content="碎片知识">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>矩阵乘法算法的优化 - Ivan的技术笔记</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="../../../../css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="../../../../css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="../../../../css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"tech.ivanclf.com","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="../../../../js/utils.js" ></script>
+  <script  src="../../../../js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 60vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="../../../../index.html">
+      <strong>Ivan 的技术笔记</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../index.html" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../links/" target="_self">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../index.html" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../links/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>友链</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true data-random-banner='../../../../img/random/IMG_20190815_195026.jpg,../../../../img/random/IMG_20191109_224459.jpg,../../../../img/random/IMG_20230830_182827.jpg,../../../../img/random/IMG_20240326_184147.jpg,../../../../img/random/IMG_20240706_181124.jpg,../../../../img/random/IMG_20240711_110928.jpg,../../../../img/random/IMG_20240803_141801.jpg,../../../../img/random/IMG_20240916_095049.jpg,../../../../img/random/IMG_20250112_125329.jpg,../../../../img/random/IMG_20250705_170737.jpg,../../../../img/random/IMG_20250707_104356.jpg,../../../../img/random/IMG_20250707_172618.jpg,../../../../img/random/IMG_20260211_080308.jpg,../../../../img/random/IMG_20260522_184054.jpg,../../../../img/random/IMG_20260524_141524.jpg'
+     style="background: url('../../../../../../../../img/random/IMG_20190815_195026.jpg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.5)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">矩阵乘法算法的优化</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-29 20:29" pubdate>
+          2026年11月29日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.5k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          80 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+  <script>
+    (function() {
+      var banner = document.getElementById('banner');
+      if (!banner) return;
+      var list = banner.getAttribute('data-random-banner');
+      if (!list) return;
+      list = list.split(',').filter(Boolean);
+      if (list.length === 0) return;
+      var pick = list[Math.floor(Math.random() * list.length)];
+      banner.style.backgroundImage = "url('" + pick + "')";
+    })();
+  </script>
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">矩阵乘法算法的优化</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>参考视频<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1iPnM6NEN1">https://www.bilibili.com/video/BV1iPnM6NEN1</a></p>
+<p>我们定义一个矩阵的结构体为</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span></span><br><span class="hljs-class">&#123;</span><br>    <span class="hljs-type">__uint32_t</span> row, col;<br>    <span class="hljs-type">float</span> *data;<br>&#125; Matrix;<br></code></pre></td></tr></table></figure>
+
+<p>其中 <code>*data</code> 是指向一片连续的内存空间</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> MATRIX_SIZE 800</span><br><span class="hljs-type">float</span> *heap = <span class="hljs-built_in">malloc</span>(MATRIX_SIZE * MATRIX_SIZE * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>) * <span class="hljs-number">3</span>);<br>Matrix a = &#123;.row = MATRIX_SIZE, .col = MATRIX_SIZE, heap&#125;;<br>Matrix b = &#123;.row = MATRIX_SIZE, .col = MATRIX_SIZE, heap + MATRIX_SIZE * MATRIX_SIZE&#125;;<br>Matrix result = &#123;.row = MATRIX_SIZE, .col = MATRIX_SIZE, heap + MATRIX_SIZE * MATRIX_SIZE * <span class="hljs-number">2</span>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>于是，一个最简单的矩阵乘法实现可以为</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">mul_matrix</span><span class="hljs-params">(Matrix result, Matrix a, Matrix b)</span><br>&#123;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = <span class="hljs-number">0</span>; i &lt; result.row; i++)<br>    &#123;<br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> j = <span class="hljs-number">0</span>; j &lt; result.col; j++)<br>        &#123;<br>            result.data[i * result.col + j] = <span class="hljs-number">0</span>;<br>            <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> k = <span class="hljs-number">0</span>; k &lt; a.col; k++)<br>            &#123;<br>                result.data[i * result.col + j] += a.data[i * result.col + k] * b.data[k * result.col + j];<br>            &#125;<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>在不开任何编译优化，矩阵大小为 512 * 512 的情况下，该算法需要 1.03~1.09 秒。开启 O1 优化后，时间可压缩至 0.8 秒左右。</p>
+<p><strong>优化1</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">mul_matrix</span><span class="hljs-params">(Matrix result, Matrix a, Matrix b)</span><br>&#123;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = <span class="hljs-number">0</span>; i &lt; result.row; i++)<br>    &#123;<br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> j = <span class="hljs-number">0</span>; j &lt; result.col; j++)<br>        &#123;<br>            <span class="hljs-type">float</span> sum = <span class="hljs-number">0.0f</span>;<br>            <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> k = <span class="hljs-number">0</span>; k &lt; a.col; k++)<br>            &#123;<br>                sum += a.data[i * a.col + k] * b.data[k * b.col + j];<br>            &#125;<br>            result.data[i * result.col + j] = sum;<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>时间缩短为 0.24~0.25 秒。差别在累加器的位置：原版直接拿结果矩阵的元素当累加器，每轮迭代都要走一遍「读内存 → 加 → 写回内存」；方案1 把累加器换成局部变量 <code>sum</code>，512 轮累加完才写一次内存。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// 原版：每轮一次 load + 一次 store</span><br>result.data[i * result.col + j] += a.data[...] * b.data[...];<br><br><span class="hljs-comment">// 方案1：累加器常驻寄存器</span><br><span class="hljs-type">float</span> sum = <span class="hljs-number">0.0f</span>;<br><span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> k = <span class="hljs-number">0</span>; k &lt; a.col; k++)<br>    sum += a.data[i * a.col + k] * b.data[k * b.col + j];<br>result.data[i * result.col + j] = sum;<br></code></pre></td></tr></table></figure>
+
+<p>x86-64 是 load&#x2F;store 架构：算术指令的操作数只能来自寄存器，内存只能靠 load&#x2F;store 指令访问；寄存器取数是 0 周期，而 L1d <sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="相比 L2、L3，L1 缓存拆成了两部分：L1i（用于储存指令）和 L1d（用于储存数据），这样拆分方便 CPU 在同一周期内同时读取指令和数据。">[1]</span></a></sup> 命中也得 4~5 个周期。原版在内层每轮都要 load 一次 result、算完再 store 回去，该方案只在循环结束时写一次，于是算一个结果元素的 512 轮迭代，访存由 <code>load a、load res、load b、store res</code> 的 4 次降为 <code>load a、load b</code> 的 2 次。</p>
+<p>省下来的还有一条串行依赖链。写是先进入 <code>store buffer</code> <sup id="fnref:2" class="footnote-ref"><a href="#fn:2" rel="footnote"><span class="hint--top hint--rounded" aria-label="`store buffer` 是在 CPU 核心和 L1d 之间的 FIFO 队列，所有的写内存指令都不会直接写进缓存，而是先写到这个队列中，再写入 L1d 内。`store` 之后、还没真正写进 L1d 之前，L1d 里那份还是旧值，后续的 load 不能直接读它，只能从 `store buffer` 中转发新的值，转发需要 4~6 个周期。">[2]</span></a></sup> 的，后续的 load 读同一地址时只能从 store buffer 转发，最快也要 4<del>6 个周期。原版第 <code>k+1</code> 轮读的 <code>result[i][j]</code> 正是第 <code>k</code> 轮刚写进去的值，于是每轮都串在这条转发链上，链长约 addss(4) + 转发(5) ≈ 9</del>10 个周期；该方案的链上只剩一条 addss，4 个周期。</p>
+<p>这件事编译器本来也能做，把 <code>result[i][j]</code> 提到循环外放进寄存器就行。但 <code>result.data</code>、<code>a.data</code>、<code>b.data</code> 都是 <code>float*</code>，编译器无法证明它们不重叠，循环里对 <code>result</code> 的写可能改到 <code>a</code> 或 <code>b</code> 指向的内存，所以它每轮都得重新 load 一次。换成从未被取过地址的 <code>sum</code>，等于告诉编译器【没有别名会碰到它】，这个累加器才真正常驻寄存器。</p>
+<p>继续优化，循环重排</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">mul_matrix</span><span class="hljs-params">(Matrix result, Matrix a, Matrix b)</span><br>&#123;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = <span class="hljs-number">0</span>; i &lt; result.row * result.col; i++)<br>        result.data[i] = <span class="hljs-number">0.0f</span>;<br><br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = <span class="hljs-number">0</span>; i &lt; result.row; i++)<br>    &#123;<br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> k = <span class="hljs-number">0</span>; k &lt; a.col; k++)<br>        &#123;<br>            <span class="hljs-type">float</span> aik = a.data[i * a.col + k];<br>            <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> j = <span class="hljs-number">0</span>; j &lt; result.col; j++)<br>            &#123;<br>                result.data[i * result.col + j] += aik * b.data[k * b.col + j];<br>            &#125;<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>可以将时间优化至 0.21 秒左右。</p>
+<p>这一版改的是内层的方向：<code>aik</code> 提到 <code>k</code> 层之后，内层变成沿 <code>j</code> 连续更新 <code>result</code> 的一行。</p>
+<p>已知 <code>result[i][j] = a[i][k] * b[k][j]</code>， 原方案代价全落在 <code>b</code> 上——原版沿 <code>k</code> 走，地址每次跳 2048 字节（512 × 4），一条 64 字节的缓存行只有 1 个 <code>float</code> 被用到，另外 15 个要等到 <code>j</code> 往后挪 15 次才会再用上，而中间隔着 512 次 <code>k</code> 扫描，复用距离约 <code>512 行 × 64 字节 = 32 KB</code>，已经占掉 48 KB 的 L1 的三分之二。更糟的是组索引 <sup id="fnref:3" class="footnote-ref"><a href="#fn:3" rel="footnote"><span class="hint--top hint--rounded" aria-label="本次测试的机器全部使用 N 路组相联。以本机 P 核 L1d 为例，其缓存机制为 12 路 64 组 64 B 行的组相联。">[3]</span></a></sup> 的碰撞：64 组的 L1 用地址的 bit[6:11] 选组，而 $2^{11}&#x3D;2048$ 恰好落在索引的最高位上，于是这一整列只在 2 个组之间来回（组 i 与组 i+32），512 条行里同时只有 $2 \times 12 &#x3D; 24$ 条能留下，其余都在冲突中被换出。</p>
+<p>重排后内层沿 <code>j</code> 走，步长 4 字节：一条 64 字节的行在连续 16 次迭代里被用满，行进来一次、用完就走，不占驻留预算，组冲突也没了；2 KB 的行是一条直线流，硬件预取器抓得动，k 扫一趟要跨 256 个页的 TLB 压力也消失了，现在一行只碰 2 个页。</p>
+<p>每个 <code>i</code> 的工作集随之从 <code>整个 B 的 1 MB</code> 缩到 <code>a 行 + b 行 + result 行约 6 KB</code>，从而稳稳留在 L1。</p>
+<p>不过 <code>B</code> 有 1 MB，L1、L2 都装不下，每个 i 都得把它从头重读一遍，这是 <code>512 × 1 MB = 512 MB</code> 的硬下界。0.21 秒折算下来每秒流过约 2.4 GB，说明内层已经不再被算术卡住，转而卡在这 512 MB 的流量上。</p>
+<p>继续优化，手动SIMD</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;immintrin.h&gt;</span></span><br><br><span class="hljs-type">void</span> <span class="hljs-title function_">mul_matrix</span><span class="hljs-params">(Matrix result, Matrix a, Matrix b)</span><br>&#123;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = <span class="hljs-number">0</span>; i &lt; result.row * result.col; i++)<br>        result.data[i] = <span class="hljs-number">0.0f</span>;<br><br>    <span class="hljs-type">const</span> <span class="hljs-type">__uint32_t</span> n = result.col;<br>    <span class="hljs-comment">// 一次处理 8 条数据，取组数</span><br>    <span class="hljs-type">const</span> <span class="hljs-type">__uint32_t</span> vec_end = n - (n % <span class="hljs-number">8</span>);<br><br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = <span class="hljs-number">0</span>; i &lt; result.row; i++)<br>    &#123;<br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> k = <span class="hljs-number">0</span>; k &lt; a.col; k++)<br>        &#123;<br>            <span class="hljs-comment">// a[i][k] 的数值</span><br>            <span class="hljs-type">float</span> aik = a.data[i * a.col + k];<br>            <span class="hljs-comment">// 广播，将 a[i][k] 中的元素复制8份，到一个 256 bit 的向量里</span><br>            __m256 aik_vec = _mm256_set1_ps(aik);<br><br>            <span class="hljs-type">__uint32_t</span> j = <span class="hljs-number">0</span>;<br>            <span class="hljs-keyword">for</span> (; j &lt; vec_end; j += <span class="hljs-number">8</span>)<br>            &#123;<br>                <span class="hljs-comment">// 加载 b[k][j] ~ b[k][j + 8]</span><br>                __m256 b_vec = _mm256_loadu_ps(&amp;b.data[k * b.col + j]);<br>                <span class="hljs-comment">// 加载 result[i][j] ~ result[i][j + 8]</span><br>                __m256 r_vec = _mm256_loadu_ps(&amp;result.data[i * result.col + j]);<br>                <span class="hljs-comment">// result[i][j + t] += aik * b[k][j + t] + result[i][j + t]</span><br>                r_vec = _mm256_fmadd_ps(aik_vec, b_vec, r_vec);<br>                <span class="hljs-comment">// 算完的 8 个值写回结果数组</span><br>                _mm256_storeu_ps(&amp;result.data[i * result.col + j], r_vec);<br>            &#125;<br><br>            <span class="hljs-comment">// 处理剩余不足 8 个的尾部</span><br>            <span class="hljs-keyword">for</span> (; j &lt; n; j++)<br>                result.data[i * result.col + j] += aik * b.data[k * b.col + j];<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>可将时间优化至 0.03 秒。</p>
+<p>SIMD 是 <code>Single Instruction, Multiple Data</code>：把多个数打包进一个宽寄存器，一条指令同时算完。x86 上 SSE 是 128 位的 4 个 <code>float</code>，AVX2 是 256 位的 8 个，这里用的是后者——代码先算出能整 8 处理的上界 <code>vec_end</code>，剩下不满 8 个的尾巴留到末尾用标量补。内层每一轮的四个动作正好对应代码中的四条注释：</p>
+<ol>
+<li><code>_mm256_set1_ps</code> 把 <code>aik</code> 复制 8 份填满一个 <code>__m256</code></li>
+<li><code>_mm256_loadu_ps</code> 从 <code>b</code> 和 <code>result</code> 各取连续的 8 个 <code>float</code></li>
+<li><code>_mm256_fmadd_ps</code> 一条指令做完 8 组乘加</li>
+<li><code>_mm256_storeu_ps</code> 再把 8 个结果一次写回。能把 8 个数装进一条指令<blockquote>
+<p>前提是上一步的重排：<code>b</code> 和 <code>result</code> 都已经沿 <code>j</code> 连续，否则就得用 gather 一个个收集。</p>
+</blockquote>
+</li>
+</ol>
+<p>每条指令的固定开销由此被摊薄了，性能瓶颈也换了位置。<code>B</code> 仍然要被每个 <code>i</code> 从头读一遍，<code>512 MB ÷ 0.03 秒 = 17 GB/s</code>，已经是单核顺序读的量级；而算术只用到峰值的一成左右——<code>2 × 1.34×10⁸</code> 次运算折合 8.9 GFLOP&#x2F;s，AVX2 双 FMA 端口的理论峰值在 96 GFLOP&#x2F;s 上下。换句话说，0.21 秒时卡在「算不过来」，0.03 秒时卡在「喂不过来」，SIMD 干的就是把这条线从核内推到核外。</p>
+<p>多线程优化</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;pthread.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;unistd.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;immintrin.h&gt;</span></span><br><br><span class="hljs-comment">// 线程参数：每个线程负责 [start_row, end_row) 的行范围</span><br><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span></span><br><span class="hljs-class">&#123;</span><br>    Matrix result;<br>    Matrix a;<br>    Matrix b;<br>    <span class="hljs-type">__uint32_t</span> start_row;<br>    <span class="hljs-type">__uint32_t</span> end_row;<br>&#125; ThreadArg;<br><br><span class="hljs-comment">// 单线程工作函数：计算 [start_row, end_row) 行的矩阵乘法（SIMD）</span><br><span class="hljs-type">void</span> *<span class="hljs-title function_">mul_matrix_worker</span><span class="hljs-params">(<span class="hljs-type">void</span> *arg)</span><br>&#123;<br>    ThreadArg *ta = (ThreadArg *)arg;<br>    Matrix result = ta-&gt;result;<br>    Matrix a = ta-&gt;a;<br>    Matrix b = ta-&gt;b;<br><br>    <span class="hljs-type">const</span> <span class="hljs-type">__uint32_t</span> n = result.col;<br>    <span class="hljs-type">const</span> <span class="hljs-type">__uint32_t</span> vec_end = n - (n % <span class="hljs-number">8</span>);  <span class="hljs-comment">// 能被 8 整除的部分</span><br><br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = ta-&gt;start_row; i &lt; ta-&gt;end_row; i++)<br>    &#123;<br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> k = <span class="hljs-number">0</span>; k &lt; a.col; k++)<br>        &#123;<br>            <span class="hljs-type">float</span> aik = a.data[i * a.col + k];<br>            __m256 aik_vec = _mm256_set1_ps(aik);  <span class="hljs-comment">// 广播 aik 到 8 个通道</span><br><br>            <span class="hljs-type">__uint32_t</span> j = <span class="hljs-number">0</span>;<br>            <span class="hljs-keyword">for</span> (; j &lt; vec_end; j += <span class="hljs-number">8</span>)<br>            &#123;<br>                __m256 b_vec = _mm256_loadu_ps(&amp;b.data[k * b.col + j]);<br>                __m256 r_vec = _mm256_loadu_ps(&amp;result.data[i * result.col + j]);<br>                r_vec = _mm256_fmadd_ps(aik_vec, b_vec, r_vec);  <span class="hljs-comment">// aik*b + result</span><br>                _mm256_storeu_ps(&amp;result.data[i * result.col + j], r_vec);<br>            &#125;<br><br>            <span class="hljs-comment">// 处理剩余不足 8 个的尾部</span><br>            <span class="hljs-keyword">for</span> (; j &lt; n; j++)<br>            &#123;<br>                result.data[i * result.col + j] += aik * b.data[k * b.col + j];<br>            &#125;<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">NULL</span>;<br>&#125;<br><br><span class="hljs-type">void</span> <span class="hljs-title function_">mul_matrix</span><span class="hljs-params">(Matrix result, Matrix a, Matrix b)</span><br>&#123;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = <span class="hljs-number">0</span>; i &lt; result.row * result.col; i++)<br>        result.data[i] = <span class="hljs-number">0.0f</span>;<br><br>    <span class="hljs-comment">// 线程数 = CPU 核数 + 1，且不超过行数</span><br>    <span class="hljs-type">long</span> cores = sysconf(_SC_NPROCESSORS_ONLN);<br>    <span class="hljs-type">__uint32_t</span> num_threads = (<span class="hljs-type">__uint32_t</span>)(cores &gt; <span class="hljs-number">0</span> ? cores + <span class="hljs-number">1</span> : <span class="hljs-number">1</span>);<br>    <span class="hljs-keyword">if</span> (num_threads &gt; result.row)<br>        num_threads = result.row;<br><br>    <span class="hljs-type">pthread_t</span> *threads = <span class="hljs-built_in">malloc</span>(num_threads * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">pthread_t</span>));<br>    ThreadArg *args = <span class="hljs-built_in">malloc</span>(num_threads * <span class="hljs-keyword">sizeof</span>(ThreadArg));<br><br>    <span class="hljs-comment">// 均分行范围，余数分散到前几个线程</span><br>    <span class="hljs-type">__uint32_t</span> rows_per_thread = result.row / num_threads;<br>    <span class="hljs-type">__uint32_t</span> rem = result.row % num_threads;<br><br>    <span class="hljs-type">__uint32_t</span> start = <span class="hljs-number">0</span>;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> t = <span class="hljs-number">0</span>; t &lt; num_threads; t++)<br>    &#123;<br>        <span class="hljs-type">__uint32_t</span> count = rows_per_thread + (t &lt; rem ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>);<br>        args[t].result = result;<br>        args[t].a = a;<br>        args[t].b = b;<br>        args[t].start_row = start;<br>        args[t].end_row = start + count;<br>        start += count;<br><br>        pthread_create(&amp;threads[t], <span class="hljs-literal">NULL</span>, mul_matrix_worker, &amp;args[t]);<br>    &#125;<br><br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> t = <span class="hljs-number">0</span>; t &lt; num_threads; t++)<br>        pthread_join(threads[t], <span class="hljs-literal">NULL</span>);<br><br>    <span class="hljs-built_in">free</span>(threads);<br>    <span class="hljs-built_in">free</span>(args);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>耗时为 0.008s~0.01s 不等，随 CPU 调度规则而定。</p>
+<p>分块优化</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// 线程参数：每个线程负责 [start_row, end_row) 的行范围</span><br><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span></span><br><span class="hljs-class">&#123;</span><br>    Matrix result;<br>    Matrix a;<br>    Matrix b;<br>    <span class="hljs-type">__uint32_t</span> start_row;<br>    <span class="hljs-type">__uint32_t</span> end_row;<br>&#125; ThreadArg;<br><br><span class="hljs-comment">// 分块大小（元素个数）。</span><br><span class="hljs-comment">// 目标：让「result 行块 (BI 行) + b 的 k 块 (BK 行)」能装入单核 L2 (1280 KB)。</span><br><span class="hljs-comment">// 每行 n 个 float，占用 (BI + BK) * n * 4 字节。</span><br><span class="hljs-comment">// 800 列时 BI=BK=128 =&gt; (128+128)*800*4 = 819200 B ≈ 800 KB &lt; L2。</span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> BLOCK_I 128</span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> BLOCK_K 128</span><br><br><span class="hljs-comment">// 单线程工作函数：计算 [start_row, end_row) 行的矩阵乘法（分块 + SIMD）</span><br><span class="hljs-type">void</span> *<span class="hljs-title function_">mul_matrix_worker</span><span class="hljs-params">(<span class="hljs-type">void</span> *arg)</span><br>&#123;<br>    ThreadArg *ta = (ThreadArg *)arg;<br>    Matrix result = ta-&gt;result;<br>    Matrix a = ta-&gt;a;<br>    Matrix b = ta-&gt;b;<br><br>    <span class="hljs-type">const</span> <span class="hljs-type">__uint32_t</span> n = result.col;<br>    <span class="hljs-type">const</span> <span class="hljs-type">__uint32_t</span> vec_end = n - (n % <span class="hljs-number">8</span>);  <span class="hljs-comment">// 能被 8 整除的部分</span><br><br>    <span class="hljs-comment">// 行分块：把每个线程的行范围再切成 BLOCK_I 大小的块</span><br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i0 = ta-&gt;start_row; i0 &lt; ta-&gt;end_row; i0 += BLOCK_I)<br>    &#123;<br>        <span class="hljs-type">__uint32_t</span> i1 = i0 + BLOCK_I;<br>        <span class="hljs-keyword">if</span> (i1 &gt; ta-&gt;end_row) i1 = ta-&gt;end_row;<br><br>        <span class="hljs-comment">// k 分块：让 b 的 BK 行块在 L2 中复用，避免反复扫整个 b</span><br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> k0 = <span class="hljs-number">0</span>; k0 &lt; a.col; k0 += BLOCK_K)<br>        &#123;<br>            <span class="hljs-type">__uint32_t</span> k1 = k0 + BLOCK_K;<br>            <span class="hljs-keyword">if</span> (k1 &gt; a.col) k1 = a.col;<br><br>            <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = i0; i &lt; i1; i++)<br>            &#123;<br>                <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> k = k0; k &lt; k1; k++)<br>                &#123;<br>                    <span class="hljs-type">float</span> aik = a.data[i * a.col + k];<br>                    __m256 aik_vec = _mm256_set1_ps(aik);  <span class="hljs-comment">// 广播 aik 到 8 个通道</span><br><br>                    <span class="hljs-type">__uint32_t</span> j = <span class="hljs-number">0</span>;<br>                    <span class="hljs-keyword">for</span> (; j &lt; vec_end; j += <span class="hljs-number">8</span>)<br>                    &#123;<br>                        __m256 b_vec = _mm256_loadu_ps(&amp;b.data[k * b.col + j]);<br>                        __m256 r_vec = _mm256_loadu_ps(&amp;result.data[i * result.col + j]);<br>                        r_vec = _mm256_fmadd_ps(aik_vec, b_vec, r_vec);  <span class="hljs-comment">// aik*b + result</span><br>                        _mm256_storeu_ps(&amp;result.data[i * result.col + j], r_vec);<br>                    &#125;<br><br>                    <span class="hljs-comment">// 处理剩余不足 8 个的尾部</span><br>                    <span class="hljs-keyword">for</span> (; j &lt; n; j++)<br>                    &#123;<br>                        result.data[i * result.col + j] += aik * b.data[k * b.col + j];<br>                    &#125;<br>                &#125;<br>            &#125;<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">NULL</span>;<br>&#125;<br><br><span class="hljs-type">void</span> <span class="hljs-title function_">mul_matrix</span><span class="hljs-params">(Matrix result, Matrix a, Matrix b)</span><br>&#123;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> i = <span class="hljs-number">0</span>; i &lt; result.row * result.col; i++)<br>        result.data[i] = <span class="hljs-number">0.0f</span>;<br><br>    <span class="hljs-comment">// 线程数 = CPU 核数 + 1，且不超过行数</span><br>    <span class="hljs-type">long</span> cores = sysconf(_SC_NPROCESSORS_ONLN);<br>    <span class="hljs-type">__uint32_t</span> num_threads = (<span class="hljs-type">__uint32_t</span>)(cores &gt; <span class="hljs-number">0</span> ? cores + <span class="hljs-number">1</span> : <span class="hljs-number">1</span>);<br>    <span class="hljs-keyword">if</span> (num_threads &gt; result.row)<br>        num_threads = result.row;<br><br>    <span class="hljs-type">pthread_t</span> *threads = <span class="hljs-built_in">malloc</span>(num_threads * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">pthread_t</span>));<br>    ThreadArg *args = <span class="hljs-built_in">malloc</span>(num_threads * <span class="hljs-keyword">sizeof</span>(ThreadArg));<br><br>    <span class="hljs-comment">// 均分行范围，余数分散到前几个线程</span><br>    <span class="hljs-type">__uint32_t</span> rows_per_thread = result.row / num_threads;<br>    <span class="hljs-type">__uint32_t</span> rem = result.row % num_threads;<br><br>    <span class="hljs-type">__uint32_t</span> start = <span class="hljs-number">0</span>;<br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> t = <span class="hljs-number">0</span>; t &lt; num_threads; t++)<br>    &#123;<br>        <span class="hljs-type">__uint32_t</span> count = rows_per_thread + (t &lt; rem ? <span class="hljs-number">1</span> : <span class="hljs-number">0</span>);<br>        args[t].result = result;<br>        args[t].a = a;<br>        args[t].b = b;<br>        args[t].start_row = start;<br>        args[t].end_row = start + count;<br>        start += count;<br><br>        pthread_create(&amp;threads[t], <span class="hljs-literal">NULL</span>, mul_matrix_worker, &amp;args[t]);<br>    &#125;<br><br>    <span class="hljs-keyword">for</span> (<span class="hljs-type">__uint32_t</span> t = <span class="hljs-number">0</span>; t &lt; num_threads; t++)<br>        pthread_join(threads[t], <span class="hljs-literal">NULL</span>);<br><br>    <span class="hljs-built_in">free</span>(threads);<br>    <span class="hljs-built_in">free</span>(args);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+
+
+
+
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>相比 L2、L3，L1 缓存拆成了两部分：L1i（用于储存指令）和 L1d（用于储存数据），这样拆分方便 CPU 在同一周期内同时读取指令和数据。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li><li><span id="fn:2" class="footnote-text"><span><code>store buffer</code> 是在 CPU 核心和 L1d 之间的 FIFO 队列，所有的写内存指令都不会直接写进缓存，而是先写到这个队列中，再写入 L1d 内。<code>store</code> 之后、还没真正写进 L1d 之前，L1d 里那份还是旧值，后续的 load 不能直接读它，只能从 <code>store buffer</code> 中转发新的值，转发需要 4~6 个周期。
+<a href="#fnref:2" rev="footnote" class="footnote-backref"> ↩</a></span></span></li><li><span id="fn:3" class="footnote-text"><span>本次测试的机器全部使用 N 路组相联。以本机 P 核 L1d 为例，其缓存机制为 12 路 64 组 64 B 行的组相联。
+<a href="#fnref:3" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="../../../../tags/%E7%A2%8E%E7%89%87%E7%9F%A5%E8%AF%86/" class="print-no-link">#碎片知识</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>矩阵乘法算法的优化</div>
+      <div>https://tech.ivanclf.com/2026/11/29/mul-mat/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ivan Chan</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月29日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="../../19/amqp/" title="AMQP 0-9-1 协议">
+                        <span class="hidden-mobile">AMQP 0-9-1 协议</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="../../../../js/events.js" ></script>
+<script  src="../../../../js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="../../../../js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="../../../../js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="../../../../js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
