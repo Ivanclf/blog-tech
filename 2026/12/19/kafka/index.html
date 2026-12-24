@@ -1,0 +1,953 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="../../../../img/image.jpg">
+  <link rel="icon" href="../../../../img/image.jpg">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ivan Chan">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="相比 Rabbit MQ，Kafka 是更加常用的消息队列组件，以吞吐量高和读写速度快闻名。此处主要研究其持久化机制。 设计持久化“硬盘速度慢”这个常有感知可能会使得人们怀疑，持久化设计是否能带来不错的性能。而事实是，硬盘存储既可以块，也可以比人们想象中的快，甚至和网络传输一样快。在 JBOD (Just a Bunch Of Disks) 中，假设是 7200 转希捷 RAID-5 硬盘，顺序写">
+<meta property="og:type" content="article">
+<meta property="og:title" content="kafka 的落盘机制">
+<meta property="og:url" content="https://tech.ivanclf.com/2026/12/19/kafka/index.html">
+<meta property="og:site_name" content="Ivan的技术笔记">
+<meta property="og:description" content="相比 Rabbit MQ，Kafka 是更加常用的消息队列组件，以吞吐量高和读写速度快闻名。此处主要研究其持久化机制。 设计持久化“硬盘速度慢”这个常有感知可能会使得人们怀疑，持久化设计是否能带来不错的性能。而事实是，硬盘存储既可以块，也可以比人们想象中的快，甚至和网络传输一样快。在 JBOD (Just a Bunch Of Disks) 中，假设是 7200 转希捷 RAID-5 硬盘，顺序写">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-19T06:14:50.000Z">
+<meta property="article:modified_time" content="2026-12-22T06:30:05.005Z">
+<meta property="article:author" content="Ivan Chan">
+<meta property="article:tag" content="作业">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>kafka 的落盘机制 - Ivan的技术笔记</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="../../../../css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="../../../../css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="../../../../css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"tech.ivanclf.com","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="../../../../js/utils.js" ></script>
+  <script  src="../../../../js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 60vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="../../../../index.html">
+      <strong>Ivan 的技术笔记</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../index.html" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../links/" target="_self">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../index.html" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../links/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>友链</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true data-random-banner='../../../../img/random/IMG_20190815_195026.jpg,../../../../img/random/IMG_20191109_224459.jpg,../../../../img/random/IMG_20230830_182827.jpg,../../../../img/random/IMG_20240326_184147.jpg,../../../../img/random/IMG_20240706_181124.jpg,../../../../img/random/IMG_20240711_110928.jpg,../../../../img/random/IMG_20240803_141801.jpg,../../../../img/random/IMG_20240916_095049.jpg,../../../../img/random/IMG_20250112_125329.jpg,../../../../img/random/IMG_20250705_170737.jpg,../../../../img/random/IMG_20250707_104356.jpg,../../../../img/random/IMG_20250707_172618.jpg,../../../../img/random/IMG_20260211_080308.jpg,../../../../img/random/IMG_20260522_184054.jpg,../../../../img/random/IMG_20260524_141524.jpg'
+     style="background: url('../../../../../../../../img/random/IMG_20190815_195026.jpg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.5)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">kafka 的落盘机制</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-19 14:14" pubdate>
+          2026年12月19日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          33 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+  <script>
+    (function() {
+      var banner = document.getElementById('banner');
+      if (!banner) return;
+      var list = banner.getAttribute('data-random-banner');
+      if (!list) return;
+      list = list.split(',').filter(Boolean);
+      if (list.length === 0) return;
+      var pick = list[Math.floor(Math.random() * list.length)];
+      banner.style.backgroundImage = "url('" + pick + "')";
+    })();
+  </script>
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">kafka 的落盘机制</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>相比 Rabbit MQ，Kafka 是更加常用的消息队列组件，以吞吐量高和读写速度快闻名。此处主要研究其持久化机制。</p>
+<h2 id="设计"><a href="#设计" class="headerlink" title="设计"></a>设计</h2><h2 id="持久化"><a href="#持久化" class="headerlink" title="持久化"></a>持久化</h2><p>“硬盘速度慢”这个常有感知可能会使得人们怀疑，持久化设计是否能带来不错的性能。而事实是，硬盘存储既可以块，也可以比人们想象中的快，甚至和网络传输一样快。在 JBOD (Just a Bunch Of Disks) 中，假设是 7200 转希捷 RAID-5 硬盘，顺序写的速度是 600MB&#x2F;秒，但随机写的只有 100kB&#x2F;秒，相差 6000 倍以上。顺序写的行为最好预测，因此被 OS 优化到了机制。现代 OS 提供了预读和写回技术，可以预取一大片数据，或者通过大片物理写入取代多次小段逻辑写入。甚至在某些情况下，磁盘顺序读会比随机内存读更快。</p>
+<p>为了补平磁盘和内存的读写速度差，现代 OS 正在逐渐增加将主存作为硬盘缓存的用法（注释，也就是页缓存），该特性除了使用直接 I&#x2F;O，否则很难关掉。所以，即使一个进程自行保留了进程内的缓存，缓存仍然可能写到页缓存中，此时数据就被存了两次。对于 JVM 中的数据，我们可以知道</p>
+<ol>
+<li>对象的内存开销非常高，往往是数据存储大小的两倍，或更多。</li>
+<li>Java 垃圾回收会随着堆内存增加而越发棘手。</li>
+</ol>
+<p>因此，与其在主存中使用缓存，还不如使用页缓存。与其在内存中设计一堆中间件，然后在内存空间不够时，全刷到硬盘里，还不如直接写持久化日志到文件系统，省去了刷盘的步骤。</p>
+<p>在消息队列中使用的持久化数据结构通常是每个消费者一个队列，使用 B 树或其他结构，通常是 B 树。但是，B 树的操作时间理论上是 $O(\log N)$，在硬盘中不一定是。硬盘每次寻道要 10 ms，且每块硬盘一次只能寻道一次，并发能力有限。存储系统是快速的缓存系统和缓慢的硬盘系统的结合，在缓存容量固定时，随着数据量增长，树结构的实测性能往往呈超线性<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="假设表达式 $y = a + b \cdot x^n$，满足 $0 &lt; n &lt; 1$ 时为亚线性关系，$n = 1$ 时为线性关系，$n &gt; 1$ 时为超线性关系。">[1]</span></a></sup>变化。换言之，会比慢一倍糟糕得多。</p>
+<p>直觉上可以采用和日志读写相似的方案：只读和追加。在 Kafka，我们还可以给消息保留相当一段时间（比如一周），而不是在消费后立刻删除。这可以对消费者的实现提供巨大的灵活性。</p>
+<h3 id="效率"><a href="#效率" class="headerlink" title="效率"></a>效率</h3><p>至此，我们讨论完了不良的硬盘读取对效率带来的影响。但消息队列低效的平静还存在两点：太多小型 I&#x2F;O 操作，和太多字节尺度的复制。</p>
+<p>小型 I&#x2F;O 操作常常发生在客户端和服务器，和服务器内部的持久化操作。Kafka 内部协议为了解决这个问题，使用了“消息集合”这个抽象概念。这样，我们让网络请求将信息聚合起来，分摊网络往返的开销，而不是一条条发送信息。服务器也在一次往返中落盘一堆信息，消费者也一次性拿一堆消息。这样简单的优化也能带来巨大的改进，原因是 Kafka 能把突发式的随机消息写入流转化为流向消费者的线性写入。</p>
+<p>另一个问题是字节尺度的复制。在消息量小时，这不是什么问题，但在高负载时，就必须要注意了。为此 Kafka 使用一套二进制传输协议，由生产者、队列和消费者共用。如此，一个 broker 本身就只是文件的索引。使用通用的格式，也可以优化最重要的操作：网络请求转换为持久化日志。现代 Unix OS 提供了高度优化的将页缓存转换到套接字中的方案。</p>
+<p>一般来说，从数据转换为套接字的步骤如下</p>
+<ol>
+<li>OS 从硬盘读取数据，放在内核态的页缓存中。</li>
+<li>应用从内核态读取数据，放在用户态的缓冲区中。</li>
+<li>应用将用户态的缓冲区写到内核态的套接字缓冲区中。</li>
+<li>OS 从套接字的缓冲区数据复制到 NIC （网卡）缓冲区中。</li>
+</ol>
+<p>很明显这相当低效。使用 <a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man2/sendfile.2.html"><code>sendfile</code></a> 命令，我们允许 OS 直接将页缓存的数据复制到 NIC 缓冲区中。</p>
+<p>二者结合可以得出，在 Kafka 集群中，如果消费者跟得上消费，那么是不会有磁盘活动的，发送的消息完全在页缓存中。</p>
+<p>有时候，效率瓶颈不在 CPU，不在硬盘，在网络带宽中，这种现象常出现在需要在广域网中的数据中心间传输信息的场景。为此，Kafka 支持 GZIP、Snappy、LZ4 和 ZStandard 压缩协议。</p>
+<h3 id="消息投递语义"><a href="#消息投递语义" class="headerlink" title="消息投递语义"></a>消息投递语义</h3><p>Kafka 支持三种消息投递送达的可能性</p>
+<ul>
+<li>最多一次：消息可能消失，不会再投送。</li>
+<li>至少一次：消息不可能消失，会再次投送。</li>
+<li>刚好一次：每条消息有且仅有一次处理机会。</li>
+</ul>
+<p>Kafka 的语义很直接。发布消息时，我们会引入消息已“提交”到日志这一概念。只有当该分区的同步副本（ISR）中的所有副本都已将该消息写入各自的日志后，这条消息才被视为已提交。消息提交了，只要还有一个复制了该消息所写入分区的 broker 仍然“存活”，它就不会丢失。</p>
+<p>现在我们从消费者的角度看这些语义。如果消费者不崩溃，那么它会记录位点在缓存中。但如果消费者崩溃了，我们要让分区由另一个进程继续接管，此处可能存在两种做法。</p>
+<ol>
+<li>读取信息，记录位点到日志中，最后处理信息。若消费者进程在存储位点时崩溃了，但还没来得及存储消息处理的输出，此时，接管进程会从存储的位点开始消费，即使少量信息还没有被处理。这样没处理的消息就是“最多一次”语义。</li>
+<li>读取信息，处理信息，最后存储位点。若消费者进程在处理完信息，但没来得及写位点时崩溃了，新进程接管时会重复消费位点，符合“至少一次”语义。在许多场景中，由于消息存在主键，所以更新是幂等的。</li>
+</ol>
+<p>所以，“刚好一次”是怎么实现的呢？消费者的位点同样也在内部主题中存储为一条消息，所以我们在 Kafka 中以事务的方式写入消费者位点。如果事务中止，消费者存储的位置将恢复到旧值（不过消费者必须重新获取已提交的偏移量，因为它不会自动回退），而输出主题上生成的数据将不会对其他消费者可见，具体取决于它们的“隔离级别”。在默认的“读未提交”的隔离级别中，即使消费者在涉及被中止事务，所有消息对消费者仍然可见，但在“读已提交”隔离级别中，消费者只能返回事务中已提交的消息。</p>
+<h2 id="日志存储格式"><a href="#日志存储格式" class="headerlink" title="日志存储格式"></a>日志存储格式</h2><p>名为“my-topic”的主题有两个分区，其日志由两个目录（即 <code>my-topic-0</code> 和 <code>my-topic-1</code>）组成，目录中存放着包含该主题消息的数据文件。日志文件的格式是一系列“日志条目”；每个日志条目先是一个 4 字节整数 <em>N</em>，表示消息长度，随后是 <em>N</em> 个消息字节。每条消息都由一个 64 位整数 <em>offset</em> 唯一标识，该偏移量给出这条消息在发送到该主题该分区的所有消息流中起始位置的字节位置。每条消息的磁盘格式如下。每个日志文件都以它所包含的第一条消息的偏移量命名。因此，创建的第一个文件将是 00000000000000000000.log，之后的每个文件都会有一个整数名称，大致比前一个文件大 <em>S</em> 字节，其中 <em>S</em> 是配置中给出的最大日志文件大小。</p>
+<p>日志支持串行追加，当达到指定大小（如 1 GB）时会新开文件。日志配置两个参数</p>
+<ul>
+<li><em>M</em> 几条信息强制刷盘一次</li>
+<li><em>S</em> 刷盘间隔的秒数</li>
+</ul>
+<p>读日志时，需要给定 64 位的逻辑偏移量和 <em>S</em> 字节的最大块尺寸。这回返回一个迭代器，用于遍历 <em>S</em> 字节的缓冲区的信息，<em>S</em> 应大于任何单条信息。若当前 <em>S</em> 的信息小于信息长度，则加倍缓冲区大小，直到读取完整信息为止。在实际运行时，我们需要知道数据存储的日志段文件，从全局偏移量中计算该文件独有的偏移量。搜索采用二分搜索进行。日志能提供最近写入的信息。这样，我们也能在消费者不能消费，几天后才消费的情况。</p>
+<p>每次我们都会删除一次日志文件。删除日志的依据有两点：时间和尺寸。</p>
+<p>启动时会执行日志恢复流程，遍历最新日志段中的所有消息，并校验每条消息条目是否有效。若消息条目的大小与偏移量之和小于文件长度，且消息负载的 CRC32 与随该消息存储的 CRC 一致，则该消息条目有效。</p>
+<h2 id="消息格式"><a href="#消息格式" class="headerlink" title="消息格式"></a>消息格式</h2><p>在硬盘上记录的格式如下</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><code class="hljs text">baseOffset: int64<br>batchLength: int32<br>partitionLeaderEpoch: int32<br>magic: int8 (current magic value is 2)<br>crc: uint32<br>attributes: int16<br>    bit 0~2:<br>        0: no compression<br>        1: gzip<br>        2: snappy<br>        3: lz4<br>        4: zstd<br>    bit 3: timestampType<br>    bit 4: isTransactional (0 means not transactional)<br>    bit 5: isControlBatch (0 means not a control batch)<br>    bit 6: hasDeleteHorizonMs (0 means baseTimestamp is not set as the delete horizon for compaction)<br>    bit 7~15: unused<br>lastOffsetDelta: int32<br>baseTimestamp: int64<br>maxTimestamp: int64<br>producerId: int64<br>producerEpoch: int16<br>baseSequence: int32<br>recordsCount: int32<br>records: [Record]<br></code></pre></td></tr></table></figure>
+
+<p>每一条记录的格式如下</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs text">length: varint<br>attributes: int8<br>    bit 0~7: unused<br>timestampDelta: varlong<br>offsetDelta: varint<br>keyLength: varint<br>key: byte[]<br>valueLength: varint<br>value: byte[]<br>headersCount: varint<br>Headers =&gt; [Header]<br></code></pre></td></tr></table></figure>
+
+<p>记录头的格式如下</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">headerKeyLength: varint<br>headerKey: String<br>headerValueLength: varint<br>Value: byte[]<br></code></pre></td></tr></table></figure>
+
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>假设表达式 $y &#x3D; a + b \cdot x^n$，满足 $0 &lt; n &lt; 1$ 时为亚线性关系，$n &#x3D; 1$ 时为线性关系，$n &gt; 1$ 时为超线性关系。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="../../../../categories/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" class="category-chain-item">消息队列</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="../../../../tags/%E4%BD%9C%E4%B8%9A/" class="print-no-link">#作业</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>kafka 的落盘机制</div>
+      <div>https://tech.ivanclf.com/2026/12/19/kafka/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ivan Chan</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月19日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="../../02/rabbitMQ/" title="AMQP 0-9-1 在 Rabbit MQ 中的实际应用">
+                        <span class="hidden-mobile">AMQP 0-9-1 在 Rabbit MQ 中的实际应用</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="../../../../js/events.js" ></script>
+<script  src="../../../../js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="../../../../js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="../../../../js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="../../../../js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

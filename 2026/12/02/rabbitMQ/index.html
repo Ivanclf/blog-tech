@@ -1,0 +1,1111 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="../../../../img/image.jpg">
+  <link rel="icon" href="../../../../img/image.jpg">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ivan Chan">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="连接的生命周期一条 TCP 链接管一个 rabbit_reader 进程。在一个 rabbit_reader 进程中，连接状态遵循如下的生命周期 graph TD     pre_init[pre_init]     starting[starting]     securing[securing]     tuning[tuning]     opening[opening]     runni">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AMQP 0-9-1 在 Rabbit MQ 中的实际应用">
+<meta property="og:url" content="https://tech.ivanclf.com/2026/12/02/rabbitMQ/index.html">
+<meta property="og:site_name" content="Ivan的技术笔记">
+<meta property="og:description" content="连接的生命周期一条 TCP 链接管一个 rabbit_reader 进程。在一个 rabbit_reader 进程中，连接状态遵循如下的生命周期 graph TD     pre_init[pre_init]     starting[starting]     securing[securing]     tuning[tuning]     opening[opening]     runni">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-02T12:50:56.000Z">
+<meta property="article:modified_time" content="2026-12-19T06:19:33.673Z">
+<meta property="article:author" content="Ivan Chan">
+<meta property="article:tag" content="作业">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>AMQP 0-9-1 在 Rabbit MQ 中的实际应用 - Ivan的技术笔记</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="../../../../css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="../../../../css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="../../../../css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"tech.ivanclf.com","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="../../../../js/utils.js" ></script>
+  <script  src="../../../../js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 60vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="../../../../index.html">
+      <strong>Ivan 的技术笔记</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../index.html" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../links/" target="_self">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../index.html" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../links/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>友链</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true data-random-banner='../../../../img/random/IMG_20190815_195026.jpg,../../../../img/random/IMG_20191109_224459.jpg,../../../../img/random/IMG_20230830_182827.jpg,../../../../img/random/IMG_20240326_184147.jpg,../../../../img/random/IMG_20240706_181124.jpg,../../../../img/random/IMG_20240711_110928.jpg,../../../../img/random/IMG_20240803_141801.jpg,../../../../img/random/IMG_20240916_095049.jpg,../../../../img/random/IMG_20250112_125329.jpg,../../../../img/random/IMG_20250705_170737.jpg,../../../../img/random/IMG_20250707_104356.jpg,../../../../img/random/IMG_20250707_172618.jpg,../../../../img/random/IMG_20260211_080308.jpg,../../../../img/random/IMG_20260522_184054.jpg,../../../../img/random/IMG_20260524_141524.jpg'
+     style="background: url('../../../../../../../../img/random/IMG_20190815_195026.jpg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.5)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">AMQP 0-9-1 在 Rabbit MQ 中的实际应用</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-02 20:50" pubdate>
+          2026年12月2日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          10k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          87 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+  <script>
+    (function() {
+      var banner = document.getElementById('banner');
+      if (!banner) return;
+      var list = banner.getAttribute('data-random-banner');
+      if (!list) return;
+      list = list.split(',').filter(Boolean);
+      if (list.length === 0) return;
+      var pick = list[Math.floor(Math.random() * list.length)];
+      banner.style.backgroundImage = "url('" + pick + "')";
+    })();
+  </script>
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">AMQP 0-9-1 在 Rabbit MQ 中的实际应用</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="连接的生命周期"><a href="#连接的生命周期" class="headerlink" title="连接的生命周期"></a>连接的生命周期</h2><p>一条 TCP 链接管一个 <code>rabbit_reader</code> 进程。在一个 <code>rabbit_reader</code> 进程中，连接状态遵循如下的生命周期</p>
+<pre><code class=" mermaid">graph TD
+    pre_init[pre_init]
+    starting[starting]
+    securing[securing]
+    tuning[tuning]
+    opening[opening]
+    running[running]
+    blocked[blocked]
+    closing[closing]
+    closed[closed]
+    done((进程退出))
+
+    pre_init --&gt;|协议头 AMQP 0-0-9-1| starting
+    starting --&gt;|connection.start-ok| securing
+    securing --&gt;|challenge / secure-ok| securing
+    securing --&gt;|认证通过| tuning
+    tuning --&gt;|connection.tune-ok| opening
+    opening --&gt;|connection.open| running
+
+    running --&gt;|maybe_block| blocked
+    blocked --&gt;|maybe_unblock| running
+
+    running --&gt;|connection.close| closing
+    blocked --&gt;|connection.close| closing
+    closing --&gt;|channel_count = 0| closed
+
+    starting -.-&gt;|认证失败 / 协议错| closed
+    securing -.-&gt;|认证失败 / 协议错| closed
+    opening -.-&gt;|准入检查失败| closed
+    running -.-&gt;|协议错 / 运维关闭| closed
+    blocked -.-&gt;|协议错 / 运维关闭| closed
+
+    closed --&gt;|TCP 关闭 / terminate_connection| done
+</code></pre>
+<p><strong>连接</strong></p>
+<ul>
+<li>已建立 TCP 但客户端尚未发送 <code>AMQP 0-9-1</code> 协议头的连接，进程处于 <code>pre_init</code> 状态，<code>callback = handshake</code>、<code>recv_len = 8</code>，等待协议版本号。</li>
+<li>收到 8 字节协议头并确认版本后，进程构造并发送 <code>connection.start</code> 帧，同时把状态置为 <code>starting</code>。此时 <code>frame_max</code> 仍是初始值，防止未认证连接发送大帧。</li>
+<li>收到 <code>connection.start-ok</code> 后，进程按其上报的 <code>mechanism</code> 查找认证模块(校验该机制在当前 <code>socket</code> 上允许提供)，初始化认证状态，并把状态置为 <code>securing</code>。</li>
+<li>在 <code>securing</code> 中调用认证模块处理客户端响应:<ul>
+<li>通过，发送 <code>connection.tune</code>，状态置为 <code>tuning</code></li>
+<li>需要多轮，发送 <code>connection.secure</code>，状态保持 <code>securing</code>，等待 <code>connection.secure-ok</code> 后重新进入</li>
+<li>拒绝，抛出 <code>access_refused</code>，连接被关闭</li>
+</ul>
+</li>
+<li>收到 <code>connection.tune-ok</code> 后，校验 <code>frame_max</code> 与 <code>channel_max</code>(客户端只能取协议下限与服务端配置之间的值，不得放大)，启动队列收集器与心跳器，状态置为 <code>opening</code>。</li>
+<li>收到 <code>connection.open</code> 后，依次校验节点连接总数、<code>vhost</code> 连接数上限、用户连接数上限、用户对 <code>vhost</code> 的访问权限、<code>vhost</code> 进程存活；全部通过则发送 <code>connection.open-ok</code>。</li>
+<li>发出 <code>open-ok</code> 后，进程注册资源告警回调并记录当前存量告警，启动该连接的信道监督树，状态置为 <code>running</code>，最后发出 <code>connection_created</code> 事件与指标。</li>
+</ul>
+<p><strong>阻塞</strong></p>
+<ul>
+<li>连接打开时若已存在资源告警，<code>blocked_by</code> 会被预置，但 <code>should_block</code> 仍为 <code>false</code>，因此不会立即阻塞。</li>
+<li>当存在阻塞原因(<code>blocked_by</code> 非空，来源为内存告警、磁盘告警或信用耗尽)且该连接在此状态下发过 <code>publish</code> 时，<code>should_block</code> 置位并将状态改为 <code>blocked</code>，同时暂停心跳监视、向声明了 <code>connection.blocked capability</code> 的客户端发送通知帧。</li>
+<li>全部阻塞原因解除后，由内部消息(告警回调、信用回流、信道退出)驱动 <code>control_throttle</code>，经 <code>maybe_unblock</code> 把状态改回 <code>running</code>、恢复心跳监视并发送 <code>connection.unblocked</code>。阻塞期间进程不读取 <code>socket</code>，客户端无法自行解除。</li>
+</ul>
+<p><strong>关闭</strong></p>
+<ul>
+<li><code>running</code> 或 <code>blocked</code> 状态下接收到 <code>connection.close</code> 时，进程向所有信道发送关闭请求，状态置为 <code>closing</code>。</li>
+<li><code>closing</code> 是等待态:每有一个信道退出，<code>channel_count</code> 递减并重新尝试收尾;只有全部信道退出后才清理独占队列、置为 <code>closed</code> 并发送 <code>connection.close-ok</code>。</li>
+<li>若已处于 <code>closing</code> 或 <code>closed</code>，重复收到的 <code>connection.close</code> 只补发 <code>connection.close-ok</code>，不重复清理。</li>
+<li>服务端主动关闭(协议错误、认证失败、权限拒绝)不经过 <code>closing</code>，而是在 <code>terminate_channels/1</code> 中同步等待信道退出后直接进入 <code>closed</code>。</li>
+<li>进入 <code>closed</code> 后进程仍在事件循环中，直到客户端关闭 TCP 或延迟定时器(最长 30 秒)到期才真正退出。</li>
+</ul>
+<h2 id="帧装配状态机"><a href="#帧装配状态机" class="headerlink" title="帧装配状态机"></a>帧装配状态机</h2><p>在将帧头和 <code>0xCE</code> 拆包后，剩下的就是完全的负载了。负载分为 4 种：<code>method</code>、<code>content-head</code>、<code>content-body</code> 和 <code>heartbeat</code>。</p>
+<h3 id="拆帧"><a href="#拆帧" class="headerlink" title="拆帧"></a>拆帧</h3><p>按状态拆解帧的流程如下所示。</p>
+<pre><code class=" mermaid">flowchart TD
+    A([&quot;analyze_frame(Type, Payload)&quot;]) --&gt; T&#123;&quot;Type&quot;&#125;
+
+    T --&gt;|&quot;?FRAME_METHOD = 1&quot;| M&#123;&quot;Payload 至少有 4 字节?&lt;br/&gt;ClassId:16, MethodId:16&quot;&#125;
+    M --&gt;|&quot;是&quot;| M1[&quot;lookup_method_name(&#123;ClassId, MethodId&#125;)&lt;br/&gt;未知 id 直接 exit，不返回 error&quot;]
+    M1 --&gt; R1[&quot;&#123;method, MethodName, MethodFields&#125;&lt;br/&gt;剩余字节整体作为参数区，不在这一层解&quot;]
+
+    T --&gt;|&quot;?FRAME_HEADER = 2&quot;| H&#123;&quot;Payload 至少有 12 字节?&lt;br/&gt;且 Weight 恰为 0&quot;&#125;
+    H --&gt;|&quot;是&quot;| R2[&quot;&#123;content_header, ClassId, Weight, BodySize:64, Properties&#125;&lt;br/&gt;属性区不解码，原样带走（延迟解码）&quot;]
+    H --&gt;|&quot;否&quot;| E[&quot;error&quot;]
+
+    T --&gt;|&quot;?FRAME_BODY = 3&quot;| R3[&quot;&#123;content_body, Payload&#125;&lt;br/&gt;整块原样，不做任何切分&quot;]
+
+    T --&gt;|&quot;?FRAME_HEARTBEAT = 8&quot;| HB&#123;&quot;Payload 为空?&quot;&#125;
+    HB --&gt;|&quot;是&quot;| R4[&quot;heartbeat&quot;]
+    HB --&gt;|&quot;否&quot;| E
+
+    T --&gt;|&quot;其它 Type&quot;| E
+    E --&gt; X[&quot;reader: frame_error(unknown_frame, ...)&lt;br/&gt;FRAME_ERROR 501&quot;]
+</code></pre>
+
+<p>按照帧类型的不同，拆解参数的流程如下所示</p>
+<pre><code class=" mermaid">flowchart LR
+    S([&quot;process(Frame, State)&quot;]) --&gt; D&#123;&quot;State&quot;&#125;
+
+    ---------- method ----------
+    D --&gt;|&quot;method&quot;| M0&#123;&quot;Frame 是 method?&quot;&#125;
+    M0 --&gt;|&quot;否&quot;| E1[&quot;unexpected_frame&lt;br/&gt;UNEXPECTED_FRAME 505&lt;br/&gt;:83-85&quot;]
+    M0 --&gt;|&quot;是&quot;| M1[&quot;decode_method_fields(Name, FieldsBin)&lt;br/&gt;:75&quot;]
+    M1 --&gt; M2&#123;&quot;解码抛 exit(#amqp_error)?&quot;&#125;
+    M2 --&gt;|&quot;是&quot;| E2[&quot;&#123;error, frame_error 501&#125;&lt;br/&gt;try/catch :81&quot;]
+    M2 --&gt;|&quot;否&quot;| M3&#123;&quot;method_has_content?&quot;&#125;
+    M3 --&gt;|&quot;false&quot;| O1[&quot;&#123;ok, Method, method&#125;&lt;br/&gt;完成：一条无内容方法&quot;]
+    M3 --&gt;|&quot;true&quot;| S1[&quot;&#123;ok, &#123;content_header, Method, ClassId&#125;&#125;&lt;br/&gt;ClassId 来自 method_id 查表&lt;br/&gt;:77-78&quot;]
+
+    ---------- content_header ----------
+    D --&gt;|&quot;&#123;content_header, Method, ClassId&#125;&quot;| H0&#123;&quot;Frame 是 content_header?&quot;&#125;
+    H0 --&gt;|&quot;否&quot;| E3[&quot;unexpected_frame 505&lt;br/&gt;:107-109&quot;]
+    H0 --&gt;|&quot;是&quot;| H1&#123;&quot;帧内 ClassId 与状态一致?&quot;&#125;
+    H1 --&gt;|&quot;否&quot;| E4[&quot;unexpected_frame 505&lt;br/&gt;:102-106&quot;]
+    H1 --&gt;|&quot;是&quot;| H2&#123;&quot;BodySize&quot;&#125;
+    H2 --&gt;|&quot;= 0&quot;| O2[&quot;&#123;ok, Method, Content, method&#125;&lt;br/&gt;空内容，不会再有 body 帧&lt;br/&gt;:86-89&quot;]
+    H2 --&gt;|&quot;&gt; MAX_MSG_SIZE 512MiB&quot;| E5[&quot;&#123;error, frame_error 501&#125;&lt;br/&gt;硬上限，关连接&lt;br/&gt;:95-101&quot;]
+    H2 --&gt;|&quot;0 &lt; Size ≤ MAX_MSG_SIZE&quot;| S2[&quot;&#123;ok, &#123;content_body, Method, Size, Content&#125;&#125;&lt;br/&gt;:90-94&quot;]
+
+    ---------- content_body ----------
+    D --&gt;|&quot;&#123;content_body, Method, Remaining, Content&#125;&quot;| B0&#123;&quot;Frame 是 content_body?&quot;&#125;
+    B0 --&gt;|&quot;否&quot;| E6[&quot;unexpected_frame 505&lt;br/&gt;:127-129&quot;]
+    B0 --&gt;|&quot;是&quot;| B1&#123;&quot;byte_size(Frag) ≤ Remaining?&quot;&#125;
+    B1 --&gt;|&quot;否&quot;| E7[&quot;&#123;error, frame_error 501&#125;&lt;br/&gt;单帧超出剩余长度&lt;br/&gt;:120-126&quot;]
+    B1 --&gt;|&quot;是&quot;| B2[&quot;Content&#x27; = Frag 头插 fragments_rev&lt;br/&gt;Remaining&#x27; = Remaining − size&quot;]
+    B2 --&gt; B3&#123;&quot;Remaining&#x27; = 0?&quot;&#125;
+    B3 --&gt;|&quot;是&quot;| O3[&quot;&#123;ok, Method, Content&#x27;, method&#125;&lt;br/&gt;完成：一条完整命令&quot;]
+    B3 --&gt;|&quot;否&quot;| S3[&quot;&#123;ok, &#123;content_body, Method, Remaining&#x27;, Content&#x27;&#125;&#125;&quot;]
+
+    ---------- over_limit ----------
+    D --&gt;|&quot;&#123;content_body_over_limit, Method, Remaining&#125;&quot;| G0&#123;&quot;Frame 是 content_body?&quot;&#125;
+    G0 --&gt;|&quot;否&quot;| E8[&quot;unexpected_frame 505&lt;br/&gt;:144-146&quot;]
+    G0 --&gt;|&quot;是&quot;| G1&#123;&quot;byte_size(Frag) ≤ Remaining?&quot;&#125;
+    G1 --&gt;|&quot;否&quot;| E9[&quot;&#123;error, frame_error 501&#125;&lt;br/&gt;:137-143&quot;]
+    G1 --&gt;|&quot;是&quot;| G2[&quot;Remaining&#x27; = Remaining − size&lt;br/&gt;不保存 Frag，直接丢弃&quot;]
+    G2 --&gt; G3&#123;&quot;Remaining&#x27; = 0?&quot;&#125;
+    G3 --&gt;|&quot;是&quot;| O4[&quot;&#123;ok, method&#125;&lt;br/&gt;丢弃完毕，状态复位，不失步&quot;]
+    G3 --&gt;|&quot;否&quot;| S4[&quot;&#123;ok, &#123;content_body_over_limit, Method, Remaining&#x27;&#125;&#125;&quot;]
+</code></pre>
+
+<p>对于 <code>table</code> 类型的数据，此处使用递归解析的方式解决</p>
+<figure class="highlight erlang"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs erlang"><span class="hljs-function"><span class="hljs-title">parse_table</span><span class="hljs-params">(&lt;&lt;NLen:<span class="hljs-number">8</span>/unsigned, NameString:NLen/binary,</span></span><br><span class="hljs-params"><span class="hljs-function">              <span class="hljs-string">$A</span>, VLen:<span class="hljs-number">32</span>/unsigned, Value:VLen/binary, Rest/binary&gt;&gt;)</span> -&gt;</span><br>    [&#123;NameString, array, parse_array(Value)&#125; | parse_table(Rest)];<br></code></pre></td></tr></table></figure>
+
+<p>按照 <code>读键长 &gt; 读键 &gt; 读值长 &gt; 读值 &gt; 余下的递归</code> 的顺序，持续往前读表。</p>
+<h3 id="装帧"><a href="#装帧" class="headerlink" title="装帧"></a>装帧</h3><p>body 帧的装填逻辑如下</p>
+<pre><code class=" mermaid">flowchart TD
+    A[&quot;payload_fragments_rev（倒序）&quot;] --&gt; B[&quot;lists:reverse → 写成顺序&quot;]
+    B --&gt; C&#123;&quot;FrameMax&quot;&#125;
+    C --&gt;|&quot;= 0（不限）&quot;| D[&quot;BodyPayloadMax = iolist_size(全部)&quot;]
+    C --&gt;|&quot;&gt; 0&quot;| E[&quot;BodyPayloadMax = FrameMax − 8&quot;]
+    D --&gt; F[&quot;填桶：逐 fragment 往里放&quot;]
+    E --&gt; F
+
+    F --&gt; G&#123;&quot;桶满（FragSizeRem = 0）&lt;br/&gt;或 fragment 用完?&quot;&#125;
+    G --&gt;|&quot;否&quot;| H&#123;&quot;fragment 长度&quot;&#125;
+    H --&gt;|&quot;= 0&quot;| F
+    H --&gt;|&quot;≤ 剩余容量&quot;| I[&quot;整块放入&lt;br/&gt;Rem −= size&quot;]
+    H --&gt;|&quot;&gt; 剩余容量&quot;| J[&quot;split_binary 切一刀&lt;br/&gt;Head 入桶，Tail 退回待放队列&quot;]
+    I --&gt; F
+    J --&gt; G
+
+    G --&gt;|&quot;是&quot;| K[&quot;create_frame(3, Ch, 桶内容)&lt;br/&gt;BodySize += (Max − Rem)&quot;]
+    K --&gt; L&#123;&quot;还有 fragment?&quot;&#125;
+    L --&gt;|&quot;是&quot;| F
+    L --&gt;|&quot;否&quot;| M[&quot;返回 &#123;BodySize, frames_rev&#125;&quot;]
+</code></pre>
+
+<h2 id="路由"><a href="#路由" class="headerlink" title="路由"></a>路由</h2><p>Rabbit MQ 中的路由是纯函数实现，仅提供中转作用。</p>
+<figure class="highlight erlang"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs erlang"><span class="hljs-keyword">-spec</span> route<span class="hljs-params">(rabbit_types:exchange(), mc:state())</span> -&gt;<br>    [rabbit_amqqueue:name<span class="hljs-params">()</span>].<br><span class="hljs-function"><span class="hljs-title">route</span><span class="hljs-params">(Exchange, Message)</span> -&gt;</span><br>    route(Exchange, Message, #&#123;&#125;).<br></code></pre></td></tr></table></figure>
+
+<p>提供交换机名和信息，输出队列名集合。该阶段知识单纯路由数据，不涉及落盘等操作。</p>
+<p>Rabbit MQ 提供 4 种路由形式</p>
+<ol>
+<li><code>direct</code> 以 <code>&#123;Exchange, Routing Key&#125;</code> 为键查索引</li>
+<li><code>fallout</code> 以 <code>Exchange</code> 为键，一次取出全部目标</li>
+<li><code>topic</code> 将 <code>Routing Key</code> 按 <code>.</code> 切分后，在 <code>trie</code> 上匹配</li>
+<li><code>headers</code> 遍历该 <code>Exchange</code> 绑定，逐条遍历消息头</li>
+</ol>
+<h2 id="消息与队列"><a href="#消息与队列" class="headerlink" title="消息与队列"></a>消息与队列</h2><h3 id="信任流机制"><a href="#信任流机制" class="headerlink" title="信任流机制"></a>信任流机制</h3><p>信用流机制与信号量类似，用于进行流量控制。信用流由一个信用配置项控制，该配置是一个元组：<code>&#123;初始信用值, 累积多少条消息后补发信用&#125;</code>。对于消息发送方来说：信用额度初始值为 <code>初始信用值</code>，每发送一条消息，信用就减一。消息接收方在收到 <code>累积多少条消息后补发信用</code> 条消息之后，会向发送方发送一条 <code>&#123;bump_credit, ...&#125;</code> 控制消息，用来追加信用。发送方需要把这条消息交给 <code>handle_bump_msg/1</code> 处理。当信用降到 <code>0</code> 以下时，发送方应当阻塞（通过 <code>blocked/0</code> 函数判断）。</p>
+<p>如果一个进程同时既是发送方又是接收方，那么当它自身处于阻塞状态时，就不会再给它自己的发送方补发信用。因此，只有从网络套接字读取数据的进程，才需要调用 <code>blocked/0</code> 做检查。</p>
+<p>当进程沿着链路向下发送消息时，信用流向是从左往右：起点是 <code>rabbit_reader</code>，终点是 <code>msg_store</code>：<code>reader -&gt; channel -&gt; queue_process -&gt; msg_store</code>。</p>
+<p>如果消息存储层出现消息积压，它会阻塞队列进程，队列进程进而阻塞信道，最终 reader 被阻塞，以此限流生产者。当一个进程解除阻塞之后，会沿着链路向上补发信用，有可能依次解除上游其他进程的阻塞：<code>reader &lt;--补发信用 channel &lt;--补发信用 queue_process &lt;--补发信用 msg_store</code>。</p>
+<h3 id="进入队列"><a href="#进入队列" class="headerlink" title="进入队列"></a>进入队列</h3><p>进入队列需要进行如下操作</p>
+<ol>
+<li>归还 <code>reader</code> 的信用。</li>
+<li>先做规模检查：事务里积攒的发布条数不能超限，单条消息体积不能超过服务端上限。</li>
+<li>校验目标交换机：先看当前用户有没有写入权限，再确认它确实存在。</li>
+<li>解码属性，解码出来的属性决定消息是否持久化、优先级多高；随后校验过期时间字段是否合法、<code>CC</code>&#x2F;<code>BCC</code> 里的路由键是否超量，并处理 direct reply-to 这类特殊地址。</li>
+<li>组装并路由。把交换机名、routing key、内容和属性打包成一条内部消息，按交换机类型算出它该去哪些队列。</li>
+<li>分发。有目标队列就逐个投递；一个都没有时，<code>mandatory</code> 为真就用 <code>basic.return</code> 把消息退回发布者，否则直接丢弃并计数——这两条路都不会进队列。</li>
+<li>交给队列进程。为每个目标队列各准备一份投递（带上发布者、是否需要确认、是否走信用控制），走信用控制的话先给该队列扣一笔信用再发出；队列进程收到后归还这笔信用，并开始监视发布方是否还活着。</li>
+<li>溢出判断：先估算”再收这一条会不会超长”（按条数和按字节各算一次）。超了且策略是”拒绝发布”，就直接回 <code>basic.nack</code>，消息不进队列；策略是”拒绝并转死信”，先转死信再 nack。</li>
+<li>确认与过期：需要发布确认时，能立刻确认的立刻回；持久消息进持久队列，等真正落盘后再回。过期时间取队列 TTL 和消息自带过期时间中较小的一个。</li>
+<li>先试着直接投给消费者：正好有消费者有空位，消息就直接挂到它名下等确认，不经过排队；消费者是”无需确认”模式，消息当场就算处理完并立刻回确认。都不行才入队。</li>
+<li>入队与收尾：消息放进内存队头或磁盘队尾——内存里攒多少条随消费速率变化（最多两千条左右），攒满后新消息只记索引、正文落盘；持久消息进内存时也会在磁盘上留一份。入队后如果策略是”丢队头”，就把超长的队头丢掉（配了死信交换机则转过去），队头已过期的消息也顺手清掉。</li>
+<li>回确认：每处理完一批，把已经落盘的持久消息按发布者汇总，回一条 <code>basic.ack</code>；顺便决定队列接下来是休眠、稍后刷盘还是立刻刷盘。</li>
+</ol>
+<h3 id="推模式"><a href="#推模式" class="headerlink" title="推模式"></a>推模式</h3><p>客户端先用 <code>basic.consume</code> 把消费者注册到队列上，之后消息由服务端主动推送。大致过程：</p>
+<ol>
+<li>注册。服务端分配一个 consumer tag，把消费者放进该队列的消费者池；<code>consume-ok</code> 由队列进程在注册完成的那一刻发出，保证它一定排在后续的 <code>basic.deliver</code> 之前。</li>
+<li>选人。队列里有消息、消费者又还有空位时，队列进程按轮询从池里挑一个消费者，把消息取出来交给它。</li>
+<li>记账。消息到了信道这一层会分到一个信道内自增的 delivery tag，并记进未确认表——“取走消息”和”记上一笔”是同一个动作，所以同一条消息不会被投给两个人。</li>
+<li>投递。信道发出 <code>basic.deliver</code>，紧跟消息头和消息体；客户端处理完回 <code>basic.ack</code>，或者用 <code>basic.nack</code>&#x2F;<code>basic.reject</code> 退回。</li>
+<li>限流。开了预取（<code>basic.qos</code>）时，每个消费者（或整个信道）最多挂多少条未确认是固定的，到上限就暂停给它投递，等 ack 回来再继续；”无需确认”的消费者投出即算完成，预取对它无效。队列这一侧还有一道”先发多少条、等信道处理完再发”的上限，避免一次把大量消息塞进信道。</li>
+<li>结束。客户端 <code>basic.cancel</code> 取消，或它所在的连接断开时，这个消费者名下还没确认的消息会全部重新入队，等下一个消费者取走。</li>
+</ol>
+<p>推模式是服务端驱动：消息一到、消费者一有空位就立刻流出，延迟低；代价是节奏由服务端和预取窗口决定，客户端没法”要一条给一条”。</p>
+<h3 id="拉模式"><a href="#拉模式" class="headerlink" title="拉模式"></a>拉模式</h3><p>客户端用 <code>basic.get</code> 主动要一条，服务端同步返回。</p>
+<ol>
+<li>请求。客户端发 <code>basic.get</code>，并决定这条消息要不要确认。</li>
+<li>取消息。队列进程从队头取一条，同时把它记进未确认表（除非声明了无需确认）；分到的 delivery tag 与推模式共用同一个自增序列。两种方式走的是同一段取消息逻辑，所以不会取到同一条。</li>
+<li>回复。取到了回 <code>get-ok</code>，带上消息本身、消息属性，以及取走之后队列里还剩多少条（<code>message-count</code>）；队列空着就回 <code>get-empty</code>，不会等待。</li>
+<li>结算。要确认的话，客户端处理完回 <code>basic.ack</code>，消息才真正删除；不确认就断开，消息会重新入队。</li>
+</ol>
+<p>拉模式不受预取限制，客户端想拉多少拉多少；但每次都是一次完整的往返，吞吐比推模式低，也没有”消息来了立刻送到”的实时性。它适合一次性消费、批处理这些场景，长时间持续消费一般还是用推模式。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="../../../../categories/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" class="category-chain-item">消息队列</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="../../../../tags/%E4%BD%9C%E4%B8%9A/" class="print-no-link">#作业</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>AMQP 0-9-1 在 Rabbit MQ 中的实际应用</div>
+      <div>https://tech.ivanclf.com/2026/12/02/rabbitMQ/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ivan Chan</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月2日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="../../19/kafka/" title="kafka 的落盘机制">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">kafka 的落盘机制</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="../../../11/29/mul-mat/" title="矩阵乘法算法的优化">
+                        <span class="hidden-mobile">矩阵乘法算法的优化</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="../../../../js/events.js" ></script>
+<script  src="../../../../js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="../../../../js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="../../../../js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="../../../../js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
