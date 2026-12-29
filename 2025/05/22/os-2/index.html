@@ -19,12 +19,12 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="No Memory AbstractionThe simplest memory abstraction is to have no abstraction at all. Even with no memory abstraction, it is possible to run multiple programs at the same time. What the operating sys">
+    <meta name="description" content="无内存抽象最简单的内存管理方式是让程序直接使用物理地址。程序访问地址 28 时，访问的就是物理内存中地址为 28 的位置。 即使没有内存抽象，多个程序也可以并发运行。一种办法是让内存中一次只驻留一个用户程序。切换时，操作系统把当前程序的内存映像保存到磁盘，再装入下一个程序并运行。这样，各个程序就可以轮流使用同一块物理内存。 借助硬件提供的内存保护机制，多个用户程序也可以同时驻留在内存中，彼此隔离，">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Memory Management - Modern Operating System">
+<meta property="og:title" content="内存管理 - 现代操作系统">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/05/22/os-2/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="No Memory AbstractionThe simplest memory abstraction is to have no abstraction at all. Even with no memory abstraction, it is possible to run multiple programs at the same time. What the operating sys">
+<meta property="og:description" content="无内存抽象最简单的内存管理方式是让程序直接使用物理地址。程序访问地址 28 时，访问的就是物理内存中地址为 28 的位置。 即使没有内存抽象，多个程序也可以并发运行。一种办法是让内存中一次只驻留一个用户程序。切换时，操作系统把当前程序的内存映像保存到磁盘，再装入下一个程序并运行。这样，各个程序就可以轮流使用同一块物理内存。 借助硬件提供的内存保护机制，多个用户程序也可以同时驻留在内存中，彼此隔离，">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/22/os-2/3-2.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/22/os-2/3-4.png">
@@ -41,7 +41,7 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/22/os-2/3-25.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/22/os-2/3-26.png">
 <meta property="article:published_time" content="2025-05-22T06:11:26.000Z">
-<meta property="article:modified_time" content="2025-11-18T02:24:43.205Z">
+<meta property="article:modified_time" content="2026-12-29T13:21:31.356Z">
 <meta property="article:author" content="Ivan Chan">
 <meta property="article:tag" content="复习">
 <meta property="article:tag" content="日常">
@@ -50,7 +50,7 @@
   
   
   
-  <title>Memory Management - Modern Operating System - Ivan的技术笔记</title>
+  <title>内存管理 - 现代操作系统 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -345,7 +345,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">Memory Management - Modern Operating System</span>
+            <span id="subtitle">内存管理 - 现代操作系统</span>
           
         </div>
 
@@ -368,7 +368,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          11k 字
+          7.8k 字
         
       </span>
     
@@ -379,7 +379,7 @@
         
         
         
-          90 分钟
+          66 分钟
         
       </span>
     
@@ -431,124 +431,153 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">Memory Management - Modern Operating System</h1>
+            <h1 id="seo-header">内存管理 - 现代操作系统</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="No-Memory-Abstraction"><a href="#No-Memory-Abstraction" class="headerlink" title="No Memory Abstraction"></a>No Memory Abstraction</h2><p>The simplest memory abstraction is to have no abstraction at all.</p>
-<p>Even with no memory abstraction, it is possible to run multiple programs at the same time. What the operating system has to do is save the entire contents of memory to a disk file, then bring in and run the next program. As long as there is only one program at a time in memory, there are no conflicts.</p>
-<p>With the addition of some special hardware, it is possible to run multiple programs concurrently, even without swapping. It is shown as below. The figure (C) was the combination of program of (a) and (b)</p>
-<p><img src="3-2.png" srcset="/img/loading.gif" lazyload alt="illustration of the relocation problem"></p>
-<p>Modify the second program on the fly as it loaded it into memory using a technique known as <strong>static relocation</strong>. It worked like this: When a program was loaded at address 16,384, the constant 16,384 was added to every program address during the load process (so “JMP 28” became “JMP 16,412”, etc.). While the <strong>dynamic relocation</strong> (动态重定位) is to add a base address to the program.</p>
-<p>Static relocation is like printing a map where all of addresses can easy to find, but once the map is printed, the location would have settled. And the dynamic relocation is like using GPS that knows your currently address, once you move to different location, address would change.</p>
-<p>But the physical memory of the computer isn’t large enough to hold all the processes often, so we need a strategy to manage the processes.</p>
-<h3 id="Swapping"><a href="#Swapping" class="headerlink" title="Swapping"></a>Swapping</h3><p>The operation of a swapping system is illustrated below.</p>
-<p><img src="3-4.png" srcset="/img/loading.gif" lazyload alt="an example of swapping"></p>
-<h3 id="Managing-Free-Memory"><a href="#Managing-Free-Memory" class="headerlink" title="Managing Free Memory"></a>Managing Free Memory</h3><p>When memory is assigned dynamically, the operating system must manage it. We have two ways to manage the operating system.</p>
-<p><img src="3-6.png" srcset="/img/loading.gif" lazyload alt="overview of two ways"></p>
+                <h2 id="无内存抽象"><a href="#无内存抽象" class="headerlink" title="无内存抽象"></a>无内存抽象</h2><p>最简单的内存管理方式是让程序直接使用物理地址。程序访问地址 28 时，访问的就是物理内存中地址为 28 的位置。</p>
+<p>即使没有内存抽象，多个程序也可以并发运行。一种办法是让内存中一次只驻留一个用户程序。切换时，操作系统把当前程序的内存映像保存到磁盘，再装入下一个程序并运行。这样，各个程序就可以轮流使用同一块物理内存。</p>
+<p>借助硬件提供的内存保护机制，多个用户程序也可以同时驻留在内存中，彼此隔离，无需在每次切换时都把程序写回磁盘。不过，如果各个程序都假定自己从地址 0 开始运行，把它们放在不同的物理地址上就会遇到<strong>重定位</strong>问题。</p>
+<p><img src="3-2.png" srcset="/img/loading.gif" lazyload alt="图 3-2　两个程序依次装入内存后出现的重定位问题"></p>
+<p>图 3-2 中，程序（a）和（b）各占 16 KiB。程序（b）的第一条指令 <code>JMP 28</code> 原本要跳到本程序的 <code>CMP</code> 指令。图（c）中，程序（b）从物理地址 16384 开始装入。如果仍按绝对地址执行 <code>JMP 28</code>，就会跳到程序（a）的 <code>ADD</code> 指令所在的位置。</p>
 <ul>
-<li><p>with bitmap<br>  Memory is divided into allocation units (small as a few words, large as several kilobytes). Corresponding to each allocation unit is a bit in the bitmap, which is 0 if the unit is free and 1 if it is occupied (or vice versa).</p>
-</li>
-<li><p>with linked lists<br>  Another way is to maintain a linked list of allocated and free memory segments, where a segment either contains a process (P) or is an empty hole (H) between two processes.</p>
-</li>
+<li><strong>静态重定位（Static Relocation）</strong>。装入程序时，装入器根据重定位信息，修改那些随装入位置而变化的地址。本例中，装入器把跳转目标加上 16384，将 <code>JMP 28</code> 改为 <code>JMP 16412</code>。如果程序随后移到别处，就需要再次调整这些地址。</li>
+<li><strong>动态重定位（Dynamic Relocation）</strong>。程序运行时，硬件把逻辑地址转换为物理地址。以基址寄存器为例，程序中的指令仍是 <code>JMP 28</code>，硬件将逻辑地址 28 加上基址 16384，得到物理地址 16412。程序移到别处后，只需更新基址，程序中的逻辑地址保持不变。</li>
 </ul>
-<p>Both methods have their pros and cons. Bitmap is simple. The main problem is that when it has been decided to bring a k-unit process into memory, the memory manager must search the bitmap to find a run of $k$ consecutive 0 bits in the map. Searching a bitmap for a run of a given length is a slow operation. And the linked lists might be too large when there are too many processes.</p>
-<p>When the processes and holes are kept on a list sorted by address, several algorithms can be allocate memory for a created process.</p>
+<p>动态重定位已经引入了地址空间抽象。即使两个进程使用相同的逻辑地址，它们也可以访问不同的物理内存。</p>
+<h3 id="交换（Swapping）"><a href="#交换（Swapping）" class="headerlink" title="交换（Swapping）"></a>交换（Swapping）</h3><p>当物理内存容纳不下所有进程时，操作系统可以暂时把某个进程的整个内存映像写到磁盘，腾出空间供其他进程使用。这个过程称为<strong>换出</strong>。当该进程需要继续运行时，操作系统再把它从磁盘读回内存，这个过程称为<strong>换入</strong>。</p>
+<p><img src="3-4.png" srcset="/img/loading.gif" lazyload alt="图 3-4　进程换入和换出时的内存布局变化，阴影表示空闲内存"></p>
+<p>图 3-4 中，进程 A、B、C 依次装入内存。随后，A 被换出，D 占用了 A 腾出的部分空间。B 换出后，A 又被换入，这次它位于 D 和 C 之间。由于 A 的起始地址发生了变化，系统需要按新位置对它进行重定位。</p>
+<h3 id="空闲内存管理"><a href="#空闲内存管理" class="headerlink" title="空闲内存管理"></a>空闲内存管理</h3><p>动态分配内存时，操作系统需要记录哪些区域已经分配、哪些区域仍然空闲。常用的方法有两种。</p>
+<p><img src="3-6.png" srcset="/img/loading.gif" lazyload alt="图 3-6　同一块内存的布局及其对应的位图和链表"></p>
 <ul>
-<li><p>first fit<br>  Simplest algorithm. The memory manager scans along the list of segments until it finds a hole that is big enough.</p>
-</li>
-<li><p>next fit<br>  The same way as first fit, except that it keeps track of where it is whenever it finds a suitable hole.</p>
-</li>
-<li><p>best fit<br>  Searches the entire list, from beginning to end, and takes the smallest hole that is adequate.</p>
-</li>
-<li><p>worst fit<br>  Always take the largest available hole, so that the new hole will be big enough to be useful.</p>
-</li>
+<li><strong>位图（Bitmap）</strong>。把内存划分为大小相等的分配单元，每个单元可以小到几个字，也可以大到几千字节。位图中的每一位对应一个单元。图 3-6（b）用 0 表示空闲，用 1 表示已分配，也可以反过来约定。</li>
+<li><strong>链表（Linked List）</strong>。每个结点记录一段连续内存的类型、起始位置和长度。图 3-6（c）中，P 表示进程占用的区域，H 表示空闲区（Hole）。例如，<code>H 5 3</code> 表示从编号为 5 的单元开始，有 3 个连续的空闲单元。</li>
 </ul>
-<h2 id="Virtual-Memory"><a href="#Virtual-Memory" class="headerlink" title="Virtual Memory"></a>Virtual Memory</h2><p>The basic idea behind virtual memory is that each program has its own address space, which is broken up into chunks called pages. Each page is a contiguous range of addresses. These pages are mapped onto physical memory, but not all pages have to be in physical memory at the same time to run the program.</p>
-<h3 id="Paging"><a href="#Paging" class="headerlink" title="Paging"></a>Paging</h3><p><img src="3-8.png" srcset="/img/loading.gif" lazyload alt="how the virtual address work"></p>
-<p>Those program-generated addresses are called <strong>virtual addresses</strong> and form the <strong>virtual address space</strong>. When virtual memory is used, the virtual addresses do not go directly to the memory bus. Instead, they go to an <strong>MMU</strong> (<strong>Memory Management Unit</strong>) that maps the virtual addresses onto the physical memory addresses.</p>
-<p>The virtual address space consists of fixed-size units called pages. The corresponding units in the physical memory are called <strong>page frames</strong>. The pages and page frames are generally the same size.</p>
-<p><img src="3-9.png" srcset="/img/loading.gif" lazyload alt="relationship between different addresses"></p>
-<p>In the actual hardware, a <strong>Present&#x2F;absent bit</strong> keeps track of which pages are physical present in memory. If the program references an unmapped address, it will cause CPU to trap to the operating system. This trap is called a <strong>page fault</strong>. The operating system picks a little-used page frame and writes its contents back to the disk (if it is not already there), and then fetches (also from the disk) the page that was just referenced into the page frame just freed, change the map, and restarts the trapped instruction.</p>
-<p>The page number is used as an index into the <strong>page table</strong>, yielding the number of the page frame corresponding to that virtual page.</p>
-<h3 id="Page-Tables"><a href="#Page-Tables" class="headerlink" title="Page Tables"></a>Page Tables</h3><p>The purpose of the page table is to map virtual pages onto page frames.</p>
-<p><img src="3-10.png" srcset="/img/loading.gif" lazyload alt="page table"></p>
-<div class="note note-info">
-            <p>NOTES:</p> <ul> <li>page table (页表)</li> <li>Because in this case the pages occupied 4KB (or $2^{12}$ bit), we take the back 12 bits (The lowest $\log _2B$ bits) to contain the offset.</li> <li>There are 16 pages, so we take the front 4 bits to contain the virtual page number.</li> </ul> 
-          </div>
-
-<div class="note note-success">
-            <p>Usually, each process has its own page table.</p> 
-          </div>
-
-<p><img src="3-11.png" srcset="/img/loading.gif" lazyload alt="structure of a page table entry"></p>
-<p>We could see that</p>
+<p>位图结构简单，但如果一个进程需要连续的 $k$ 个分配单元，内存管理器就要在图中的位图里寻找连续的 $k$ 个 0。位图较大时，这种搜索可能很耗时。链表的长度取决于已分配区和空闲区的数量。内存越零碎，通常就需要越多的结点，遍历链表的开销也越大。</p>
+<p>如果链表按起始地址排序，内存管理器可以采用以下算法为新进程选择空闲区。</p>
 <ul>
-<li>the <em>Caching disable</em> bits tell whether being caching is permitted.</li>
-<li>the <em>Protection</em> bits tell what kind of access are permitted.</li>
-<li>the <em>Modified</em> and <em>Referenced</em> bits keep track of page usage. If the page in it has been modified (修改), it must be written back to the disk, and it also called dirty bit. The Reference bit is set a page is referenced, either for reading or for writing.</li>
-<li>the <em>Present&#x2F;absent</em> bits tells whether this virtual page is in the physical memory.</li>
+<li><strong>首次适应（First Fit）</strong>。从表头开始查找，选择第一个足够大的空闲区。</li>
+<li><strong>下次适应（Next Fit）</strong>。从上次查找结束的位置继续，选择遇到的第一个足够大的空闲区。到达表尾后，回到表头继续查找，最多查找一圈。</li>
+<li><strong>最佳适应（Best Fit）</strong>。在所有能满足请求的空闲区中，选择最小的一个。除非找到大小恰好相等的空闲区，否则需要遍历整个链表。</li>
+<li><strong>最坏适应（Worst Fit）</strong>。选择最大的空闲区，尽量让分配后剩下的空间还能满足后续请求。</li>
 </ul>
-<h3 id="Speeding-Up-Paging"><a href="#Speeding-Up-Paging" class="headerlink" title="Speeding Up Paging"></a>Speeding Up Paging</h3><p>In any paging system, two issues must be faced:</p>
+<h2 id="虚拟内存"><a href="#虚拟内存" class="headerlink" title="虚拟内存"></a>虚拟内存</h2><p>采用虚拟内存时，每个进程通常都有独立的地址空间。分页系统把虚拟地址空间划分为<strong>页（page）</strong>。为便于讨论，下文假设所有页的大小相同。采用按需分页时，进程无须等所有页面都装入物理内存就能开始运行。访问尚未驻留的页时，操作系统再按需调入或分配页面。</p>
+<h3 id="分页（Paging）"><a href="#分页（Paging）" class="headerlink" title="分页（Paging）"></a>分页（Paging）</h3><p><img src="3-8.png" srcset="/img/loading.gif" lazyload alt="图 3-8　内存管理单元的位置及其在地址转换中的作用"></p>
+<p>CPU 执行程序时产生的地址称为<strong>虚拟地址（Virtual Address）</strong>。一个进程可用的虚拟地址构成它的<strong>虚拟地址空间（Virtual Address Space）</strong>。如图 3-8 所示，CPU 将虚拟地址交给<strong>内存管理单元（Memory Management Unit，MMU）</strong>，由 MMU 将其转换为访问物理内存所需的物理地址。</p>
+<p>物理内存也划分为固定大小的单元，称为<strong>页框（Page Frame）</strong>。一个页框恰好能容纳一个同样大小的虚拟页。</p>
+<p><img src="3-9.png" srcset="/img/loading.gif" lazyload alt="图 3-9　虚拟页与物理页框的映射关系"></p>
+<p>图 3-9 中，虚拟地址空间为 64 KiB，物理内存为 32 KiB，每页大小为 4 KiB。图中共有 16 个虚拟页和 8 个物理页框。图中的数字表示页框号，<code>X</code> 表示该虚拟页当前没有映射到页框。相邻的虚拟页可以映射到不相邻的页框。</p>
+<p>MMU 可以用虚拟页号作为索引，从<strong>页表</strong>（Page Table）中查出对应的页框号。图中的系统用页表项里的<strong>存在位</strong>（Present&#x2F;Absent Bit）标记这项映射是否存在。</p>
+<p>如果访问的页没有有效映射，或访问方式不符合页表项规定的权限，处理器就可能触发<strong>缺页异常（page fault）</strong>。以访问已换出的页面为例，操作系统的处理过程可以简化为以下几步。</p>
 <ol>
-<li>The mapping from virtual address to physical address must be fast.</li>
-<li>If the virtual address space is large, the page table will be large.</li>
+<li>检查地址所属的虚拟内存区域和访问权限。若访问合法，就为该页寻找空闲页框。若访问非法，则转入错误处理流程。</li>
+<li>如果没有空闲页框，就选择一个可回收的页。系统要撤销指向该页框的旧映射，使相关处理器中缓存的旧地址转换失效，并在必要时把需要保留的脏页写回后备存储。完成这些操作后才能复用页框。</li>
+<li>将所需的页从后备存储读入页框，建立新映射，再重新执行触发异常的指令。</li>
 </ol>
-<p>The former is easier but the latter would be harder. In order to solve the problem we would add a devise called <strong>TLB</strong> (<strong>Translation Lookaside Buffer</strong> 页表缓存).</p>
-<p>When software TLB management is used, it is essential to understand the difference between different kinds of misses. A <strong>soft miss</strong> occurs when the page referenced is not in the TLB, but is in memory. All that is needed here is for the TLB to be updated. No disk I&#x2F;O is needed. In contrast, a <strong>hard miss</strong> occurs when the page itself is not in memory (and of course, also not in the TLB). A disk access is required to bring in the page, which can take several milliseconds, depending on the disk being used.</p>
-<p>The error that we do not need to access the disk again, but merely map the page appropriately in the page tables. This is a pretty soft miss that is known as a <strong>minor page fault</strong>. A <strong>major page fault</strong> occurs if the page needs to be brought in from disk. And it is possible that the program simply accessed an invalid address and no mapping needs to be added in the TLB at all. In that case, the operating system typically kills the program with a <strong>segmentation fault</strong>.</p>
-<h3 id="Page-Table-for-Large-Memories"><a href="#Page-Table-for-Large-Memories" class="headerlink" title="Page Table for Large Memories"></a>Page Table for Large Memories</h3><h4 id="multilevel-page-tables"><a href="#multilevel-page-tables" class="headerlink" title="multilevel page tables"></a>multilevel page tables</h4><p><img src="3-13.png" srcset="/img/loading.gif" lazyload alt="multilevel page tables"></p>
+<h3 id="页表（Page-Table）"><a href="#页表（Page-Table）" class="headerlink" title="页表（Page Table）"></a>页表（Page Table）</h3><p>页表记录虚拟页到物理页框的映射。地址转换时，MMU 用页框号替换虚拟页号，页内偏移量保持不变。</p>
+<p><img src="3-10.png" srcset="/img/loading.gif" lazyload alt="图 3-10　MMU 将虚拟地址 8196 转换为物理地址 24580 的过程"></p>
 <div class="note note-info">
-            <p>As an example, consider the 32-bit virtual address 0x00403004. This virtual address corresponds to <code>PT1 = 1</code>, <code>PT2 = 3</code>, and <code>Offset = 4</code>. The MMU first uses <code>PT1</code> to index into the top-level page table and obtain entry 1, which corresponds to addresses 4M to 8M − 1. It then uses <code>PT2</code> to index into the second-level page table just found and extract entry 3, which corresponds to addresses 12288 to 16383 within its 4M chunk. This entry contains the page frame number of the page containing virtual address 0x00403004.</p> 
+            <p>图 3-10 中的系统按字节编址，虚拟地址长 16 位。</p> <ul> <li>每页大小为 4 KiB，即 $2^{12}$ 字节，因此低 12 位表示<strong>页内偏移量（Offset）</strong>。一般来说，若页大小为 $B$ 字节，且 $B$ 是 2 的整数次幂，则页内偏移量占 $\log_2 B$ 位。</li> <li>虚拟地址空间共有 16 页，因此高 4 位表示<strong>虚拟页号（Virtual Page Number）</strong>。</li> </ul> <p>虚拟地址 8196 可以写成 $2 \times 4096 + 4$，即虚拟页号为 2，页内偏移量为 4。查页表可知，虚拟页 2 的存在位为 1，页框号为 6。因此，物理地址为 $6 \times 4096 + 4 &#x3D; 24580$。</p> 
           </div>
 
-<h4 id="Inverted-Page-Tables"><a href="#Inverted-Page-Tables" class="headerlink" title="Inverted Page Tables"></a>Inverted Page Tables</h4><p><img src="3-14.png" srcset="/img/loading.gif" lazyload alt="inverted page tables"></p>
-<p>Operating system only maintains a global page table. Physical address is just a index by hash on virtual page, and attaches a string of virtual addresses.</p>
-<p>Inverted Page Tables can obviously cut down physical memory occupied, but the speed of address transferring is relatively slow.</p>
-<h2 id="Page-Replacement-Algorithms"><a href="#Page-Replacement-Algorithms" class="headerlink" title="Page Replacement Algorithms"></a>Page Replacement Algorithms</h2><p>Now we are trying to find out algorithms that can avoid page fault occurring most.</p>
-<h3 id="The-Optimal-Page-Replacement-Algorithm-OPT"><a href="#The-Optimal-Page-Replacement-Algorithm-OPT" class="headerlink" title="The Optimal Page Replacement Algorithm (OPT)"></a>The Optimal Page Replacement Algorithm (OPT)</h3><p>It is the best possible replacement algorithm. And it goes like this: at the moment that a page fault occurs, the page with the highest number of instructions that will be execute before that page is first referenced should be removed.</p>
-<h3 id="The-First-In-First-Out-FIFO-Replacement-Algorithm"><a href="#The-First-In-First-Out-FIFO-Replacement-Algorithm" class="headerlink" title="The First-In First-Out (FIFO) Replacement Algorithm"></a>The First-In First-Out (FIFO) Replacement Algorithm</h3><p>It is easy to figure out.</p>
-<h3 id="The-Second-Chance-Page-Replacement-Algorithm"><a href="#The-Second-Chance-Page-Replacement-Algorithm" class="headerlink" title="The Second-Chance Page Replacement Algorithm"></a>The Second-Chance Page Replacement Algorithm</h3><p>A progress in FIFO algorithm.</p>
-<p><img src="3-15.png" srcset="/img/loading.gif" lazyload alt="an instance of second-chance replacement algorithm"></p>
-<h3 id="The-Clock-Page-Replacement-Algorithm"><a href="#The-Clock-Page-Replacement-Algorithm" class="headerlink" title="The Clock Page Replacement Algorithm"></a>The Clock Page Replacement Algorithm</h3><p><img src="3-16.png" srcset="/img/loading.gif" lazyload alt="an instance of clock replacement algorithm"></p>
-<h3 id="The-Last-Recently-Used-LRU-Page-Replacement-Algorithm"><a href="#The-Last-Recently-Used-LRU-Page-Replacement-Algorithm" class="headerlink" title="The Last Recently Used (LRU) Page Replacement Algorithm"></a>The Last Recently Used (LRU) Page Replacement Algorithm</h3><p>When a page fault occurs, the <strong>Last Recently Used</strong> (<strong>LRU</strong>) algorithm throws out the page that has been unused for the longest time.</p>
-<p>But this algorithm has a problem: it is not cheap by a long shot. To fully implement LRU, it is necessary to maintain a linked list of all pages in memory, with the most recently used page at the front and the least recently used page at the rear. The difficulty is that the list must be updated on every memory reference.</p>
-<h3 id="Simulating-LRU-in-Software"><a href="#Simulating-LRU-in-Software" class="headerlink" title="Simulating LRU in Software"></a>Simulating LRU in Software</h3><p>One possibility is called the <strong>NFU</strong> (<strong>Not Frequently Used</strong>) algorithm. When a page fault occurs, the page with the lowest counter is chosen for replacement.</p>
-<p>The main problem with NFU is that it never forgets anything. Consequently, the operating system will remove useful pages instead of pages no longer in use. So there is a modification to NFU, known as <strong>aging</strong>.</p>
-<p><img src="3-17.png" srcset="/img/loading.gif" lazyload alt="how aging works"></p>
-<h2 id="Design-Issues-for-Paging-Systems"><a href="#Design-Issues-for-Paging-Systems" class="headerlink" title="Design Issues for Paging Systems"></a>Design Issues for Paging Systems</h2><h3 id="Page-Size"><a href="#Page-Size" class="headerlink" title="Page Size"></a>Page Size</h3><p>We stand $s$ bytes for average process size, $p$ bytes for page size, $e$ bytes for each page entry. So its overhead (开销) can be figure out</p>
-<p>$$<br>\text{overhead}&#x3D;\frac{se}{p}+\frac{p}{2}<br>$$</p>
-<p>take the first derivative</p>
-<p>$$<br>-\frac{se}{p^2}+\frac{1}{2}&#x3D;0<br>$$</p>
-<p>So the optimum page size is</p>
-<p>$$<br>p&#x3D;\sqrt{2se}<br>$$</p>
-<h3 id="Share-Pages"><a href="#Share-Pages" class="headerlink" title="Share Pages"></a>Share Pages</h3><p>When more processes share some code, a problem occurs with the shared pages. If one process is removed from the memory, evicting all its pages, others will generate large number of page faults. So when a process terminates, special page data structures are needed to keep track of shared pages.</p>
-<p>Sharing data is more tricker than sharing code, and what is often done is to give each of these processes its own page table and have both od them point to the same set of pages. However, all the data pages are mapped into both processes as <code>READ ONLY</code>. As soon as one process updates a memory system, the violation of the read-only protection causes a trap to the operating system. A copy is then made of the offending page so that each process now has its own <strong>private copy</strong> (专用副本). All copies are now set to <code>READ/WRITE</code>, so subsequent writes to one copy proceed without trapping. This strategy means that those pages that are never modified (including all the program pages) need not be copied. Only the data pages that are actually modified need to be copied. This approach, called <strong>copy on write</strong>(<strong>COW</strong>), improves performance by reducing copying.</p>
-<p><img src="3-25.png" srcset="/img/loading.gif" lazyload alt="an instance that share the same program"></p>
-<h3 id="Shared-Libraries"><a href="#Shared-Libraries" class="headerlink" title="Shared Libraries"></a>Shared Libraries</h3><div class="note note-warning">
-            <p>This part should be linked to file system.</p> 
+<blockquote>
+<p>通常，每个进程都有自己的一套页表。同一进程中的线程共享地址空间，也共享这套页表。</p>
+</blockquote>
+<p><img src="3-11.png" srcset="/img/loading.gif" lazyload alt="图 3-11　典型的页表项结构"></p>
+<p>图 3-11 中的<strong>页表项</strong>（Page Table Entry，PTE）包含以下字段。</p>
+<ul>
+<li><strong>禁止缓存位（Caching Disabled）</strong>。指示是否禁止 CPU 缓存该页的内容。</li>
+<li><strong>访问位（Referenced）</strong>。记录该页自上次清零以来是否被访问过。读、写都算访问。</li>
+<li><strong>修改位（Modified）</strong>。也称为<strong>脏位（Dirty Bit）</strong>，记录该页自上次清零以来是否被写入过。操作系统在置换页面时可以据此判断是否需要写回。</li>
+<li><strong>保护位（Protection）</strong>。规定允许对该页执行哪些操作，例如读、写或执行。</li>
+<li><strong>存在位（Present&#x2F;Absent）</strong>。指示该页当前是否映射到物理内存。</li>
+<li><strong>页框号（Page Frame Number）</strong>。映射存在时，指出该页所在的物理页框。</li>
+</ul>
+<h3 id="加速地址转换"><a href="#加速地址转换" class="headerlink" title="加速地址转换"></a>加速地址转换</h3><p>分页系统需要解决两个问题。首先，每次取指或访问数据都要转换地址，转换速度直接影响程序的运行效率。其次，虚拟地址空间越大，给每个虚拟页都保留一个页表项所需的空间就越大。</p>
+<p>为加快地址转换，MMU 通常配有<strong>快表（Translation Lookaside Buffer，TLB）</strong>，用来缓存近期使用的地址映射和访问权限。若所需的映射已在 TLB 中，且访问权限允许，MMU 就可以直接完成转换，省去查页表的步骤。</p>
+<p>如果 TLB 中没有所需的映射，就发生了 <strong>TLB 未命中（TLB miss）</strong>。有的处理器由硬件遍历页表，有的则交给操作系统处理。以软件管理 TLB 的系统为例，教材用以下两个术语区分两种常见情况。</p>
+<ul>
+<li><strong>软未命中（Soft Miss）</strong>。页表中已有有效映射，只需将映射填入 TLB，无需访问磁盘。</li>
+<li><strong>硬未命中（Hard Miss）</strong>。所需页面尚未驻留在物理内存中，需要先处理缺页。例如，若该页已被换出，就要从后备存储将它读回。</li>
+</ul>
+<p><strong>TLB 未命中与缺页异常是两个不同的问题。</strong> 页表中有有效映射时，TLB 未命中通常只需补入映射。反过来，即使 TLB 命中，写入只读页也可能触发缺页异常，写时复制就是一例。Linux 按处理缺页时是否需要从外部存储调入数据，通常区分以下两种情况。</p>
+<ul>
+<li><strong>次缺页（Minor Page Fault）</strong>。无需 I&#x2F;O 就能处理。例如，文件内容已在内存的页缓存中，内核只需为当前进程建立映射。</li>
+<li><strong>主缺页（Major Page Fault）</strong>。需要 I&#x2F;O 才能处理。例如，内核需要从磁盘读入所访问的文件页。</li>
+</ul>
+<p>如果进程访问了无效地址，或违反了访问权限且内核无法处理，Linux 通常会向进程发送 <code>SIGSEGV</code> 信号，即<strong>段错误（Segmentation Fault）</strong>。该信号的默认行为是终止进程。</p>
+<h3 id="大地址空间下的页表"><a href="#大地址空间下的页表" class="headerlink" title="大地址空间下的页表"></a>大地址空间下的页表</h3><h4 id="多级页表（Multilevel-Page-Tables）"><a href="#多级页表（Multilevel-Page-Tables）" class="headerlink" title="多级页表（Multilevel Page Tables）"></a>多级页表（Multilevel Page Tables）</h4><p>当进程只使用虚拟地址空间中的一小部分时，可以把页表分成多级，只为实际用到的地址范围分配下级页表。</p>
+<p><img src="3-13.png" srcset="/img/loading.gif" lazyload alt="图 3-13　32 位虚拟地址的划分及两级页表的结构"></p>
+<p>图 3-13 将 32 位虚拟地址分成三部分。高 10 位 <code>PT1</code> 是一级页表索引，中间 10 位 <code>PT2</code> 是二级页表索引，低 12 位 <code>Offset</code> 是页内偏移量。每张二级页表有 1024 个表项，每项映射一个 4 KiB 的页，因此一张二级页表覆盖 4 MiB 的虚拟地址空间。</p>
+<div class="note note-info">
+            <p>以虚拟地址 <code>0x00403004</code> 为例，拆分后得到 <code>PT1 = 1</code>、<code>PT2 = 3</code>、<code>Offset = 4</code>。各级页表的索引都从 0 开始。</p> <ol> <li>MMU 用 <code>PT1</code> 查找一级页表中索引为 1 的表项，找到覆盖 <code>0x00400000</code> 至 <code>0x007FFFFF</code> 的二级页表。</li> <li>再用 <code>PT2</code> 查找二级页表中索引为 3 的表项。该项对应的虚拟地址范围是 <code>0x00403000</code> 至 <code>0x00403FFF</code>，即相对于这段 4 MiB 区域起点的第 12288 至 16383 字节（从 0 开始计数）。</li> <li>若映射有效且访问权限允许，MMU 就从该表项中取出页框号，将页框的起始物理地址加上偏移量 4，得到最终的物理地址。</li> </ol> 
           </div>
 
-<p>Statically linking hundreds of programs with all these libraries would waste a tremendous amount of space on the disk as well as wasting space in RAM when they were loaded since the system would have no way of knowing it could share them. This is where shared libraries come in. When a program is linked with shared libraries, instead of including the actual function called, the linker includes a small stub routine (存根例程) that binds to the called function at run time.</p>
-<p>Note that when a library is loaded or used, the entire library is not read into memory whole. It is paged in, page by page, as needed.</p>
-<p>As shared library, <code>.so</code> on Linux, <code>.dll</code> on Windows, inner data and code must use relative addresses.</p>
-<p><img src="3-26.png" srcset="/img/loading.gif" lazyload alt="an instance of share library"></p>
+<h4 id="倒排页表（Inverted-Page-Tables）"><a href="#倒排页表（Inverted-Page-Tables）" class="headerlink" title="倒排页表（Inverted Page Tables）"></a>倒排页表（Inverted Page Tables）</h4><p><img src="3-14.png" srcset="/img/loading.gif" lazyload alt="图 3-14　传统单级页表、倒排页表及其辅助散列表"></p>
+<p>传统单级页表为每个虚拟页设置一个表项。<strong>倒排页表</strong>则为每个物理页框设置一个表项，记录哪个地址空间中的哪个虚拟页占用了这个页框。整个系统可以共用一张倒排页表。如果多个虚拟页共享一个页框，还需要额外记录这些映射关系。</p>
+<p>图 3-14 假设虚拟地址长 64 位，页大小为 4 KiB。若用传统单级页表覆盖整个虚拟地址空间，就需要 $2^{52}$ 个表项。若物理内存只有 1 GiB，倒排页表只需要 $2^{18}$ 个表项。</p>
+<p>倒排页表节省了空间，但给定虚拟页号后，无法直接用它来索引倒排页表。为了加快查找，可以用地址空间标识和虚拟页号计算散列值，找到对应的散列桶，再沿链表逐项核对。找到匹配项后，用对应的页框号和页内偏移量组成物理地址。</p>
+<h2 id="页替换算法"><a href="#页替换算法" class="headerlink" title="页替换算法"></a>页替换算法</h2><p>发生缺页时，如果需要装入新页却没有空闲页框，操作系统就要选择一个驻留在内存中的页予以淘汰。页替换算法的目标是尽量减少后续的缺页次数。</p>
+<ul>
+<li><p><strong>最优页替换算法（Optimal，OPT）</strong><br>淘汰下一次访问时间最晚的页。如果某页以后再也不会被访问，就优先淘汰它。对于给定的页面访问序列和固定数量的页框，OPT 能使缺页次数最少。由于操作系统通常无法预知未来的访问序列，OPT 主要用于衡量其他算法的效果。</p>
+</li>
+<li><p><strong>先进先出页替换算法（First In, First Out，FIFO）</strong><br>按装入内存的先后顺序将页面排成队列。新装入的页放在队尾，需要替换时就淘汰队首的页。即使某页刚刚被访问过，只要它最早装入，也会被淘汰。</p>
+</li>
+<li><p><strong>第二次机会页替换算法（Second Chance）</strong><br>这个算法在 FIFO 的基础上增加了一步检查。若队首页的访问位 <code>R = 0</code>，就淘汰该页。若 <code>R = 1</code>，就将访问位清零，把该页移到队尾，给它第二次机会，然后继续检查新的队首页。<br><img src="3-15.png" srcset="/img/loading.gif" lazyload alt="图 3-15　第二次机会算法将访问位为 1 的页 A 移到队尾"></p>
+<p>图 3-15（a）中，页面上方的数字表示装入时间。时刻 20 发生缺页时，最早装入的页 A 的访问位为 1。于是，算法将 A 的访问位清零，把它当作在时刻 20 新装入的页移到队尾，接着检查页 B，如图（b）所示。</p>
+</li>
+<li><p><strong>时钟页替换算法（Clock）</strong><br>时钟算法将页框排成一个环，用指针标记下一个要检查的页框。这样就能实现第二次机会算法，无需反复把页面从队首移到队尾。<br><img src="3-16.png" srcset="/img/loading.gif" lazyload alt="图 3-16　时钟算法的指针当前指向页 C"></p>
+<p>如图 3-16 所示，指针当前指向页 C。若 <code>R = 0</code>，就用新页替换 C，再将指针移向 D。若 <code>R = 1</code>，就把 C 的访问位清零，将指针移向 D，继续检查，直到找到访问位为 0 的页。</p>
+</li>
+<li><p><strong>最近最少使用页替换算法（Least Recently Used，LRU）</strong><br>LRU 淘汰自上次访问以来经过时间最长的页。它关注的是上一次访问的时间，而非页面装入内存的时间。精确实现 LRU 的开销很大。一种做法是用链表记录所有驻留页，表头是最近访问过的页，表尾是最久未访问的页。每次访问内存时，都要确保被访问的页位于表头。需要替换时，直接淘汰表尾的页即可。</p>
+</li>
+<li><p><strong>用软件模拟 LRU</strong></p>
+<p><strong>不经常使用算法（Not Frequently Used，NFU）</strong> 为每个驻留页维护一个初值为 0 的计数器。每次时钟中断时，操作系统将各页的访问位 <code>R</code> 加到对应的计数器上，再将访问位清零。需要替换时，选择计数值最小的页。NFU 统计的是有多少个采样周期内访问过该页。它给早期和近期的访问相同的权重，因此，一个过去频繁使用、现在已不再使用的页，仍可能因为计数值很大而长期留在内存中。</p>
+<p><strong>老化算法（Aging）</strong> 对 NFU 做了改进。每次采样时，先将计数器右移一位，再把当前的访问位填入最高位，最后将访问位清零。这样，越早的访问对计数值的影响就越小。需要替换时，仍然选择计数值最小的页。</p>
+<p><img src="3-17.png" srcset="/img/loading.gif" lazyload alt="图 3-17　老化算法中六个页的计数器在五次时钟中断时的变化"></p>
+<p>以图 3-17 中的页 0 为例，连续五次采样得到的访问位依次为 <code>1、1、1、1、0</code>。前四次采样后，计数器的值为 <code>11110000</code>。第五次采样时，计数器右移一位，最高位填入 0，得到 <code>01111000</code>。由于同一采样周期内各次访问的先后顺序没有保留下来，老化算法只能近似模拟 LRU。</p>
+</li>
+</ul>
+<h2 id="页系统的设计要点"><a href="#页系统的设计要点" class="headerlink" title="页系统的设计要点"></a>页系统的设计要点</h2><h3 id="页大小"><a href="#页大小" class="headerlink" title="页大小"></a>页大小</h3><p>页越小，表示同一段地址空间所需的页表项就越多。页越大，进程最后一页中用不上的空间往往也越多，这部分浪费称为<strong>内部碎片</strong>。</p>
+<p>设进程的平均大小为 $s$ 字节，页大小为 $p$ 字节，每个页表项占 $e$ 字节。假设每个进程占用一段连续的虚拟地址空间，采用单级页表，且只为这段空间分配页表项。那么，一个进程平均需要约 $s&#x2F;p$ 个页表项。若最后一页平均有一半空间闲置，则页表和内部碎片合计占用的空间约为</p>
+<p>$$C(p)&#x3D;\frac{se}{p}+\frac{p}{2}$$</p>
+<p>将 $p$ 视为连续变量，对 $C(p)$ 求导并令导数为零，得到</p>
+<p>$$C’(p)&#x3D;-\frac{se}{p^2}+\frac{1}{2}&#x3D;0$$</p>
+<p>因此，在这个简化模型下，使空间开销最小的页大小为</p>
+<p>$$p&#x3D;\sqrt{2se}$$</p>
+<p>实际选择页大小时，还要考虑硬件支持的页大小、快表（TLB）的覆盖范围和 I&#x2F;O 开销等因素。</p>
+<h3 id="共享页（Shared-Pages）"><a href="#共享页（Shared-Pages）" class="headerlink" title="共享页（Shared Pages）"></a>共享页（Shared Pages）</h3><p>多个进程运行同一个程序时，可以把各自的虚拟页映射到同一组物理页框，共享只读代码。一个进程退出时，操作系统解除它的映射，同时保留其他进程的映射。共享物理页并不要求进程共用页表。</p>
+<p><img src="3-25.png" srcset="/img/loading.gif" lazyload alt="图 3-25　两个进程共用代码页表，各自使用独立的数据页表"></p>
+<p>图 3-25 展示了一种共享代码的方式。两个进程共用一张代码页表，各自的数据页表则相互独立。</p>
+<p>如果两个进程起初拥有相同的数据，之后又需要各自独立地修改数据，就可以采用<strong>写时复制（Copy on Write，COW）</strong>。例如，Linux 在执行 <code>fork()</code> 时，对父子进程的可写私有数据页通常采用以下做法。</p>
+<ol>
+<li>父子进程的页表项起初指向同一组物理页框，内核暂时将这些页表项设为只读。</li>
+<li>当其中一个进程尝试写入某页时，写保护会触发缺页异常。内核确认写入合法后，若该页仍被共享，就为写入方复制这一页。若写入方已独占该页且可以安全复用，就无须复制。</li>
+<li>内核将写入方的页表项指向可写的私有页，使旧的地址转换失效，然后重新执行写指令。</li>
+</ol>
+<p>这样，始终没有被修改的页就可以一直共享，省去了复制这些页的开销。</p>
+<h3 id="共享库（Shared-Libraries）"><a href="#共享库（Shared-Libraries）" class="headerlink" title="共享库（Shared Libraries）"></a>共享库（Shared Libraries）</h3><blockquote>
+<p>共享库的装入还涉及文件系统中的文件映射机制。</p>
+</blockquote>
+<p>如果数百个程序都静态链接了同一个库，各个可执行文件中就可能包含相同的库代码。这些副本既占用磁盘空间，又可能在多个程序同时运行时重复占用物理内存。</p>
+<p>采用共享库时，链接器在可执行文件中保留对库函数的引用。以常见的延迟绑定为例，程序第一次调用某个库函数时，会先执行一小段存根代码，由动态链接器解析函数地址。后续调用就可以通过已解析的地址直接转到目标函数。</p>
+<p>操作系统通常按需将共享库的各个页调入内存，无需在装入时就读入整个库。</p>
+<p><img src="3-26.png" srcset="/img/loading.gif" lazyload alt="图 3-26　两个进程将同一组共享库代码页映射到不同的虚拟地址"></p>
+<p>Linux 上的共享库通常使用 <code>.so</code> 扩展名，Windows 上的动态链接库通常使用 <code>.dll</code> 扩展名。图 3-26 中，同一组物理页框在进程 1 中的起始虚拟地址为 36 KiB，在进程 2 中则为 12 KiB。</p>
 <div class="note note-success">
-            <p>Shared library uses relative address instead of absolute address. When program loading shared library, it will map shared library to address space while running, so using relative address can let shared library load to different memory addresses.</p> 
+            <p>共享库常采用<strong>位置无关代码（Position-Independent Code，PIC）</strong>。通过相对寻址或间接寻址，同一份代码可以在不同的虚拟地址上运行。动态链接器可以把需要调整的地址写入各进程各自的数据区，使只读代码页仍可共享。</p> 
           </div>
 
-<h3 id="Mapped-Files"><a href="#Mapped-Files" class="headerlink" title="Mapped Files"></a>Mapped Files</h3><p>Shared libraries are really a special case of a more general facility called <strong>memory-mapped files</strong>. The idea here is that a process can issue a system call to map a file onto a portion of its virtual address space.</p>
-<p>We can imagine “copying” file to a portion of virtual memory, where program can treat file as common memory.</p>
-<div class="note note-info">
-            <p>So in C language and C++, before operating a file, define a file pointer is necessary.</p> 
-          </div>
-
-<p>Mapped files provide an alternative model for I&#x2F;O. Instead, of doing <code>read()</code> and <code>write()</code>, the file can be accessed as a big character array in memory.</p>
-<p>If two or more processes map onto the same file at the same time, they can communicate over shared memory. Writes done by one process to the shared memory are immediately visible when the other one reads from the part of its virtual address spaced mapped onto the file.</p>
-<h2 id="Implementation-issues"><a href="#Implementation-issues" class="headerlink" title="Implementation issues"></a>Implementation issues</h2><h3 id="Locking-Pages-in-Memory"><a href="#Locking-Pages-in-Memory" class="headerlink" title="Locking Pages in Memory"></a>Locking Pages in Memory</h3><p>Consider a process that has just issued a system call to read from some file or device into a buffer within its address space. While waiting for the I&#x2F;O to complete, the process is suspended and another process is allowed to run. This other process gets a page fault. So we need to lock this page in memory to avoid it happened.</p>
-<p>So locking pages in memory means keeping physical address corresponded with certain virtual address forcibly, not allowing operating system swap these pages to disk.</p>
-<p>Excessive locking pages will decline available space of physical memory, and more page faults would be happened on other processes.</p>
+<h3 id="内存映射文件（Memory-Mapped-Files）"><a href="#内存映射文件（Memory-Mapped-Files）" class="headerlink" title="内存映射文件（Memory-Mapped Files）"></a>内存映射文件（Memory-Mapped Files）</h3><p>共享库的装入是文件映射的一种应用。进程可以通过系统调用，将文件的全部或一部分映射到自己的虚拟地址空间。建立映射后，程序就可以像访问内存中的字节数组一样访问文件内容，无需为每次读写显式调用 <code>read()</code> 或 <code>write()</code>。</p>
+<blockquote>
+<p>在 Linux 上，C 或 C++ 程序可以用 <code>open()</code> 打开文件，将返回的文件描述符传给 <code>mmap()</code> 建立映射。映射成功后，<code>mmap()</code> 返回映射区的起始地址。这个地址与 C 标准 I&#x2F;O 库中的文件指针 <code>FILE *</code> 用途不同。 映射建立后即可关闭文件描述符，映射仍然有效，直到进程解除映射或退出。</p>
+</blockquote>
+<p>多个进程还可以通过映射同一文件的同一区域来通信。以 Linux 为例，使用 <code>MAP_SHARED</code> 建立共享映射后，一个进程对映射区的修改对其他共享该区域的进程可见。进程之间仍需使用适当的同步机制来协调读写。若使用 <code>MAP_PRIVATE</code> 建立私有映射，写入会修改私有副本，不会通过该映射写回原文件。</p>
+<h2 id="实施要点"><a href="#实施要点" class="headerlink" title="实施要点"></a>实施要点</h2><h3 id="将页面锁定在内存中（Locking-Pages-in-Memory）"><a href="#将页面锁定在内存中（Locking-Pages-in-Memory）" class="headerlink" title="将页面锁定在内存中（Locking Pages in Memory）"></a>将页面锁定在内存中（Locking Pages in Memory）</h3><p>假设进程 A 发起一次系统调用，要求从文件或设备中读取数据，设备通过直接内存访问（DMA）将数据直接写入进程 A 的缓冲区。在等待 I&#x2F;O 完成期间，进程 A 阻塞，操作系统转而调度进程 B 运行。此时，进程 B 发生缺页，系统又没有空闲页框。如果操作系统恰好淘汰了进程 A 的缓冲区所在的页，把对应的页框分配给进程 B，而设备仍向原来的页框写入数据，就会破坏进程 B 的数据。</p>
+<p>为避免这种情况，操作系统可以在启动 DMA 传输前固定缓冲区所占用的物理页（Page Pinning），确保设备使用这些页框期间，系统不会将它们回收后另作他用。传输完成后，操作系统再解除固定。</p>
+<p>一般来说，<strong>锁定页面</strong>是指让页面驻留在物理内存中，防止它被换出。仅保证页面驻留，并不保证它始终位于同一个物理页框中。例如，Linux 的 <code>mlock()</code> 可以使页保持驻留。上例中，设备按预先设置的地址写入，驱动程序还需要固定相应的物理页。锁定的页面越多，操作系统可回收的页框就越少。内存紧张时，其他进程可能因此更频繁地发生缺页。</p>
 
                 
               </div>
@@ -596,7 +625,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>Memory Management - Modern Operating System</div>
+      <div>内存管理 - 现代操作系统</div>
       <div>https://tech.ivanclf.com/2025/05/22/os-2/</div>
     </div>
     <div class="license-meta">
@@ -641,9 +670,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../27/os-3/" title="File Systems and I/O - Modern Operating System">
+                      <a href="../../27/os-3/" title="文件系统和 I/O - 现代操作系统">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">File Systems and I/O - Modern Operating System</span>
+                        <span class="hidden-mobile">文件系统和 I/O - 现代操作系统</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -651,8 +680,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../14/os/" title="Processes and Threads - Modern Operating System">
-                        <span class="hidden-mobile">Processes and Threads - Modern Operating System</span>
+                      <a href="../../14/os/" title="进程和线程 - 现代操作系统">
+                        <span class="hidden-mobile">进程和线程 - 现代操作系统</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

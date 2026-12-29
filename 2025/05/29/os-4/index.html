@@ -19,12 +19,12 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="Multiple Processor SystemThere are 3 types of sharing multiple processor.               Multicomputer and Message Passing is not the same concept. Multicomputer is just like an apartment with many roo">
+    <meta name="description" content="多机系统图 8-1 展示了多个处理器协同工作的三种典型方式。图（a）中的处理器共享主存。图（b）中的每个节点都有自己的本地内存，节点之间通过互连网络传递消息。图（c）中的各台计算机都是完整的系统，通过广域网相连。   多计算机系统（multicomputer） 描述的是系统的组织方式，消息传递（message passing） 描述的是通信方式。可以把多计算机系统想象成一栋公寓楼，每户（节点）都有">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Multiple Processor Systems and Security - Modern Operating System">
+<meta property="og:title" content="多机系统与安全 - 现代操作系统">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/05/29/os-4/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="Multiple Processor SystemThere are 3 types of sharing multiple processor.               Multicomputer and Message Passing is not the same concept. Multicomputer is just like an apartment with many roo">
+<meta property="og:description" content="多机系统图 8-1 展示了多个处理器协同工作的三种典型方式。图（a）中的处理器共享主存。图（b）中的每个节点都有自己的本地内存，节点之间通过互连网络传递消息。图（c）中的各台计算机都是完整的系统，通过广域网相连。   多计算机系统（multicomputer） 描述的是系统的组织方式，消息传递（message passing） 描述的是通信方式。可以把多计算机系统想象成一栋公寓楼，每户（节点）都有">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/29/os-4/8-1.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/29/os-4/8-2.png">
@@ -46,7 +46,7 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/29/os-4/9-4.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/29/os-4/9-8.png">
 <meta property="article:published_time" content="2025-05-29T06:52:34.000Z">
-<meta property="article:modified_time" content="2025-11-18T02:24:43.221Z">
+<meta property="article:modified_time" content="2026-12-29T13:49:54.788Z">
 <meta property="article:author" content="Ivan Chan">
 <meta property="article:tag" content="复习">
 <meta property="article:tag" content="日常">
@@ -55,7 +55,7 @@
   
   
   
-  <title>Multiple Processor Systems and Security - Modern Operating System - Ivan的技术笔记</title>
+  <title>多机系统与安全 - 现代操作系统 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -350,7 +350,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">Multiple Processor Systems and Security - Modern Operating System</span>
+            <span id="subtitle">多机系统与安全 - 现代操作系统</span>
           
         </div>
 
@@ -373,7 +373,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          12k 字
+          9.2k 字
         
       </span>
     
@@ -384,7 +384,7 @@
         
         
         
-          101 分钟
+          77 分钟
         
       </span>
     
@@ -436,133 +436,228 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">Multiple Processor Systems and Security - Modern Operating System</h1>
+            <h1 id="seo-header">多机系统与安全 - 现代操作系统</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="Multiple-Processor-System"><a href="#Multiple-Processor-System" class="headerlink" title="Multiple Processor System"></a>Multiple Processor System</h2><p>There are 3 types of sharing multiple processor.</p>
-<p><img src="8-1.png" srcset="/img/loading.gif" lazyload alt="3 types"></p>
-<div class="note note-info">
-            <p>Multicomputer and Message Passing is not the same concept. Multicomputer is just like an apartment with many rooms, everyone in rooms (processors) has own tables and file chests (local memory), while message passing is like people sent information via phones or mails, but not rush to other’s room to take file immediately.</p> 
-          </div>
-
-<h3 id="Multiprocessors"><a href="#Multiprocessors" class="headerlink" title="Multiprocessors"></a>Multiprocessors</h3><p>A shared-memory multiprocessor is a computer system in which two or more CPUs share full access to a common RAM.</p>
-<h4 id="Multiprocessor-Hardware"><a href="#Multiprocessor-Hardware" class="headerlink" title="Multiprocessor Hardware"></a>Multiprocessor Hardware</h4><p>Although all multiprocessors have the property that every CPU can address all of memory, some multiprocessors have the additional property that every memory word can be read as fast as every other memory word. These machines are called <strong>UMA</strong> (<strong>Uniform Memory Access</strong> 统一内存访问) multiprocessors. In contrast, <strong>NUMA</strong> (<strong>Nonuniform Memory Access</strong>) multiprocessors do not have this property.</p>
+                <h2 id="多机系统"><a href="#多机系统" class="headerlink" title="多机系统"></a>多机系统</h2><p>图 8-1 展示了多个处理器协同工作的三种典型方式。图（a）中的处理器共享主存。图（b）中的每个节点都有自己的本地内存，节点之间通过互连网络传递消息。图（c）中的各台计算机都是完整的系统，通过广域网相连。</p>
+<p><img src="8-1.png" srcset="/img/loading.gif" lazyload alt="图 8-1（a）共享内存多处理器系统（b）采用消息传递的多计算机系统（c）广域分布式系统"></p>
+<blockquote>
+<p><strong>多计算机系统（multicomputer）</strong> 描述的是系统的组织方式，<strong>消息传递（message passing）</strong> 描述的是通信方式。可以把多计算机系统想象成一栋公寓楼，每户（节点）都有自己的书桌和文件柜（本地内存）。住户需要别人的资料时，可以打电话或写信请对方发来一份，这就相当于传递消息。共享内存系统中的进程也可以通过消息传递来通信。</p>
+</blockquote>
+<h3 id="多处理器系统"><a href="#多处理器系统" class="headerlink" title="多处理器系统"></a>多处理器系统</h3><p>在<strong>共享内存多处理器系统（shared-memory multiprocessor）</strong> 中，两个或更多 CPU 可以直接访问同一片物理内存。</p>
+<h4 id="多处理器硬件"><a href="#多处理器硬件" class="headerlink" title="多处理器硬件"></a>多处理器硬件</h4><p>根据 CPU 访问共享主存的时间是否随内存位置而变化，可以把共享内存多处理器系统分为两类。在<strong>统一内存访问（Uniform Memory Access，UMA）</strong> 系统中，排除缓存命中和资源争用等因素后，各个 CPU 访问共享主存中任一位置的延迟大致相同。在<strong>非统一内存访问（Nonuniform Memory Access，NUMA）</strong> 系统中，访问延迟取决于 CPU 和内存所在的节点。</p>
 <ul>
-<li><p>UMA Multiprocessors with Bus-Based Architectures</p>
-<p>  The simplest multiprocessors are based on a single bus.</p>
-<p>  <img src="8-2.png" srcset="/img/loading.gif" lazyload alt="based on a single bus"></p>
-<p>  With two or three CPUs, contention for the bus will be manageable; with 32 or 64 it will be unbearable. The system will be totally limited by the bandwidth of the bus, and most of the CPUs will be idle (空闲的) most of the time.</p>
-<p>  The solution to this problem is to add a cache to each CPU. Each cache block is marked as being either read only (in which case it can be present in multiple caches at the same time) or read-write (in which case it may not be present in any other caches). If a CPU attempts to write a word that is in one or more remote caches, the bus hardware detects the write and puts a signal on the bus informing all other caches of the write.</p>
-<p>  Yet another possibility is the design of Fig. 8-2(c), in which each CPU has not only a cache, but also a local, private memory which it accesses over a dedicated (private) bus.</p>
+<li><p><strong>基于总线的 UMA 多处理器系统</strong></p>
+<p>  最简单的设计是让所有 CPU 通过一条总线访问共享主存，如图 8-2（a）所示。</p>
+<p>  <img src="8-2.png" srcset="/img/loading.gif" lazyload alt="图 8-2 三种基于总线的多处理器系统（a）无高速缓存（b）带高速缓存（c）带高速缓存和私有内存"></p>
+<p>  只有两三个 CPU 时，总线争用通常还不严重。如果增加到 32 个或 64 个 CPU，且每次访存都要占用总线，总线带宽就很容易成为瓶颈，许多 CPU 会把大量时间花在等待上。</p>
+<p>  图 8-2（b）为每个 CPU 配备了高速缓存。读请求命中缓存时，CPU 就不必再通过总线访问主存。不过，同一份数据可能同时出现在多个缓存中。一个 CPU 修改数据后，如何避免其他 CPU 读到旧值？</p>
+<p>  以采用写失效策略的总线监听协议为例，多个 CPU 可以同时持有同一缓存行的只读副本。某个 CPU 要修改这行数据时，必须先取得独占写权限。如果其他缓存中还有副本，该 CPU 就会通过总线发出请求。其他缓存监听到请求后，会将各自的副本标记为无效。</p>
+<p>  图 8-2（c）还为每个 CPU 配备了私有内存。CPU 通过专用总线访问自己的私有内存，这类访问不占用共享总线。</p>
 </li>
-<li><p>UMA Multiprocessors Using Crossbar Switches</p>
-<p>  The simplest circuit for connecting $n$ CPUs to $k$ memories is the <strong>crossbar switch</strong>.</p>
-<p>  <img src="8-3.png" srcset="/img/loading.gif" lazyload alt="crossbar switch"></p>
-<p>  One of the nicest properties of the crossbar switch is that it is a <strong>nonblocking network</strong>, meaning that no CPU is ever denied the connection it needs because some crosspoint or line is already occupied.</p>
-<p>  One of the worst properties of the crossbar switch is the fact that the number of crosspoints grows as $n^2$. With 1000 CPUs and 1000 memory modules we need a million crosspoints. Such a large crossbar switch is not feasible (可行的). Nevertheless, for medium-sized systems, a crossbar design is workable.</p>
+<li><p><strong>采用交叉开关的 UMA 多处理器系统</strong></p>
+<p>  要把 $n$ 个 CPU 连接到 $k$ 个内存模块，可以使用<strong>交叉开关（crossbar switch）</strong>。图 8-3 中，每条横线连接一个 CPU，每条竖线连接一个内存模块。闭合交叉点上的开关，就能接通对应的 CPU 和内存模块。</p>
+<p>  <img src="8-3.png" srcset="/img/loading.gif" lazyload alt="图 8-3（a）8 × 8 交叉开关（b）断开的交叉点（c）闭合的交叉点"></p>
+<p>  交叉开关的一个优点是它构成了<strong>无阻塞网络（nonblocking network）</strong>。只要 CPU 和目标内存模块的端口都空闲，就可以直接建立连接，已有连接不会挡住这条路径。不过，如果两个 CPU 同时请求同一个单端口内存模块，仍然需要仲裁。</p>
+<p>  代价是交叉点很多。连接 $n$ 个 CPU 和 $k$ 个内存模块需要 $n \times k$ 个交叉点。当 $n &#x3D; k$ 时，交叉点数为 $n^2$。例如，连接 1000 个 CPU 和 1000 个内存模块就需要 100 万个交叉点。因此，交叉开关适合中等规模的系统，规模再大时硬件成本就会很高。</p>
 </li>
-<li><p>UMA Multiprocessors Using Multistage Switching Networks</p>
-<p>  similar to a router, we can set a router to multiprocessors.</p>
-<p>  <img src="8-5.png" srcset="/img/loading.gif" lazyload alt="router?"></p>
+<li><p><strong>采用多级交换网络的 UMA 多处理器系统</strong></p>
+<p>  为了减少开关数量，可以把多个小型开关分成几级，逐级将访存请求转发到目标内存模块。</p>
+<p>  <img src="8-5.png" srcset="/img/loading.gif" lazyload alt="图 8-5 连接 8 个 CPU 和 8 个内存模块的三级 Ω 交换网络"></p>
+<p>  图 8-5 中的 <strong>Ω 交换网络（omega switching network）</strong> 共有三级，每级有四个 $2 \times 2$ 开关。从第一级到第三级，开关依次检查目标模块编号的最高位、中间位和最低位。该位为 0 时选上方出口，为 1 时选下方出口。例如，沿路径 a，CPU <code>010</code> 要访问内存模块 <code>110</code>，请求就依次从开关 1D 的下方、2D 的下方和 3D 的上方送出。</p>
+<p>  这种网络可能发生阻塞。即使两个 CPU 访问不同的内存模块，它们的请求也可能争用同一条中间链路。</p>
 </li>
-<li><p>NUMA Multiprocessors</p>
-<p>  NUMA machines have three key characteristics that all of them possess and which together distinguish them from other multiprocessors:</p>
+<li><p><strong>NUMA 多处理器系统</strong></p>
+<p>  NUMA 系统有三个主要特征。</p>
 <ol>
-<li>There is a single address space visible to all CPUs.</li>
-<li>Access to remote memory is via LOAD and STORE instructions.</li>
-<li>Access to remote memory is slower than access to local memory.</li>
+<li>所有 CPU 共享同一个物理地址空间。</li>
+<li>CPU 可以直接用加载（<code>LOAD</code>）和存储（<code>STORE</code>）指令访问其他节点的内存。</li>
+<li>访问远程内存通常比访问本地内存慢。</li>
 </ol>
-<p>  When the access time to remote memory is not hidden (because there is no caching), the system is called NC-NUMA (Non Cache-coherent NUMA). When the caches are coherent, the system is called CC-NUMA (Cache-Coherent NUMA).</p>
+<p>  按照硬件是否维护各节点之间的缓存一致性，NUMA 系统又可分为两类。<strong>CC-NUMA（Cache-Coherent NUMA）</strong> 由硬件维护缓存一致性。<strong>NC-NUMA（Non-Cache-Coherent NUMA）</strong> 的硬件不提供这种保证。系统可以禁止缓存某些共享数据，也可以由软件负责维护一致性。</p>
 </li>
 </ul>
-<h3 id="Multiprocessors-Operating-System-Types"><a href="#Multiprocessors-Operating-System-Types" class="headerlink" title="Multiprocessors Operating System Types"></a>Multiprocessors Operating System Types</h3><ul>
-<li><p>Each CPU Has Its Own Operating System</p>
-<p>  <img src="8-7.png" srcset="/img/loading.gif" lazyload alt="Each CPU Has Its Own Operating System"></p>
-<p>  This scheme is still better than having $n$ separate computers since it allows all the machines to share a set of disks and other I&#x2F;O devices, and it also allows the memory to be shared flexibly.</p>
+<h3 id="多处理器系统的操作系统类型"><a href="#多处理器系统的操作系统类型" class="headerlink" title="多处理器系统的操作系统类型"></a>多处理器系统的操作系统类型</h3><p>在共享内存多处理器系统中，哪些 CPU 可以运行内核代码？它们是否共享同一份内核数据？根据这两个问题，可以区分三种典型的组织方式。</p>
+<ul>
+<li><p><strong>每个 CPU 各自运行一个操作系统实例</strong></p>
+<p>  <img src="8-7.png" srcset="/img/loading.gif" lazyload alt="图 8-7 四个 CPU 共享一份操作系统代码，各自维护私有的内核数据"></p>
+<p>  如图 8-7 所示，系统把内存划分给各个 CPU。每个 CPU 运行自己的操作系统实例，独立维护进程表、空闲内存表等数据。各实例可以共用一份只读的内核代码。</p>
+<p>  与使用 $n$ 台独立的计算机相比，这种方案允许各个 CPU 共享磁盘等 I&#x2F;O 设备，还可以根据需要灵活地分配内存。不过，各实例独立调度进程，可能出现一个 CPU 已经空闲，另一个 CPU 上却还有多个进程等待运行的情况。</p>
 </li>
-<li><p>Master-Slave Multiprocessors</p>
-<p>  <img src="8-8.png" srcset="/img/loading.gif" lazyload alt="Master-Slave Multiprocessors"></p>
-<p>  The master-slave model solves most of the problems of the first model. And the problem with this model is that with many CPUs, the master will become a bottleneck. After all, it must handle all system calls from all CPUs. If, say, 10% of all time is spent handling system calls, then 10 CPUs will pretty much saturate (饱和) the master, and with 20 CPUs it will be completely overloaded.</p>
+<li><p><strong>主从式多处理器系统（Master-Slave Multiprocessors）</strong></p>
+<p>  <img src="8-8.png" srcset="/img/loading.gif" lazyload alt="图 8-8 主处理器运行操作系统，从处理器运行用户进程"></p>
+<p>  在图 8-8 所示的模型中，主处理器统一负责调度、内存管理和 I&#x2F;O 等工作。从处理器运行用户进程，进程发出的系统调用交给主处理器处理。这样，主处理器就可以从同一个就绪队列中为各个空闲的从处理器分配任务。</p>
+<p>  随着 CPU 数量增加，主处理器可能成为瓶颈。假设每个从处理器产生的系统调用平均要占用主处理器 10% 的处理时间，那么仅处理 10 个从处理器的系统调用，就足以让主处理器满负荷运转。如果从处理器增加到 20 个，且每个从处理器的工作负载不变，系统调用的处理需求就会达到主处理器处理能力的两倍。</p>
 </li>
-<li><p><strong>SMP</strong> (<strong>Symmetric Multiprocessors</strong> 对称多处理器)</p>
-<p>  <img src="8-9.png" srcset="/img/loading.gif" lazyload alt="SMP"></p>
-<p>  When a system call is made, the CPU on which the system call was made traps to the kernel and processes the system call.</p>
-<p>  But it introduces its own problems. In particular, if two or more CPUs are running operating system code at the same time, disaster may well result. Imagine two CPUs simultaneously (同时) picking the same process to run or claiming the same free memory page. The simplest way around these problems is to associate a mutex (i.e., lock) with the operating system, making the whole system one big critical region. This approach is somethings called a <strong>big kernel lock</strong>.</p>
+<li><p><strong>对称多处理器系统（Symmetric Multiprocessors，SMP）</strong></p>
+<p>  <img src="8-9.png" srcset="/img/loading.gif" lazyload alt="图 8-9 所有 CPU 都可以运行用户进程和共享的操作系统内核"></p>
+<p>  在 SMP 系统中，各个 CPU 地位对等，共享同一个操作系统内核。这里的“对称”指各个 CPU 在操作系统中的地位。即使访问本地内存和远程内存的延迟不同，NUMA 系统也可以采用这种组织方式。用户进程发起系统调用时，当前 CPU 就可以进入内核态，执行相应的系统调用处理程序。</p>
+<p>  多个 CPU 可以并行执行内核代码，因此需要协调对共享数据的访问。例如，两个 CPU 可能同时从就绪队列中选中同一个线程，或把同一个空闲物理页分配给不同的进程。</p>
+<p>  最简单的办法是用一把全局锁保护整个内核，把它看作一个大临界区。这把锁称为<strong>大内核锁（big kernel lock）</strong>。这样一来，同一时刻只有一个 CPU 能执行受保护的内核代码。为了提高并行度，可以用不同的锁分别保护就绪队列、空闲页链表等数据结构。</p>
 </li>
 </ul>
-<h3 id="Multiprocessors-Synchronization"><a href="#Multiprocessors-Synchronization" class="headerlink" title="Multiprocessors Synchronization"></a>Multiprocessors Synchronization</h3><p><img src="8-10.png" srcset="/img/loading.gif" lazyload alt="TSL instruction can fail if bus already locked"></p>
-<p>Now think about what could happen on a multiprocessor. We see the worst-case timing, in which memory word 1000, being used as a lock, is initially 0. In step 1, CPU 1 reads out the word and gets a 0. In step 2, before CPU 1 has a chance to rewrite the word to 1, CPU 2 gets in and also reads the word out as a 0. In step 3, CPU 1 writes a 1 into the word. In step 4, CPU 2 also writes a 1 into the word. Both CPUs got a 0 back from the TSL instruction, so both of them now hav e access to the critical region and the mutual exclusion fails.</p>
-<p>To prevent this problem, the <strong>TSL</strong> (<strong>Test and Set Lock</strong>), an atomic operation, instruction must first lock the bus, preventing other CPUs from accessing it, then do both memory accesses, then unlock the bus.</p>
-<p>Problem: put a massive load on the bus or memory, slowing down all other CPUs trying to do their normal work.</p>
-<p>An even better idea is to give each CPU wishing to acquire the mutex its own private lock variable to test.</p>
-<p><img src="8-11.png" srcset="/img/loading.gif" lazyload alt="an instance of spinning lock"></p>
-<h3 id="Multicomputer-Virtualization"><a href="#Multicomputer-Virtualization" class="headerlink" title="Multicomputer Virtualization"></a>Multicomputer Virtualization</h3><div class="note note-success">
-            <p>自旋锁和互斥锁的区别在于</p> <table> <thead> <tr> <th>特性</th> <th>自旋锁</th> <th>互斥锁</th> </tr> </thead> <tbody><tr> <td>等待机制</td> <td>忙等待：循环检查锁的状态，直到获取成功</td> <td>休眠等待：获取失败时，线程进入休眠状态，让出 CPU</td> </tr> <tr> <td>底层实现</td> <td>通常依赖 CPU 的原子指令（如 <code>Test-And-Set</code>、<code>Compare-And-Swap</code>）</td> <td>通常需要操作系统的内核对象来管理等待队列</td> </tr> <tr> <td>开销</td> <td>获取失败时开销小（用户态循环），但浪费 CPU 时间</td> <td>获取失败时开销大（需要陷入内核态进行线程切换，但不浪费 CPU</td> </tr> <tr> <td>适用场景</td> <td>临界区较短，多核处理器，不希望发生线程切换的开销</td> <td>临界区较长，单核处理器，或等待时间可能较长</td> </tr> <tr> <td>性能特点</td> <td>避免了线程上下文切换的开销，但空转会消耗 CPU 周期</td> <td>节省了 CPU 资源，但引入了线程上下文切换的开销</td> </tr> </tbody></table> 
-          </div>
-
-<ul>
-<li>Type I Hypervisor (监视器)<br>  In reality, it is the operating system, since it is the only program running in kernel mode. Its job is to support multiple copies of the actual hardware, called virtual machines, similar to the processes a normal operating system supports.</li>
-<li>Type II Hypervisor<br>  It is just a user program running on, say, Windows or Linux that “interprets” the machine’s instruction set, which also creates a virtual machine. We put “interprets” in quotes because usually chunks of code are processed in a certain way and then cached and executed directly to improve performance, but in principle, full interpretation would work, albeit (尽管) slowly.</li>
-</ul>
-<p><img src="type-I-hypervisor.png" srcset="/img/loading.gif" lazyload alt="illustration of type I hypervisor"></p>
-<h2 id="Security"><a href="#Security" class="headerlink" title="Security"></a>Security</h2><h3 id="Goals-and-Threats"><a href="#Goals-and-Threats" class="headerlink" title="Goals and Threats"></a>Goals and Threats</h3><p><img src="9-1.png" srcset="/img/loading.gif" lazyload alt="conclusion"></p>
-<p>Many security texts decompose the security of an information system in three components: confidentiality (保密性), integrity (完整性), and availability (可用性). And preventing the threads of exposure of data (数据泄露), tampering with data (篡改数据) and denial of service (拒绝服务).</p>
-<h3 id="Formal-Models-of-Secure-Systems-Covert-Channels"><a href="#Formal-Models-of-Secure-Systems-Covert-Channels" class="headerlink" title="Formal Models of Secure Systems - Covert Channels"></a>Formal Models of Secure Systems - Covert Channels</h3><p><img src="9-12.png" srcset="/img/loading.gif" lazyload alt="the purest form of covert channel"></p>
-<p>In this instance, the first process, the client, wants some work performed by the second one, the server. For example, the server’s job is to help clients with filling out their tax forms. The clients are worried that the server will secretly record their financial data, for example, maintaining a secret list of who earns how much, and then selling the list. The server is worried that the clients will try to steal the valuable tax program.</p>
-<p>The third process is the collaborator (合作者), which is conspiring (共谋) with the server to indeed steal the client’s confidential data. The collaborator and server are typically owned by the same person. The object is to design a system in which it is impossible for the server process to leak to the collaborator process the information.</p>
-<p>From the system designer’s point of view, the goal is to encapsulate (封装) or confine (限制) the server in such a way that it cannot pass information to the collaborator. Unfortunately, more subtle communication channels may also be available. This communication channel is known as a <strong>covert channel</strong>.</p>
-<h3 id="Exploiting-Software-Buffer-Overflow-Attacks"><a href="#Exploiting-Software-Buffer-Overflow-Attacks" class="headerlink" title="Exploiting Software - Buffer Overflow Attacks"></a>Exploiting Software - Buffer Overflow Attacks</h3><p>One rich source of attacks has been due to the fact that virtually all operating systems and most systems programs are written in the C or C++ programming languages (because programmers like them and they can be compiled to extremely efficient object code). Unfortunately, no C or C++ compiler does array bounds checking.</p>
-<p><img src="9-21.png" srcset="/img/loading.gif" lazyload alt="how overflow works"></p>
-<p>In Fig. 9-21(a), we see the main program running, with its local variables on the stack. At some point it calls the procedure $A$, as shown in Fig. 9-21(b). The standard calling sequence starts out by pushing the return address (which points to the instruction following the call) onto the stack. It then transfers control to $A$, which decrements the stack pointer by 128 to allocate storage for its local variable (buffer B).</p>
-<p>So what exactly will happen if the user provides more than 128 characters? Figure 9-21(c) shows this situation. The function copies all the bytes into and beyond the buffer, overwriting possibly many things on the stack, but in particular overwriting the return address pushed there earlier. In other words, part of the log entry now fills the memory location that the system assumes to hold the address of the instruction to jump to when the function returns. As long as the user typed in a regular log message, the characters of the message would probably not represent a valid code address. As soon as the function A returns, the program would try to jump to an invalid target—something the system would not like at all. In most cases, the program would crash immediately.</p>
-<p>Now assume that this is not a benign (良性) user who provides an overly long message by mistake, but an attacker who provides a tailored message specifically aimed at subverting (破坏) the program’s control flow. Say the attacker provides an input that is carefully crafted to overwrite the return address with the address of buffer B. The result is that upon returning from function A, the program will jump to the beginning of buffer B and execute the bytes in the buffer as code. Since the attacker controls the content of the buffer, he can fill it with machine instructions—to execute the attacker’s code within the context of the original program. In effect, the attacker has overwritten memory with his own code and gotten it executed.</p>
-<h3 id="Malware-恶意软件"><a href="#Malware-恶意软件" class="headerlink" title="Malware (恶意软件)"></a>Malware (恶意软件)</h3><h4 id="Trojan-Horses"><a href="#Trojan-Horses" class="headerlink" title="Trojan Horses"></a>Trojan Horses</h4><p>When the free program is started, it calls a function that writes the malware to disk as an executable program and starts it. The malware can then do whatever damage it was designed for, such as deleting, modifying, or encrypting files (加密文件). It can also search for credit card numbers, passwords, and other useful data and send them back to Mal over the Internet. More likely, it attaches itself to some IP port and waits there for directions, making the machine a zombie, ready to do whatever its remote master wishes. Usually, the malware will also invoke (调用) the commands necessary to make sure the malware is restarted whenever the machine is rebooted.</p>
-<h4 id="Virus"><a href="#Virus" class="headerlink" title="Virus"></a>Virus</h4><p>What is a virus, anyway? To make a long story short, a virus is a program that can reproduce itself by attaching its code to another program, analogous (类似) to how biological viruses reproduce. The virus can also do other things in addition to reproducing itself.</p>
-<p>Once installed on the victim’s machine, the virus lies dormant (休眠) until the infected program is executed. Once started, it usually begins by infecting other programs on the machine and then executing its payload. In many cases, the payload may do nothing until a certain date has passed to make sure that the virus is widespread before people begin noticing it.</p>
-<p><img src="9-29.png" srcset="/img/loading.gif" lazyload alt="where do virus hide"></p>
-<h4 id="Worms"><a href="#Worms" class="headerlink" title="Worms"></a>Worms</h4><p>Technically, the worm consisted of two programs, the bootstrap and the worm proper. The bootstrap was compiled and executed on the system under attack. Once running, it connected to the machine from which it came, uploaded the main worm, and executed it. After going to some trouble to hide its existence, the worm then looked through its new host’s routing tables to see what machines that host was connected to and attempted to spread the bootstrap to those machines.</p>
-<h3 id="Protection"><a href="#Protection" class="headerlink" title="Protection"></a>Protection</h3><h4 id="cryptography-密码学"><a href="#cryptography-密码学" class="headerlink" title="cryptography (密码学)"></a>cryptography (密码学)</h4><p><img src="9-15.png" srcset="/img/loading.gif" lazyload alt="cryptography is to build a function to encryption and decryption"></p>
-<ul>
-<li>Public-Key Cryptography</li>
-</ul>
-<p>The way public-key cryptography works is that everyone picks a (public key, private key) pair and publishes the public key. The public key is the encryption key; the private key is the decryption key. Usually, the key generation is automated, possibly with a user-selected password fed into the algorithm as a seed. To send a secret message to a user, a correspondent (通信方) encrypts the message with the receiver’s public key. Since only the receiver has the private key, only the receiver can decrypt the message.</p>
-<ul>
-<li>one-way functions</li>
-</ul>
-<p>In various situations that we will see later it is desirable to have some function, $f$, which has the property that given $f$ and its parameter $x$, computing $y&#x3D;f(x)$ is easy to do, but given only $f(x)$, finding $x$ is computationally infeasible (不可行的). Such a function is called a <strong>cryptographic hash function</strong>.</p>
-<ul>
-<li><p>RSA</p>
-  <div class="note note-info">
-            <p>totient (欧拉函数) $f(n)$ of $n$<br>$f(n)$ is a function that computes $n$ with the result is the quantity of numbers that smaller than $n$ and are coprime (互质) with $n$ in $[1~n]$.</p> <p>Euler’s theorem makes sense only when for any numbers $a$ and $n$, as long as the numbers are coprimed, satisfies</p> <p>$$<br>a^{\phi (n)} \equiv 1 \mod n<br>$$</p> <p>examples:</p> <p>$$<br>\begin{array}{c}<br>a&#x3D;3 &amp; n&#x3D;10 &amp; \phi(10)&#x3D;4 &amp; 3^4&#x3D;81\equiv 1 \mod 10 \\<br>a&#x3D;2 &amp; n &#x3D; 11 &amp; \phi(11)&#x3D;10 &amp; 2^{10}&#x3D;1024\equiv1 \mod 11<br>\end{array}<br>$$</p> 
-          </div>
-
+<h3 id="多处理器同步"><a href="#多处理器同步" class="headerlink" title="多处理器同步"></a>多处理器同步</h3><p>假设用地址为 1000 的内存字作为锁变量，初值为 0，表示锁空闲。CPU 读到 0 后将锁变量写成 1，表示自己取得了锁。如果读取和写入是两个独立的操作，就可能出现图 8-10 所示的情形。</p>
+<p><img src="8-10.png" srcset="/img/loading.gif" lazyload alt="图 8-10 两个 CPU 交错读写同一个锁变量，导致互斥失效"></p>
 <ol>
-<li>choose two pretty huge prime numbers $p$ and $q$.</li>
-<li>let $n&#x3D;p\ \cdot \ q$.</li>
-<li>let $f(n)&#x3D;(p-1)\ \cdot\ (q-1)$.</li>
-<li>choose a number $e$, satisfying $e\leq n$ and coprimed with $f(n)$.</li>
-<li>choose a number $d$, satisfying $e\ \cdot \ d \mod f(n) &#x3D; 1$.</li>
-<li>so the public key is $(e,n)$, private key is $d$.</li>
+<li>CPU 1 读出锁变量的值，得到 0。</li>
+<li>在 CPU 1 写回之前，CPU 2 也读到了 0。</li>
+<li>CPU 1 将锁变量写成 1。</li>
+<li>CPU 2 也将锁变量写成 1。</li>
 </ol>
-<p>  encrypt message $m$ : $c&#x3D;m^e \mod n$<br>  decrypt message $c$ : $m&#x3D;c^d \mod n$</p>
-<p>  Why can decrypt? According to Euler’s theorem,</p>
-<p>  $$<br>  c^d\mod n&#x3D;m^{ed} \mod n&#x3D;m{kf(n)+1} \mod n&#x3D;m<br>  $$</p>
+<p>两个 CPU 都以为自己取得了锁，于是同时进入临界区，互斥失效。图 8-10 展示的是读写操作可以交错执行时的后果。</p>
+<p><strong>测试并置位（Test and Set Lock，TSL）</strong> 指令把读出旧值和写入 1 合并为一次原子操作。两个 CPU 同时争用一把空闲的锁时，只有一个能读到 0。在它释放锁之前，另一个 CPU 再执行 <code>TSL</code> 只能读到 1。</p>
+<p>锁还需要保证内存访问的顺序。加锁成功时应具有<strong>获取语义</strong>（acquire），解锁时应具有<strong>释放语义</strong>（release）。这样，前一个持锁者在临界区内写入的数据，对随后取得同一把锁的线程可见。</p>
+<p>在传统的总线系统中，CPU 可以先锁住总线，完成读写后再释放总线，以保证操作的原子性。如果锁变量位于可缓存内存中，且没有跨越缓存行，现代处理器通常可以借助缓存一致性协议取得该缓存行的独占写权限，完成原子操作，无须锁住整条总线。</p>
+<p>如果多个 CPU 在等待时反复对同一个锁变量执行 <code>TSL</code>，包含锁变量的缓存行就可能在各个 CPU 之间来回转移，产生大量通信开销。</p>
+<p><img src="8-11.png" srcset="/img/loading.gif" lazyload alt="图 8-11 各个 CPU 在各自的标志变量上自旋，轮流取得同一把锁"></p>
+<p>图 8-11 展示了一种减少争用的办法。等待的 CPU 排成队列，每个 CPU 只反复读取共享内存中分配给自己的标志变量。图中 CPU 1 持有锁，CPU 2、3、4 依次等待。CPU 1 退出临界区时，释放共享锁，并更新队首 CPU 2 的标志变量，通知它接手。若各个标志位于不同的缓存行中，CPU 3 和 CPU 4 就可以继续读取各自缓存中的副本。</p>
+<h4 id="自旋锁与互斥锁"><a href="#自旋锁与互斥锁" class="headerlink" title="自旋锁与互斥锁"></a>自旋锁与互斥锁</h4><p>自旋锁和互斥锁都能保证互斥。下面比较线程暂时拿不到锁时，自旋锁和可阻塞的互斥锁（mutex）如何处理等待。</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>自旋锁</th>
+<th>互斥锁</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>等待方式</td>
+<td>循环检查锁的状态，忙等待</td>
+<td>可以直接阻塞，也可以先短暂自旋，仍未取得锁时再阻塞</td>
+</tr>
+<tr>
+<td>常见实现</td>
+<td>用原子指令尝试加锁，失败后继续轮询</td>
+<td>无争用时可用原子操作直接加锁，需要阻塞时借助等待队列和调度器</td>
+</tr>
+<tr>
+<td>主要开销</td>
+<td>等待期间占用 CPU，争用激烈时还可能增加缓存一致性开销</td>
+<td>阻塞后不占用 CPU，但挂起、唤醒和上下文切换都有开销</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>预计等待时间很短，且持锁者能在另一个 CPU 上继续运行</td>
+<td>允许线程阻塞，且等待时间可能较长</td>
+</tr>
+</tbody></table>
+<h3 id="多机系统虚拟化"><a href="#多机系统虚拟化" class="headerlink" title="多机系统虚拟化"></a>多机系统虚拟化</h3><p><strong>虚拟机监控程序（Virtual Machine Monitor，VMM，也称 hypervisor）</strong> 可以在一台物理机上创建多台虚拟机。每台虚拟机都有自己的虚拟 CPU、内存和 I&#x2F;O 设备，可以独立运行一个客户操作系统（guest OS）。</p>
+<p>根据虚拟机监控程序与物理硬件、宿主操作系统的关系，通常可以将其分为两类。两类监控程序都可以利用硬件虚拟化功能。</p>
+<ul>
+<li><p><strong>I 型虚拟机监控程序（Type I Hypervisor，裸机型）</strong></p>
+<p>  直接运行在物理硬件上，负责管理硬件资源，并将这些资源分配给各台虚拟机。普通操作系统为进程分配 CPU 时间和内存，I 型虚拟机监控程序也以类似的方式为虚拟机分配资源。</p>
+<p>  <img src="type-I-hypervisor.png" srcset="/img/loading.gif" lazyload alt="I 型虚拟机监控程序示意图，客户操作系统执行特权指令时陷入监控程序"></p>
+<p>  上图展示了一种传统实现。客户操作系统和用户进程分别运行在虚拟内核态和虚拟用户态，但从物理 CPU 的角度看，两者都运行在用户态。当客户内核执行特权指令而陷入监控程序时，监控程序就模拟该指令的效果。有了硬件虚拟化支持，客户内核也可以在虚拟机内以特权级运行，由硬件在特定操作发生时将控制权交给监控程序。</p>
 </li>
-<li><p>Digital signature</p>
-<p>  <img src="9-16.png" srcset="/img/loading.gif" lazyload alt="digital signature"></p>
-<p>  In order to ensure original document is not tampered. We append a signature. The private key encrypts document’s MD5 value, while public key decrypts the signature and get its MD5 value.</p>
+<li><p><strong>II 型虚拟机监控程序（Type II Hypervisor，宿主型）</strong></p>
+<p>  运行在 Windows、Linux 等宿主操作系统（host OS）之上，借助宿主操作系统管理物理资源。用户通常像启动普通应用程序一样启动虚拟机，底层的虚拟化工作还可能需要内核驱动程序配合。</p>
+<p>  执行客户机代码时，监控程序可以逐条解释指令，也可以把一段指令动态翻译成宿主 CPU 能直接执行的代码，并缓存翻译结果以供复用。在硬件支持虚拟化且指令集兼容时，大部分客户机指令可以直接在 CPU 上执行。</p>
 </li>
 </ul>
-<h4 id="mechanism"><a href="#mechanism" class="headerlink" title="mechanism"></a>mechanism</h4><ul>
-<li><p>protection domains</p>
-<p>  A domain is a set of (object, rights) pairs. Each pair specifies an object and some subset of the operations that can be performed on it. A right in this context means permission to perform one of the operations.</p>
+<blockquote>
+<p><strong>WSL 属于哪一类？</strong> I 型和 II 型的划分针对的是虚拟机监控程序。<strong>WSL 2</strong> 借助 Hyper-V 的 <strong>I 型虚拟机监控程序</strong>，在轻量级虚拟机中运行真正的 Linux 内核。虽然用户从 Windows 启动 WSL 2，但监控程序直接运行在硬件上，Windows 本身运行在根分区中。<strong>WSL 1</strong> 通过兼容层转换 Linux 系统调用，无须启动虚拟机，因此不适用这一分类。</p>
+</blockquote>
+<h2 id="安全"><a href="#安全" class="headerlink" title="安全"></a>安全</h2><h3 id="目标和威胁"><a href="#目标和威胁" class="headerlink" title="目标和威胁"></a>目标和威胁</h3><p>信息系统通常有三个基本安全目标，图 9-1 列出了各个目标及其对应的典型威胁。</p>
+<p><img src="9-1.png" srcset="/img/loading.gif" lazyload alt="图 9-1 信息系统的安全目标与典型威胁"></p>
+<ul>
+<li><strong>保密性（confidentiality）</strong> 要求只有获得授权的人或进程才能读取数据。数据泄露会破坏保密性。</li>
+<li><strong>完整性（integrity）</strong> 要求数据免遭未经授权的修改或破坏。篡改数据会破坏完整性。</li>
+<li><strong>可用性（availability）</strong> 要求授权用户能在需要时及时、可靠地访问数据和使用服务。拒绝服务（denial of service，DoS）攻击会损害可用性。</li>
+</ul>
+<h3 id="安全系统的形式化模型——隐蔽信道"><a href="#安全系统的形式化模型——隐蔽信道" class="headerlink" title="安全系统的形式化模型——隐蔽信道"></a>安全系统的形式化模型——隐蔽信道</h3><p><img src="9-12.png" srcset="/img/loading.gif" lazyload alt="图 9-12（a）客户进程、服务进程和同谋进程（b）受到隔离的服务进程仍可能通过隐蔽信道泄露信息"></p>
+<p>图 9-12（a）中有三个进程。第一个是客户进程，第二个是服务进程。假设客户请服务方帮忙填写纳税申报表。为此，客户必须提供自己的财务数据，却又担心服务方偷偷记下每个人的收入，把这份名单卖给别人。服务方也有自己的顾虑，担心客户窃取其开发的报税程序。</p>
+<p>第三个是同谋进程（collaborator），它与服务进程串通，试图窃取客户的机密数据。服务进程和同谋进程通常由同一人控制。</p>
+<p>系统设计者面临的难题是，如何让服务进程使用客户的财务数据完成报税工作，同时又阻止它把这些数据传给同谋进程？</p>
+<p>如图 9-12（b）所示，即使系统隔离了服务进程，禁止它直接向同谋进程发送消息，两者仍有可能通过共享资源间接通信。例如，服务进程有意改变共享资源的占用情况，同谋进程则通过观察访问延迟的变化接收信息。两个进程各自执行的操作都在权限范围内，却借此传递了安全策略禁止传递的信息。这样的通信途径称为<strong>隐蔽信道</strong>（covert channel）。上例利用时间变化传递信息，属于<strong>隐蔽时间信道</strong>（covert timing channel）。</p>
+<h3 id="软件漏洞利用——缓冲区溢出攻击"><a href="#软件漏洞利用——缓冲区溢出攻击" class="headerlink" title="软件漏洞利用——缓冲区溢出攻击"></a>软件漏洞利用——缓冲区溢出攻击</h3><p>许多操作系统和系统程序都用 C 或 C++ 编写。这两种语言便于直接操作内存，也能编译出高效的机器代码。不过，使用内置数组时，程序通常不会自动检查每次访问的下标是否越界。如果程序向缓冲区写入的数据超过了它的容量，就会发生<strong>缓冲区溢出</strong>（buffer overflow）。</p>
+<p><img src="9-21.png" srcset="/img/loading.gif" lazyload alt="图 9-21（a）主程序运行时的栈（b）调用函数 A 后的栈（c）缓冲区溢出，灰色部分表示越界写入的范围"></p>
+<p>图 9-21 展示了一个简化的例子。假设函数 <code>A</code> 要把用户提供的一条日志消息复制到栈上的局部缓冲区 <code>B</code> 中，缓冲区的容量为 128 字节。</p>
+<p>图 9-21（a）中，主程序正在运行，它的局部变量存放在栈上。按照图中采用的调用约定，主程序调用函数 <code>A</code> 时，先将返回地址压栈，再把控制权交给 <code>A</code>。返回地址指向调用指令的下一条指令。由于图中的栈向低地址增长，函数 <code>A</code> 将栈指针（SP）减去 128，为缓冲区 <code>B</code> 留出空间，如图 9-21（b）所示。</p>
+<p>如果函数不检查长度，写入的数据超过 128 字节，就会发生越界写入。在 C 和 C++ 中，这会导致未定义行为。图 9-21（c）只展示了一种可能的结果。图中，写入操作越过了缓冲区的末端，覆盖了栈上保存的返回地址，甚至破坏了主程序的局部变量。如果复制的是以空字符结尾的 C 字符串，末尾的 <code>\0</code> 也要占用一个字节，因此这个缓冲区最多只能容纳 127 字节的正文。</p>
+<p>一旦返回地址被覆盖，函数返回时就可能跳到错误的位置。普通日志消息中的字节往往无法构成有效的代码地址，程序可能因此崩溃。若攻击者有意篡改返回地址，则可能改变程序的控制流，使程序以原有进程的权限执行攻击者指定的代码。</p>
+<p>图 9-21（c）中的弯箭头表示一种早期攻击场景，函数返回时跳到了缓冲区 <code>B</code> 的起始位置。要让 CPU 把其中的数据当作指令执行，缓冲区所在的内存页必须具有执行权限。现代系统通常将栈标记为不可执行，可以阻止这种直接执行栈中代码的攻击。越界写入本身仍会破坏内存，因此程序在复制数据前就应检查目标缓冲区的剩余容量。</p>
+<h3 id="恶意软件（Malware）"><a href="#恶意软件（Malware）" class="headerlink" title="恶意软件（Malware）"></a>恶意软件（Malware）</h3><ul>
+<li><p><strong>特洛伊木马（Trojan Horse）</strong></p>
+<p>  特洛伊木马（简称木马）通过看似正常的功能诱使用户运行程序，暗中执行用户未授权的操作。例如，攻击者可以把恶意代码藏在一个免费程序中。用户启动这个程序时，程序会调用一个函数，把恶意软件以可执行文件的形式写入磁盘，随后启动它。</p>
+<p>  恶意软件可以删除、修改或加密文件，也可以搜集信用卡号、密码等敏感信息，通过互联网发给攻击者。它还可能监听某个网络端口，等待攻击者发来指令。这样，受感染的计算机就成了可供攻击者远程操控的<strong>僵尸主机</strong>（zombie）。为了在计算机重启后继续运行，恶意软件还可能将自己设为开机自动启动。</p>
+</li>
+<li><p><strong>病毒（Virus）</strong></p>
+<p>  计算机病毒可以把自己的代码附加到其他程序中，借助宿主程序复制自身，这一点与生物病毒类似。除了自我复制，计算机病毒还可能执行其他操作。</p>
+<p>  以感染可执行文件的病毒为例。在用户运行受感染的程序之前，病毒代码处于休眠状态。程序一旦运行，病毒通常会先感染计算机上的其他程序，再执行其<strong>有效载荷</strong>（payload），即负责完成特定任务的那部分代码。有些病毒会等到某个日期之后才触发有效载荷，以便在人们察觉异常之前尽可能广泛地传播。</p>
+<p>  <img src="9-29.png" srcset="/img/loading.gif" lazyload alt="图 9-29（a）未受感染的可执行文件（b）病毒位于程序开头（c）病毒位于程序末尾（d）病毒分散在程序内部的空闲区域"></p>
+</li>
+<li><p><strong>蠕虫（Worm）</strong></p>
+<p>  蠕虫能够独立运行，通过网络自我复制并传播到其他计算机，无须将自身附加到宿主程序中。</p>
+<p>  以一种由引导程序（bootstrap）和蠕虫主体组成的蠕虫为例。引导程序在目标计算机上编译并运行后，会连接到先前发来引导程序的主机，从那里下载并运行蠕虫主体。蠕虫设法隐藏自己的踪迹，随后从新主机的路由表中了解可达的网络，再尝试向其他主机传播。路由表记录的是转发路径，通常无法直接列出网络中的所有主机。</p>
 </li>
 </ul>
-<p><img src="9-3.png" srcset="/img/loading.gif" lazyload alt="protection domains"></p>
-<p><img src="9-4.png" srcset="/img/loading.gif" lazyload alt="protection matrix"></p>
-<p><img src="9-8.png" srcset="/img/loading.gif" lazyload alt="capability list"></p>
+<h3 id="保护"><a href="#保护" class="headerlink" title="保护"></a>保护</h3><h4 id="密码学（Cryptography）"><a href="#密码学（Cryptography）" class="headerlink" title="密码学（Cryptography）"></a>密码学（Cryptography）</h4><p>加密算法 $E$ 使用加密密钥 $K_E$ 将明文 $P$ 转换为密文 $C&#x3D;E(P,K_E)$。解密算法 $D$ 使用相应的解密密钥 $K_D$ 恢复明文，即 $P&#x3D;D(C,K_D)$。在对称加密中，通信双方共享同一把秘密密钥。在公钥加密中，加密和解密使用一对不同的密钥。</p>
+<p><img src="9-15.png" srcset="/img/loading.gif" lazyload alt="图 9-15 明文与密文之间的关系"></p>
+<ul>
+<li><p><strong>公钥密码学（Public-Key Cryptography）</strong></p>
+<p>  用户可以生成一对密钥，公开其中的公钥，自己妥善保管私钥。密钥对通常由程序使用安全的随机数生成器生成。用户设置的口令可以用来保护存储在本地的私钥。</p>
+<p>  以公钥加密为例。发送方想给某位用户发送一条秘密消息，先确认取得的公钥确实属于该用户，再用这把公钥加密消息。接收方收到密文后，用与公钥配对的私钥解密。</p>
+</li>
+<li><p><strong>单向函数（One-Way Function）</strong></p>
+<p>  如果给定输入 $x$，很容易计算出 $y&#x3D;f(x)$，但对于随机选取的输入所产生的输出 $y$，仅凭 $y$ 和公开的算法 $f$，在计算上很难找到任意一个满足 $f(z)&#x3D;y$ 的输入 $z$，就称 $f$ 具有单向性。</p>
+<p>  常用的<strong>密码学散列函数</strong>（cryptographic hash function）把不同长度的消息映射为固定长度的摘要。通常要求它具备以下三种性质。</p>
+<ul>
+<li><strong>原像抗性</strong>。给定一个摘要，很难找到一条具有该摘要的消息。</li>
+<li><strong>第二原像抗性</strong>。给定一条消息，很难找到另一条与它摘要相同的消息。</li>
+<li><strong>碰撞抗性</strong>。很难找到任意两条不同的消息，使它们的摘要相同。</li>
+</ul>
+</li>
+<li><p><strong>RSA</strong></p>
+<p>  <strong>欧拉函数</strong> $\varphi(n)$ 表示从 1 到 $n$ 的整数中与 $n$ 互质的整数个数。例如，1、3、7、9 与 10 互质，所以 $\varphi(10)&#x3D;4$。</p>
+<p>  根据<strong>欧拉定理</strong>，若 $n&gt;1$ 且 $\gcd(a,n)&#x3D;1$，则</p>
+<p>  $$a^{\varphi(n)} \equiv 1 \pmod{n}$$</p>
+<p>  例如，$3^4&#x3D;81\equiv 1\pmod{10}$，而 $2^{10}&#x3D;1024\equiv 1\pmod{11}$。</p>
+<p>  以使用两个素数的 RSA 为例，密钥对的生成过程如下。</p>
+<ol>
+<li>随机选取两个不同的大素数 $p$ 和 $q$。</li>
+<li>计算模数 $n&#x3D;pq$。</li>
+<li>计算 $\varphi(n)&#x3D;(p-1)(q-1)$。</li>
+<li>选取公钥指数 $e$，使得 $1&lt;e&lt;\varphi(n)$，且 $\gcd(e,\varphi(n))&#x3D;1$。</li>
+<li>选取满足 $0&lt;d&lt;\varphi(n)$ 的私钥指数 $d$，使得 $ed\equiv 1\pmod{\varphi(n)}$。</li>
+<li>公钥为 $(n,e)$，私钥可以表示为 $(n,d)$。</li>
+</ol>
+<p>  设明文用整数 $m$ 表示，且 $0\le m&lt;n$。加密得到密文 $c&#x3D;m^e\bmod n$，解密时计算 $c^d\bmod n$。</p>
+<p>  为什么解密能恢复明文？由第 5 步可知，存在整数 $k$，使得 $ed&#x3D;1+k\varphi(n)$。当 $m$ 与 $n$ 互质时，由欧拉定理可得</p>
+<p>  $$c^d \equiv m^{ed} &#x3D; m\left(m^{\varphi(n)}\right)^k \equiv m \pmod{n}$$</p>
+<p>  当 $m$ 与 $n$ 不互质时，可以分别对 $p$ 和 $q$ 验证。以 $p$ 为例，若 $p$ 整除 $m$，则 $m^{ed}$ 和 $m$ 模 $p$ 都等于 0。否则，由费马小定理可知 $m^{p-1}\equiv 1\pmod{p}$，而 $ed-1$ 是 $p-1$ 的倍数，因此 $m^{ed}\equiv m\pmod{p}$。对 $q$ 同理。由于 $p$ 和 $q$ 互质，两个数模 $p$ 和模 $q$ 都同余，就一定模 $pq$ 同余。</p>
+<p>  以上公式只说明 RSA 的基本运算。实际应用中应使用成熟密码库提供的标准方案。RSA-OAEP 能加密的消息长度有限。传输大文件时，通常先用随机生成的对称密钥加密文件，再用接收方的公钥通过 RSA-OAEP 加密这把对称密钥。</p>
+</li>
+<li><p><strong>数字签名（Digital Signature）</strong></p>
+<p>  数字签名可以帮助接收方验证文档的来源，并检查文档在签名后是否被篡改。</p>
+<p>  <img src="9-16.png" srcset="/img/loading.gif" lazyload alt="图 9-16（a）生成数字签名（b）接收方收到的原始文档和签名"></p>
+<p>  图 9-16 展示了一种简化的签名流程。签名方先计算文档的散列值，再用自己的私钥按签名算法生成签名，将签名和原始文档一起发送。接收方用签名方的公钥，结合收到的文档和签名进行验证。要据此确认签名方的身份，接收方还需要确认公钥的归属。</p>
+<p>  图中的 $D(\mathrm{Hash})$ 是简化记号。签名和验签有各自的算法，不能笼统地理解为用私钥加密摘要、再用公钥解密。MD5 已不适用于数字签名。使用 RSA 签名时，可以采用 RSA-PSS，并配合 SHA-256 等散列函数。</p>
+</li>
+</ul>
+<h4 id="保护机制"><a href="#保护机制" class="headerlink" title="保护机制"></a>保护机制</h4><ul>
+<li><p><strong>保护域（Protection Domain）</strong></p>
+<p>  保护域由一组形如（对象，权限集）的有序对构成。对象可以是文件、打印机等资源，每项权限允许对相应的对象执行一种操作。进程当前所在的保护域决定了它可以访问哪些对象，以及可以对这些对象执行哪些操作。</p>
+<p>  <img src="9-3.png" srcset="/img/loading.gif" lazyload alt="图 9-3 三个保护域及各自的访问权限"></p>
+<p>  图中，<code>R</code>、<code>W</code> 和 <code>X</code> 分别表示读、写和执行权限。例如，处于保护域 1 的进程对文件 1 只有读权限，对文件 2 则有读写权限。保护域 2 和保护域 3 都允许进程向打印机 1 写入数据。</p>
+</li>
+<li><p><strong>保护矩阵（Protection Matrix）</strong></p>
+<p>  用行表示保护域，用列表示对象，就得到一张保护矩阵。行列交叉处的单元格记录该保护域对相应对象拥有的权限。空白表示没有访问权限。</p>
+<p>  <img src="9-4.png" srcset="/img/loading.gif" lazyload alt="图 9-4 保护矩阵"></p>
+<blockquote>
+<p>图 9-3 和图 9-4 对保护域 2 的标注有出入。图 9-3 中，保护域 2 对文件 1 有读写权限。图 9-4 中，该域对文件 1 没有访问权限，对文件 3 有读权限。</p>
+</blockquote>
+</li>
+<li><p><strong>访问控制表（Access Control List，ACL）</strong></p>
+<p>  按列查看保护矩阵，就能回答“谁可以对这个对象执行哪些操作”。把一列中的非空条目保存在相应对象的访问控制表中，系统就可以根据访问者的身份或所属的组检查权限。例如，图 9-4 中打印机 1 所在的列有两个非空条目，保护域 2 和保护域 3 都有写权限。</p>
+</li>
+<li><p><strong>权能表（Capability List，C-list）</strong></p>
+<p>  按行存储保护矩阵，只保留非空的条目，就能列出一个保护域可以访问的对象及相应权限。系统将对象的引用和访问权限封装成不可伪造的凭证，称为<strong>权能</strong>（capability）。这些权能组成了权能表。</p>
+<p>  <img src="9-8.png" srcset="/img/loading.gif" lazyload alt="图 9-8 内核为每个进程维护一张权能表"></p>
+<p>  在图 9-8 的实现中，权能表存放在内核空间，用户进程无法直接修改。例如，进程 B 的权能表中有 <code>F1:R</code>、<code>F2:RW</code> 和 <code>F3:RWX</code> 三项，表示它可以读取文件 1，读写文件 2，以及读、写和执行文件 3。</p>
+</li>
+</ul>
 
                 
               </div>
@@ -610,7 +705,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>Multiple Processor Systems and Security - Modern Operating System</div>
+      <div>多机系统与安全 - 现代操作系统</div>
       <div>https://tech.ivanclf.com/2025/05/29/os-4/</div>
     </div>
     <div class="license-meta">
@@ -665,8 +760,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../27/os-3/" title="File Systems and I/O - Modern Operating System">
-                        <span class="hidden-mobile">File Systems and I/O - Modern Operating System</span>
+                      <a href="../../27/os-3/" title="文件系统和 I/O - 现代操作系统">
+                        <span class="hidden-mobile">文件系统和 I/O - 现代操作系统</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

@@ -19,12 +19,12 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="FilesFile Types executable file  Example: .exe in Windows.   An executive files has five sections: header, text, data, relocation bits, and symbol table.   The header starts with a so-called magic num">
+    <meta name="description" content="文件文件类型 可执行文件（Executable File）   Windows 中的 .exe 文件是常见的可执行文件。不同格式的可执行文件布局各异。以图 4-3（a）为例，文件由文件头、代码段、数据段、重定位信息和符号表五部分组成。文件头以魔数（magic number）开头，供系统识别文件格式。系统可以据此拒绝加载格式不符的文件。文件头还记录了代码段、数据段、BSS 段和符号表的大小，以及程序">
 <meta property="og:type" content="article">
-<meta property="og:title" content="File Systems and I&#x2F;O - Modern Operating System">
+<meta property="og:title" content="文件系统和 I&#x2F;O - 现代操作系统">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/05/27/os-3/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="FilesFile Types executable file  Example: .exe in Windows.   An executive files has five sections: header, text, data, relocation bits, and symbol table.   The header starts with a so-called magic num">
+<meta property="og:description" content="文件文件类型 可执行文件（Executable File）   Windows 中的 .exe 文件是常见的可执行文件。不同格式的可执行文件布局各异。以图 4-3（a）为例，文件由文件头、代码段、数据段、重定位信息和符号表五部分组成。文件头以魔数（magic number）开头，供系统识别文件格式。系统可以据此拒绝加载格式不符的文件。文件头还记录了代码段、数据段、BSS 段和符号表的大小，以及程序">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/27/os-3/4-3.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/27/os-3/4-9.png">
@@ -43,7 +43,7 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/27/os-3/5-22.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/27/os-3/5-42.png">
 <meta property="article:published_time" content="2025-05-27T06:31:42.000Z">
-<meta property="article:modified_time" content="2025-11-18T02:24:43.218Z">
+<meta property="article:modified_time" content="2026-12-29T13:21:31.357Z">
 <meta property="article:author" content="Ivan Chan">
 <meta property="article:tag" content="复习">
 <meta property="article:tag" content="日常">
@@ -52,7 +52,7 @@
   
   
   
-  <title>File Systems and I/O - Modern Operating System - Ivan的技术笔记</title>
+  <title>文件系统和 I/O - 现代操作系统 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -347,7 +347,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">File Systems and I/O - Modern Operating System</span>
+            <span id="subtitle">文件系统和 I/O - 现代操作系统</span>
           
         </div>
 
@@ -370,7 +370,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          15k 字
+          11k 字
         
       </span>
     
@@ -381,7 +381,7 @@
         
         
         
-          126 分钟
+          92 分钟
         
       </span>
     
@@ -433,142 +433,199 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">File Systems and I/O - Modern Operating System</h1>
+            <h1 id="seo-header">文件系统和 I/O - 现代操作系统</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="Files"><a href="#Files" class="headerlink" title="Files"></a>Files</h2><h3 id="File-Types"><a href="#File-Types" class="headerlink" title="File Types"></a>File Types</h3><ul>
-<li><p>executable file<br>  Example: <code>.exe</code> in Windows.</p>
-<p>  An executive files has five sections: header, text, data, relocation bits, and symbol table.</p>
-<p>  The header starts with a so-called <strong>magic number</strong>, identifying the file as an executable file (to prevent the accidental execution of a file not in this format). Then come the sizes of the various pieces of the file, the address at which execution starts, and some flag bits.</p>
-<p>  Following the header are the text and data of the program itself. These are loaded into memory and relocated using the relocation bits. The symbol table is used for debugging.</p>
+                <h2 id="文件"><a href="#文件" class="headerlink" title="文件"></a>文件</h2><h3 id="文件类型"><a href="#文件类型" class="headerlink" title="文件类型"></a>文件类型</h3><ul>
+<li><p><strong>可执行文件（Executable File）</strong></p>
+<p>  Windows 中的 <code>.exe</code> 文件是常见的可执行文件。不同格式的可执行文件布局各异。以图 4-3（a）为例，文件由文件头、代码段、数据段、重定位信息和符号表五部分组成。文件头以<strong>魔数</strong>（magic number）开头，供系统识别文件格式。系统可以据此拒绝加载格式不符的文件。文件头还记录了代码段、数据段、BSS 段和符号表的大小，以及程序的入口地址和一些标志位。文件头之后是程序的代码和数据。装载程序将它们映射或读入内存。若需要重定位，装载程序会根据重定位信息调整代码和数据中的地址。调试器可以借助符号表查找函数和变量的名称及其对应的地址。</p>
 </li>
-<li><p>archive (归档文件)</p>
-<p>  Example: <code>.zip</code>, <code>.tar</code>, <code>.rar</code></p>
-<p>  It consists of a collection of library procedures (modules) compiled but not linked. Each one begins with a header telling its name, creation date, owner, protection code, and size. Just as with the executable file, the module headers are full of binary numbers. Copying them to the printer would produce complete mess.</p>
+<li><p><strong>归档文件（Archive）</strong></p>
+<p>  归档文件将多个文件打包成一个文件，常见的格式有 <code>.zip</code>、<code>.tar</code> 和 <code>.rar</code>。图 4-3（b）展示的是一种用于构建静态库的归档文件，例如 UNIX 中常见的 <code>.a</code> 文件。它包含多个已编译的目标模块，链接器可以从中选取所需的模块，链接到程序中。每个目标模块之前都有一个成员头，记录模块名、修改时间、所有者、访问权限和模块大小等信息。目标模块中含有二进制数据，直接按文本打印会出现乱码。</p>
 </li>
 </ul>
-<p><img src="4-3.png" srcset="/img/loading.gif" lazyload alt="the difference between two types of files"></p>
-<h4 id="An-Example-Program-Using-File-System-Calls"><a href="#An-Example-Program-Using-File-System-Calls" class="headerlink" title="An Example Program Using File-System Calls"></a>An Example Program Using File-System Calls</h4><p>Here is an instance that how we use file-system calls</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span><span class="hljs-string">&lt;sys/types.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span><span class="hljs-string">&lt;fcntl.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;unistd.h&gt;</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">int</span> argc, <span class="hljs-type">char</span> *argv[])</span>;<br><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> BUF_SIZE 4096       <span class="hljs-comment">// use a buffer size of 4096 bytes</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> OUTPUT_MODE 0700    <span class="hljs-comment">// protection bits for output file</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">int</span> argc, <span class="hljs-type">char</span> *argv[])</span><br>&#123;<br>    <span class="hljs-type">int</span> in_fd, out_fd, rd_count, wt_count;<br>    <span class="hljs-type">char</span> buffer[BUF_SIZE];<br><br>    <span class="hljs-keyword">if</span>(argc != <span class="hljs-number">3</span>)   <span class="hljs-comment">// see note below</span><br>        <span class="hljs-built_in">exit</span>(<span class="hljs-number">1</span>);<br><br>    <span class="hljs-comment">// open the input file and create the output file</span><br>    in_fd = open(argv[<span class="hljs-number">1</span>], O_RDONLY);<br>    <span class="hljs-keyword">if</span>(in_fd &lt; <span class="hljs-number">0</span>)<br>        <span class="hljs-built_in">exit</span>(<span class="hljs-number">2</span>);<br>    out_fd = create(argv[<span class="hljs-number">2</span>], OUTPUT_MODE);<br>    <span class="hljs-keyword">if</span>(out_fd &lt; <span class="hljs-number">0</span>)<br>        <span class="hljs-built_in">exit</span>(<span class="hljs-number">3</span>);<br><br>    <span class="hljs-comment">// copy loop</span><br>    <span class="hljs-keyword">while</span>(TRUE)<br>    &#123;<br>        rd_count = read(in_fd, buffer, BUF_SIZE);<br>        <span class="hljs-keyword">if</span>(rd_count &lt;= <span class="hljs-number">0</span>)<br>            <span class="hljs-keyword">break</span>;<br>        wt_count = write(out_fd, buffer, rd_count);<br>        <span class="hljs-keyword">if</span>(wt_count &lt;= <span class="hljs-number">0</span>)<br>            <span class="hljs-keyword">break</span>;<br>    &#125;<br><br>    <span class="hljs-comment">// close the files</span><br>    close(in_fd);<br>    close(out_fd);<br>    <span class="hljs-keyword">if</span>(rd_count == <span class="hljs-number">0</span>)<br>        <span class="hljs-built_in">exit</span>(<span class="hljs-number">0</span>);<br>    <span class="hljs-keyword">else</span><br>        <span class="hljs-built_in">exit</span>(<span class="hljs-number">5</span>);<br>&#125;<br></code></pre></td></tr></table></figure>
+<p><img src="4-3.png" srcset="/img/loading.gif" lazyload alt="图 4-3（a）可执行文件的布局（b）包含多个目标模块的归档文件的布局"></p>
+<h4 id="使用文件系统调用的示例程序"><a href="#使用文件系统调用的示例程序" class="headerlink" title="使用文件系统调用的示例程序"></a>使用文件系统调用的示例程序</h4><p>下面的程序复制普通文件的内容。它先用 <code>open()</code> 打开输入文件和输出文件，再用 <code>fstat()</code> 检查两者是否指向同一个文件。确认可以复制后，程序用 <code>ftruncate()</code> 清空输出文件，循环调用 <code>read()</code> 和 <code>write()</code> 搬运数据，最后用 <code>close()</code> 关闭两个文件。</p>
+<p>为什么不直接用 <code>creat()</code>？它会在打开已有文件时立即清空内容。即使两个路径不同，也可能通过硬链接或符号链接指向同一个文件。先打开两个文件，再比较它们的设备号和 inode 编号，可以避免误清空输入文件。示例会覆盖已有目标文件，若复制中途失败，目标文件可能只保留已写入的部分。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> _POSIX_C_SOURCE 200809L</span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;errno.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;sys/stat.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;fcntl.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;unistd.h&gt;</span></span><br><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> BUF_SIZE 4096       <span class="hljs-comment">// 缓冲区大小为 4096 字节</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">define</span> OUTPUT_MODE 0600    <span class="hljs-comment">// 新文件仅允许所有者读写，实际权限还受 umask 影响</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">int</span> argc, <span class="hljs-type">char</span> *argv[])</span><br>&#123;<br>    <span class="hljs-type">char</span> buffer[BUF_SIZE];<br>    <span class="hljs-type">int</span> status = <span class="hljs-number">0</span>;<br><br>    <span class="hljs-keyword">if</span> (argc != <span class="hljs-number">3</span>)          <span class="hljs-comment">// 参数说明见下文</span><br>        <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;<br><br>    <span class="hljs-type">int</span> in_fd = open(argv[<span class="hljs-number">1</span>], O_RDONLY);<br>    <span class="hljs-keyword">if</span> (in_fd &lt; <span class="hljs-number">0</span>)<br>        <span class="hljs-keyword">return</span> <span class="hljs-number">2</span>;<br><br>    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">stat</span> <span class="hljs-title">src</span>, <span class="hljs-title">dst</span>;</span><br>    <span class="hljs-keyword">if</span> (fstat(in_fd, &amp;src) &lt; <span class="hljs-number">0</span> || !S_ISREG(src.st_mode)) &#123;<br>        close(in_fd);<br>        <span class="hljs-keyword">return</span> <span class="hljs-number">2</span>;<br>    &#125;<br><br>    <span class="hljs-type">int</span> out_fd = open(argv[<span class="hljs-number">2</span>], O_WRONLY | O_CREAT, OUTPUT_MODE);<br>    <span class="hljs-keyword">if</span> (out_fd &lt; <span class="hljs-number">0</span>) &#123;<br>        close(in_fd);<br>        <span class="hljs-keyword">return</span> <span class="hljs-number">3</span>;<br>    &#125;<br>    <span class="hljs-keyword">if</span> (fstat(out_fd, &amp;dst) &lt; <span class="hljs-number">0</span> || !S_ISREG(dst.st_mode) ||<br>        (src.st_dev == dst.st_dev &amp;&amp; src.st_ino == dst.st_ino) ||<br>        ftruncate(out_fd, <span class="hljs-number">0</span>) &lt; <span class="hljs-number">0</span>) &#123;<br>        close(out_fd);<br>        close(in_fd);<br>        <span class="hljs-keyword">return</span> <span class="hljs-number">3</span>;<br>    &#125;<br><br>    <span class="hljs-keyword">while</span> (status == <span class="hljs-number">0</span>) &#123;<br>        <span class="hljs-type">ssize_t</span> n = read(in_fd, buffer, <span class="hljs-keyword">sizeof</span> buffer);<br>        <span class="hljs-keyword">if</span> (n == <span class="hljs-number">0</span>)         <span class="hljs-comment">// 已到达文件末尾</span><br>            <span class="hljs-keyword">break</span>;<br>        <span class="hljs-keyword">if</span> (n &lt; <span class="hljs-number">0</span>) &#123;<br>            <span class="hljs-keyword">if</span> (errno == EINTR)<br>                <span class="hljs-keyword">continue</span>;<br>            status = <span class="hljs-number">4</span>;<br>            <span class="hljs-keyword">break</span>;<br>        &#125;<br><br>        <span class="hljs-comment">// 一次 write 可能只写入部分数据，需继续写完剩余字节</span><br>        <span class="hljs-type">ssize_t</span> offset = <span class="hljs-number">0</span>;<br>        <span class="hljs-keyword">while</span> (offset &lt; n) &#123;<br>            <span class="hljs-type">ssize_t</span> written = write(out_fd, buffer + offset, n - offset);<br>            <span class="hljs-keyword">if</span> (written &lt; <span class="hljs-number">0</span> &amp;&amp; errno == EINTR)<br>                <span class="hljs-keyword">continue</span>;<br>            <span class="hljs-keyword">if</span> (written &lt;= <span class="hljs-number">0</span>) &#123;<br>                status = <span class="hljs-number">5</span>;<br>                <span class="hljs-keyword">break</span>;<br>            &#125;<br>            offset += written;<br>        &#125;<br>    &#125;<br><br>    close(in_fd);<br>    <span class="hljs-keyword">if</span> (close(out_fd) &lt; <span class="hljs-number">0</span> &amp;&amp; status == <span class="hljs-number">0</span>)<br>        status = <span class="hljs-number">6</span>;<br>    <span class="hljs-keyword">return</span> status;<br>&#125;<br></code></pre></td></tr></table></figure>
 
 <div class="note note-success">
-            <p>Why there must be 3 parameters in argv? Because each argv has its meaning.</p> <ol> <li>argv[0] is the name of this program, which is bound in C language program.</li> <li>argv[1] is the path of input file.</li> <li>argv[2] is the path of output file.</li> </ol> <p>For instance, this program, named copyfile, executes by the command line</p> <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">./copyfile abc xyz<br></code></pre></td></tr></table></figure>  <p>then it copies the file <code>abc</code> to <code>xyz</code>.</p> 
+            <p>为什么这个程序要求 <code>argc</code> 等于 3？</p> <p>假设程序名为 <code>copyfile</code>，执行以下命令即可将文件 <code>abc</code> 的内容复制到 <code>xyz</code> 中。</p> <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">./copyfile abc xyz<br></code></pre></td></tr></table></figure>  <p>这次调用中，<code>argc</code> 统计的三个参数包括程序的调用名称和两个文件路径。</p> <ol> <li><code>argv[0]</code> 通常是调用程序时使用的名称，这里是 <code>./copyfile</code>。</li> <li><code>argv[1]</code> 是输入文件的路径，即 <code>abc</code>。</li> <li><code>argv[2]</code> 是输出文件的路径，即 <code>xyz</code>。</li> </ol> 
           </div>
 
-<h3 id="Directories"><a href="#Directories" class="headerlink" title="Directories"></a>Directories</h3><h4 id="Path-Names"><a href="#Path-Names" class="headerlink" title="Path Names"></a>Path Names</h4><p>Different operating systems have different path names.</p>
+<h3 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h3><h4 id="路径名"><a href="#路径名" class="headerlink" title="路径名"></a>路径名</h4><p>不同操作系统使用的路径分隔符有所不同。下面是同一目录结构在三种系统中的路径名示例。</p>
 <ul>
-<li>Windows: \usr\ast\mailbox</li>
-<li>UNIX: &#x2F;usr&#x2F;ast&#x2F;mailbox</li>
-<li>MULTICS: &gt;usr&gt;ast&gt;mailbox</li>
+<li>Windows：<code>\usr\ast\mailbox</code></li>
+<li>UNIX：<code>/usr/ast/mailbox</code></li>
+<li>MULTICS：<code>&gt;usr&gt;ast&gt;mailbox</code></li>
 </ul>
-<p>Be attention to distinguish the difference of <strong>relative path</strong> name and <strong>absolute path</strong> name</p>
-<h4 id="Directory-Operations"><a href="#Directory-Operations" class="headerlink" title="Directory Operations"></a>Directory Operations</h4><p>Here we mainly focus on the operation <strong>Link</strong> and <strong>Unlink</strong>.</p>
-<p>Link. Linking is a technique that allows a file to appear in more than one directory. This call can create a <strong>hard link</strong>.</p>
-<p>Unlink. A directory entry is removed.</p>
-<p>A variant on the idea of linking files is the <strong>symbolic link</strong>. Instead, of having two names point to the same internal data structure representing a file, a name can be created that points to a tiny file naming another file.</p>
-<h3 id="File-System-Implementation"><a href="#File-System-Implementation" class="headerlink" title="File-System Implementation"></a>File-System Implementation</h3><h4 id="File-System-Layout"><a href="#File-System-Layout" class="headerlink" title="File System Layout"></a>File System Layout</h4><p>File systems are stored on disks. Most disks can be divided up into one or more partitions, with independent file systems on each partition. Sector 0 of the disk is called the <strong>MBR</strong> (<strong>Master Boot Record</strong>) and is used to boot the computer. The end of the MBR contains the partition table. This table gives the starting and ending addresses of each partition. One of the partitions in the table is marked as active. When the computer is booted, the BIOS reads in and executes the MBR.</p>
-<p>Other than starting with a <strong>boot block</strong>, the layout of a disk partition varies a lot from file system to file system. Often the file system will contain some of the items. The first one is the <strong>superblock</strong>. This block contains global information and key parameters of whole file system.</p>
-<p>The MBR is the Sector 0 of whole disk and used to guide BIOS and portion table, not being any part of certain file system. While super block is the beginning position of certain file system. But usually, a portion of disk maps a file system.</p>
-<p><img src="4-9.png" srcset="/img/loading.gif" lazyload alt="possible file system layout"></p>
-<h4 id="Implementing-Files"><a href="#Implementing-Files" class="headerlink" title="Implementing Files"></a>Implementing Files</h4><h5 id="Contiguous-Allocation-连续分配"><a href="#Contiguous-Allocation-连续分配" class="headerlink" title="Contiguous Allocation (连续分配)"></a>Contiguous Allocation (连续分配)</h5><p><img src="4-10.png" srcset="/img/loading.gif" lazyload alt="how contiguous allocation works"></p>
-<p>This method has two advantages. First, it is simple to implement. Second, the read performance is excellent (because the entire file can be read from the disk in a single operation).</p>
-<p>However, contiguous allocation also has a very serious drawback: over the course of time, the disk becomes fragmented (碎片化).</p>
-<h5 id="Linked-List-Allocation"><a href="#Linked-List-Allocation" class="headerlink" title="Linked-List Allocation"></a>Linked-List Allocation</h5><p><img src="4-11.png" srcset="/img/loading.gif" lazyload alt="how linked-list allocation works"></p>
-<p>Now no space is lost to disk fragmentation. On the other hand, although reading a file sequentially is straightforward, random access is extremely slow.</p>
-<p>Also, the amount of data storage in a block is no longer a power of two (2的幂) because the pointer takes up a few bytes.</p>
-<h5 id="Linked-List-Allocation-Using-a-Table-in-Memory"><a href="#Linked-List-Allocation-Using-a-Table-in-Memory" class="headerlink" title="Linked-List Allocation Using a Table in Memory"></a>Linked-List Allocation Using a Table in Memory</h5><p><img src="4-12.png" srcset="/img/loading.gif" lazyload alt="how FAT works"></p>
-<p>In Fig. 4-11 and Fig. 4-12, we have two files. File <code>A</code> uses disk blocks 4, 7, 2, 10, and 12, in that order, and file <code>B</code> uses disk blocks 6, 3, 11, and 14, in that order. Using the table of Fig. 4-12, we can start with block 4 and follow the chain all the way to the end. The same can be done starting with block 6. Both chains are terminated with a special marker (e.g., −1) that is not a valid block number. Such a table in main memory is called a <strong>FAT</strong> (<strong>File Allocation Table</strong>).</p>
-<p>Using this organization, the entire block is available for data. Furthermore, random access is much easier.</p>
-<p>The primary disadvantage of this method is that the entire table must be in memory all the time to make it work. Clearly the FAT idea does not scale well to large disks.</p>
-<p>It was the original MS-DOS file system and is still fully supported by early versions of Windows though.</p>
-<h5 id="I-nodes"><a href="#I-nodes" class="headerlink" title="I-nodes"></a>I-nodes</h5><p><img src="4-13.png" srcset="/img/loading.gif" lazyload alt="example of i-node"></p>
-<p>Associating with <code>each file</code> a data structure called an <strong>i-node</strong> (<strong>index-node</strong>), which lists the attributes and disk addresses of the file’s blocks.</p>
-<p>The big advantage of this scheme over linked files using an in-memory table is that the i-node need be in memory only when the corresponding file is open.</p>
-<p>It is often used in Linux&#x2F;Unix file system (Ext 2&#x2F;3&#x2F;4) and Windows (NTFS).</p>
-<h4 id="Share-Files"><a href="#Share-Files" class="headerlink" title="Share Files"></a>Share Files</h4><p>In UNIX there are two ways to share files: symbolic linking and hard linking. Assume that there are two files: <code>B</code> and <code>C</code>.</p>
-<h5 id="symbolic-link"><a href="#symbolic-link" class="headerlink" title="symbolic link"></a>symbolic link</h5><p>Use <code>ln -s [source file or directory] [symbolic name]</code> command to create a symbolic link.</p>
-<p>Essentially symbolic link is just a special file that points to another file or directory.</p>
-<p>B links to C by having the system create a new file, of type LINK. The new file contains just just the path name of the file to which it is linked. When B reads from the linked file, the operating system sees that the file being read from is of type LINK, looks up the name of the file, and reads that file.</p>
-<p>Symbolic name can be used when you wanna access file from other directory (say, Desktop).</p>
-<div class="note note-success">
-            <p>Even the symbolic link itself is a file, so when creating it, an i-node is created.</p> 
-          </div>
-
-<h5 id="hard-link"><a href="#hard-link" class="headerlink" title="hard link"></a>hard link</h5><p>Use <code>ln [source file] [hard link name]</code> command to create a hard link.</p>
-<p>Essentially hard link is just different entry of a file.</p>
-<p>Disk blocks are not listed in directories, but in a little data structure associated with the file itself. The directories would then point just to the little data structure (or i-node in UNIX).</p>
-<p>Hard link can be used when you want a file has multiple name and do not wanna lose file because of deleting one name.</p>
-<p><img src="4-17.png" srcset="/img/loading.gif" lazyload alt="how a hard link works"></p>
-<h4 id="Log-Structure-File-Systems"><a href="#Log-Structure-File-Systems" class="headerlink" title="Log-Structure File Systems"></a>Log-Structure File Systems</h4><p>The <strong>LFS</strong> (<strong>Log-Structure File System</strong>) sees all changes on file system as a <strong>journal records</strong>, and appends the records on s constant region of disks in order.</p>
-<h4 id="Journaling-File-System"><a href="#Journaling-File-System" class="headerlink" title="Journaling File System"></a>Journaling File System</h4><p>It is a tradition file system that appends a journal record, mainly recording changes in data.</p>
-<h3 id="File-System-Backups"><a href="#File-System-Backups" class="headerlink" title="File-System Backups"></a>File-System Backups</h3><p>Two strategies can be used for dumping a disk to a backup disk: a physical dump or a logical dump.</p>
-<p>A <strong>physical dump</strong> starts at block 0 of the disk, writes all the disk blocks onto the output disk in order, and stops when it has copied the last one. Such a program is so simple that it can probably be made 100% bug free. The main advantages of physical dumping are simplicity and great speed (basically, it can run at the speed of the disk). The main disadvantages are the inability to skip selected directories, make incremental dumps, and restore individual files upon request.</p>
-<p>A <strong>logical dump</strong> starts at one or more specified directories and recursively dumps all files and directories found there that have changed since some given base date (e.g., the last backup for an incremental dump or system installation for a full dump).</p>
-<h3 id="The-UNIX-V7-File-System"><a href="#The-UNIX-V7-File-System" class="headerlink" title="The UNIX V7 File System"></a>The UNIX V7 File System</h3><p>The file system is in the form of a tree starting at the root directory, with the addition of links. forming acyclic graph (无环图).</p>
-<p>A UNIX directory entry contains one entry for each file. The entries is simple because UNIX uses the i-node scheme. A directory contains only two fields: the file name and the number of the i-node for that file.</p>
-<p><img src="4-32.png" srcset="/img/loading.gif" lazyload alt="the structure of an entry"></p>
-<div class="note note-success">
-            <p>Because I-node number takes up to 2 bytes, 16 bits, so quantity of files is $2^{16}$. But file name quantity might be bigger than $2^{16}$ since hard link’s existence.</p> 
-          </div>
-
-<p>Keeping track of disk blocks is done using a generalization of Fig. 4-13 in order to handle very large files. The first 10 disk addresses are stored in the i-node itself, so for small files, all the necessary information is right in the i-node. For somewhat larger files, one of the addresses in the i-node is the address of a disk block called a <strong>single indirect block</strong>. This block contains additional disk addresses. If this still is not enough, another address in the i-node, called a <strong>double indirect block</strong>, contains the address of a block that contains a list of single indirect blocks. Each of these single indirect blocks points to a few hundred data blocks. If even this is not enough, a <strong>triple indirect block</strong> can also be used.</p>
-<p><img src="4-33.png" srcset="/img/loading.gif" lazyload alt="complete picture"></p>
-<p><img src="unix.png" srcset="/img/loading.gif" lazyload alt="another picture"></p>
-<h2 id="I-O"><a href="#I-O" class="headerlink" title="I&#x2F;O"></a>I&#x2F;O</h2><h3 id="Principles-of-I-O-Hardware"><a href="#Principles-of-I-O-Hardware" class="headerlink" title="Principles of I&#x2F;O Hardware"></a>Principles of I&#x2F;O Hardware</h3><h4 id="I-O-Device"><a href="#I-O-Device" class="headerlink" title="I&#x2F;O Device"></a>I&#x2F;O Device</h4><p>I&#x2F;O devices can be roughly divided into two categories: <strong>block devices</strong> and <strong>character devices</strong>.</p>
-<p>A block device is one that stores information in fixed-size blocks, each one with its own address. The essential property of a block device is that it is possible to read or write each block independently of all the other ones. Hard disks, Blu-ray discs, and USB sticks are common block devices.</p>
-<p>A character device delivers or accepts a stream of characters, without regard to any block structure. It is not addressable and does not have any seek operation. Printers, network interfaces, mice, and most other devices that are not disk-like can be seen as character devices.</p>
-<h4 id="Memory-Mapped-I-O"><a href="#Memory-Mapped-I-O" class="headerlink" title="Memory-Mapped I&#x2F;O"></a>Memory-Mapped I&#x2F;O</h4><p>Early operating systems (like Intel 8086 or some embedded OS) use <strong>separate I&#x2F;O</strong>, which means we need a separate bus to execute these commands, while concurrent access (并发访问) is hardly possible. CPU must use special commands (say <code>in</code> and <code>out</code>) to communicate with devices. But now we often map memory address with I&#x2F;O devices’ registers or something else.</p>
-<p><img src="5-2.png" srcset="/img/loading.gif" lazyload alt="how CPU communicates with the devices"></p>
-<p>Each controller has a few registers that are used for communicating with the CPU. In addition to the control registers, many devices have a data buffer that the operating system can read and write. The issue thus arises of how the CPU communicates with the control registers and also with the device data buffers. Two alternatives exist.</p>
-<p>In the first approach, each control register is assigned an <strong>I&#x2F;O port</strong> number. The set of all the I&#x2F;O ports form the <strong>I&#x2F;O port space</strong>, which is protected so that ordinary user programs cannot access it (only the operating system can).</p>
-<p>The second approach is to map all the control registers into the memory space. Each control register is assigned a unique memory address to which no memory is assigned. This system is called <strong>memory-mapped I&#x2F;O</strong>. The x86 uses the hybrid scheme.</p>
-<h4 id="Direct-Memory-Access"><a href="#Direct-Memory-Access" class="headerlink" title="Direct Memory Access"></a>Direct Memory Access</h4><p>No matter whether a CPU does or does not have memory-mapped I&#x2F;O, it needs to address the device controllers to exchange data with them. The CPU can request data from an I&#x2F;O controller one byte at a time, but doing so wastes the CPU’s time, so a different scheme, called <strong>DMA</strong> (<strong>Direct Memory Access</strong>) is often used.</p>
-<p>Then the DMA takes change of bus.</p>
-<p><img src="5-4.png" srcset="/img/loading.gif" lazyload alt="how DMA works"></p>
-<p>Let us first look at how disk reads occur when DMA is not used.</p>
+<p><strong>绝对路径</strong>从根目录开始，<strong>相对路径</strong>则从某个基准目录（通常是当前工作目录）开始。例如，在 UNIX 中，若当前工作目录为 <code>/usr/ast</code>，则相对路径 <code>mailbox</code> 和绝对路径 <code>/usr/ast/mailbox</code> 指向同一个文件。</p>
+<p>在 Windows 中，开头的单个反斜杠表示从当前驱动器的根目录开始。若要明确指定驱动器，可以写成 <code>C:\usr\ast\mailbox</code>。</p>
+<h4 id="目录操作"><a href="#目录操作" class="headerlink" title="目录操作"></a>目录操作</h4><p>这里主要介绍 UNIX 中的两种目录操作。</p>
+<ul>
+<li><strong>创建链接（<code>link</code>）</strong>：为已有文件创建一个新的目录项，即<strong>硬链接（hard link）</strong>。新旧目录项指向同一个 inode，因此同一个文件可以在同一目录下有多个名称，也可以出现在不同目录中。</li>
+<li><strong>解除链接（<code>unlink</code>）</strong>：移除指定的目录项。即使普通文件的最后一个硬链接已被删除，进程仍可通过已打开的文件描述符或已有的内存映射访问它。等这些引用都释放后，文件占用的空间才可回收。</li>
+</ul>
+<p>另一种链接是<strong>符号链接（symbolic link）</strong>。符号链接本身是一个特殊文件，保存着目标的路径名。系统访问目标时会沿该路径查找。因此，即使目标已被删除，符号链接本身仍然存在，此时称为<strong>悬空链接</strong>。</p>
+<h3 id="实现文件系统"><a href="#实现文件系统" class="headerlink" title="实现文件系统"></a>实现文件系统</h3><h4 id="文件系统布局"><a href="#文件系统布局" class="headerlink" title="文件系统布局"></a>文件系统布局</h4><p>一块磁盘可以划分为多个分区，每个分区都可以有独立的文件系统。图 4-9 展示了采用传统 BIOS 引导和 MBR 分区方案时的一种磁盘布局。</p>
+<p>磁盘的第 0 扇区存放<strong>主引导记录（Master Boot Record，MBR）</strong>。MBR 靠近末尾的位置存放着分区表，其中记录了各分区的起始位置和大小。计算机启动时，BIOS 将启动磁盘的 MBR 读入内存，并执行其中的引导代码。典型的引导代码会查找标记为活动的分区，再加载并执行该分区的引导代码。</p>
+<p><img src="4-9.png" srcset="/img/loading.gif" lazyload alt="图 4-9 一种可能的文件系统布局"></p>
+<p>图中下半部分放大了一个分区。分区以<strong>引导块</strong>（boot block）开头，随后是<strong>超级块（superblock）</strong>，其中记录了整个文件系统的关键参数，如块大小和块总数。再往后依次是空闲空间管理信息、索引节点、根目录以及其他文件和目录。</p>
+<p>MBR 描述的是整块磁盘的分区情况，超级块描述的是某个文件系统。不同文件系统的内部布局各异，超级块的具体位置也随之而异。</p>
+<h4 id="文件的实现"><a href="#文件的实现" class="headerlink" title="文件的实现"></a>文件的实现</h4><ul>
+<li><p><strong>连续分配（Contiguous Allocation）</strong></p>
+<p>连续分配将一个文件存放在一组连续的磁盘块中。只要记录起始块号和文件长度，就能计算出文件中任意一块的位置。</p>
+<p><img src="4-10.png" srcset="/img/loading.gif" lazyload alt="图 4-10（a）为七个文件连续分配磁盘空间（b）删除文件 D 和 F 后的磁盘布局"></p>
+<p>这种方法实现简单，顺序读取性能也很好。在机械硬盘上，连续读取相邻的块可以减少磁头寻道的次数。主要缺点是容易产生<strong>外部碎片</strong>。图 4-10（b）中，删除文件 <code>D</code> 和 <code>F</code> 后，分别留下了 5 个和 6 个连续的空闲块。两处合计有 11 个空闲块，却都容不下一个需要连续占用 7 个块的文件。</p>
+</li>
+<li><p><strong>链式分配（Linked-List Allocation）</strong></p>
+<p>链式分配将文件的各个磁盘块串成一条链表。每个块都留出几个字节，存放指向下一块的指针，最后一块用特殊标记表示链表结束。</p>
+<p><img src="4-11.png" srcset="/img/loading.gif" lazyload alt="图 4-11 用磁盘块组成的链表存储文件 A 和 B"></p>
+<p>由于各块无须相邻，链式分配避免了外部碎片，但文件最后一块仍可能有未用完的空间。顺序读取时，沿着指针逐块读取即可。随机访问则很慢，因为要找到文件中间的某一块，通常得从头开始逐块读取指针。此外，指针还占用了块内的一部分空间。即使磁盘块的大小是 2 的幂，每块能存放的文件数据量通常也不再是 2 的幂。</p>
+</li>
+<li><p><strong>使用内存表的链式分配（Linked-List Allocation Using a Table in Memory）</strong></p>
+<p>可以把分散在各个磁盘块中的指针集中到一张表中，以块号为下标，表项中存放下一块的块号。这张表称为<strong>文件分配表（File Allocation Table，FAT）</strong>。</p>
+<p><img src="4-12.png" srcset="/img/loading.gif" lazyload alt="图 4-12 利用内存中的文件分配表实现链式分配"></p>
+<p>图 4-11 和图 4-12 存放的是相同的两个文件。从每个文件的起始块号出发，依次查表，就能得到文件各块的顺序。</p>
+<ul>
+<li>文件 <code>A</code>：<code>4 → 7 → 2 → 10 → 12</code></li>
+<li>文件 <code>B</code>：<code>6 → 3 → 11 → 14</code></li>
+</ul>
+<p>图 4-12 用 <code>-1</code> 表示链尾。例如，表中下标为 4 的表项的值为 7，说明第 4 块之后是第 7 块。下标为 12 的表项的值为 <code>-1</code>，说明第 12 块是文件 <code>A</code> 的最后一块。这样一来，整个数据块都可以存放文件内容。随机访问时仍需沿链查表，但如果相关表项已缓存在内存中，就无须为了查找下一块而依次读取前面的数据块。</p>
+<p>MS-DOS 和早期的 Windows 广泛使用 FAT 文件系统。实际的 FAT 文件系统以<strong>簇</strong>（cluster）为分配单位。簇数越多，文件分配表就越大。将整张表常驻内存的开销也随之增加，因此系统可以按需读取并缓存部分表项。</p>
+</li>
+<li><p><strong>索引节点（I-node）</strong></p>
+<p>在许多 UNIX 和类 UNIX 文件系统中，每个文件都对应一个<strong>索引节点（index node，inode）</strong>，其中记录了文件的属性以及定位文件数据块所需的信息。</p>
+<p><img src="4-13.png" srcset="/img/loading.gif" lazyload alt="图 4-13 包含直接指针和间接指针的索引节点"></p>
+<p>图 4-13 中，前 8 个指针直接给出文件第 0 至第 7 个数据块的磁盘地址。若文件还需要更多数据块，最后一个指针就指向一个间接块，由它保存其余数据块的地址。与将整张文件分配表载入内存的方案相比，系统可以按需将各个文件的 inode 读入内存。文件关闭后，系统仍可缓存其 inode，以便下次访问。Linux 的 ext2、ext3 和 ext4 都使用 inode。</p>
+<blockquote>
+<p>Windows 的 NTFS 则使用<strong>主文件表</strong>（Master File Table，MFT）中的记录来保存文件属性和定位文件数据。</p>
+</blockquote>
+</li>
+</ul>
+<h4 id="文件共享"><a href="#文件共享" class="headerlink" title="文件共享"></a>文件共享</h4><p>在 UNIX 中，用户可以通过符号链接或硬链接访问同一个文件。假设用户 <code>C</code> 有一个文件，用户 <code>B</code> 希望从自己的目录中访问它。以下示例假定两人具备相应权限。创建链接本身不会授予读取目标文件的权限。</p>
+<ul>
+<li><p><strong>符号链接（Symbolic Link）</strong></p>
+<p>使用 <code>ln -s 目标路径 链接名</code> 可以创建指向文件或目录的符号链接。</p>
+<p>例如，用户 <code>B</code> 可以在自己的桌面目录中创建一个符号链接，指向用户 <code>C</code> 的文件。符号链接是一个特殊文件，保存着目标的路径名。当 <code>B</code> 通过这个链接打开文件时，操作系统会解析链接中保存的路径，找到并打开目标文件。如果符号链接中保存的是相对路径，系统会从符号链接所在的目录开始解析它。</p>
+<blockquote>
+<p>符号链接本身也是一个文件，因此创建符号链接时，系统会为它分配一个独立的 inode。即使目标文件已被删除，符号链接仍然存在。</p>
+</blockquote>
+</li>
+<li><p><strong>硬链接（Hard Link）</strong></p>
+<p>使用 <code>ln 已有文件名 新链接名</code> 可以为已有文件创建硬链接。硬链接只能在同一个文件系统内创建。在 UNIX 文件系统中，目录项记录文件名和 inode 编号，系统通过 inode 定位文件的数据块。创建硬链接时，系统只需增加一个指向同一 inode 的目录项，并将该 inode 的硬链接计数加 1。</p>
+<p><img src="4-17.png" srcset="/img/loading.gif" lazyload alt="图 4-17 创建和删除硬链接时目录项与链接计数的变化"></p>
+<ul>
+<li>图（a）中，只有用户 <code>C</code> 的目录项指向该文件，硬链接计数为 1。</li>
+<li>图（b）中，用户 <code>B</code> 在自己的目录中创建了硬链接，硬链接计数增至 2。</li>
+<li>图（c）中，用户 <code>C</code> 删除了自己目录中的文件名，硬链接计数降至 1。用户 <code>B</code> 仍可通过自己的目录项访问该文件，文件所有者仍是 <code>C</code>。</li>
+</ul>
+</li>
+</ul>
+<h4 id="日志结构文件系统（Log-Structured-File-System，LFS）"><a href="#日志结构文件系统（Log-Structured-File-System，LFS）" class="headerlink" title="日志结构文件系统（Log-Structured File System，LFS）"></a>日志结构文件系统（Log-Structured File System，LFS）</h4><p><strong>日志结构文件系统</strong>将修改后的文件数据和元数据汇集起来，按段顺序追加到磁盘上的日志中。日志本身就是文件数据和元数据的存储位置。读取文件时，系统通过索引找到各个数据块的最新版本。</p>
+<p>随着文件不断被修改或删除，日志中会留下许多失效的旧版本。系统通过清理日志段，将仍然有效的数据集中写入新段，腾出完整的空闲段供后续写入。</p>
+<h4 id="日志文件系统（Journaling-File-System）"><a href="#日志文件系统（Journaling-File-System）" class="headerlink" title="日志文件系统（Journaling File System）"></a>日志文件系统（Journaling File System）</h4><p><strong>日志文件系统</strong>使用日志来保证系统崩溃后能够恢复文件系统的一致性。系统先将一组相关的更新作为事务写入日志并提交，再将这些更新写回各自的存储位置。如果在写回过程中发生崩溃，系统可以在重启后重放已提交的事务，完成尚未写回的更新。</p>
+<p>日志记录的内容取决于具体的文件系统和配置。例如，ext4 默认只将元数据写入日志。启用 <code>data=journal</code> 模式后，文件数据和元数据都会写入日志。</p>
+<h3 id="文件备份"><a href="#文件备份" class="headerlink" title="文件备份"></a>文件备份</h3><p>将磁盘上的内容备份到另一块磁盘时，可以按磁盘块进行<strong>物理转储（physical dump）</strong>，也可以按文件和目录进行<strong>逻辑转储（logical dump）</strong>。</p>
+<p>最简单的物理转储从磁盘的第 0 块开始，依次将所有磁盘块复制到备份磁盘，直到最后一块。这种方法实现简单，顺序读写的速度也很快，通常可以接近源盘读取速度和目标盘写入速度中较低的那一个。不过，单纯逐块复制既不区分文件和目录，也不跟踪哪些块发生了变化。因此，要跳过指定目录、进行增量备份或从磁盘映像中恢复单个文件，都需要额外的机制。</p>
+<p>逻辑转储从一个或多个指定目录出发，递归遍历其中的文件和子目录。进行<strong>完整备份</strong>时，系统会备份所选范围内的全部内容。进行<strong>增量备份</strong>时，系统只备份自上次备份以来新增或发生变化的内容，并保留恢复目录结构所需的信息。要恢复到某次增量备份时的状态，通常先还原最近一次完整备份，再按时间顺序应用其后的各次增量备份，直到目标时间点。若要准确还原目录树，还需记录并处理文件的删除和重命名。</p>
+<h3 id="UNIX-V7-文件系统"><a href="#UNIX-V7-文件系统" class="headerlink" title="UNIX V7 文件系统"></a>UNIX V7 文件系统</h3><p>UNIX V7 的目录层次以根目录 <code>/</code> 为起点。忽略指向目录自身的 <code>.</code> 和指向父目录的 <code>..</code>，并假定目录没有额外的硬链接，目录层次就形成一棵树。由于多个目录项可以通过硬链接指向同一个普通文件，把这些文件也考虑在内，整个结构可以看作一张有向无环图。</p>
+<p>在 UNIX V7 中，目录由一系列固定长度的目录项组成。由于文件属性和数据块地址都保存在 inode 中，每个目录项只需包含两个字段，分别是占 2 字节的 inode 编号和占 14 字节的文件名字段。系统在目录中查找文件名，得到对应的 inode 编号，再根据该编号找到文件的 inode。</p>
+<p><img src="4-32.png" srcset="/img/loading.gif" lazyload alt="图 4-32 UNIX V7 的目录项结构"></p>
+<blockquote>
+<p>inode 编号占 16 位，共有 $2^{16}$ 种取值。其中，编号 0 表示该目录项空闲。一个文件系统实际能容纳多少个文件，还取决于创建文件系统时分配的 inode 数量。由于多个硬链接可以指向同一个 inode，目录项的数量可以超过 inode 的数量。</p>
+</blockquote>
+<p>为了支持大文件，UNIX V7 扩展了图 4-13 中的索引方式。如图 4-33 所示，普通文件的 inode 中有 13 个磁盘块地址。前 10 个是<strong>直接地址</strong>，分别指向文件的前 10 个数据块。因此，访问前 10 个数据块时，无须读取额外的索引块。</p>
+<p><img src="4-33.png" srcset="/img/loading.gif" lazyload alt="图 4-33 UNIX V7 的 inode 及其直接和间接寻址方式"></p>
+<p>其余 3 个地址分别用于一级、二级和三级间接寻址。UNIX V7 的磁盘块大小为 512 字节。磁盘上的 inode 将每个块地址压缩存放在 3 字节中，而间接块中的每个地址占 4 字节，因此一个间接块可以存放 $512 &#x2F; 4 &#x3D; 128$ 个地址。</p>
+<ul>
+<li><strong>一级间接寻址</strong>：inode 指向一个一级间接块，块中存放数据块的地址，最多可定位 128 个数据块。</li>
+<li><strong>二级间接寻址</strong>：inode 指向一个二级间接块，块中存放一级间接块的地址，最多可定位 $128^2$ 个数据块。</li>
+<li><strong>三级间接寻址</strong>：inode 指向一个三级间接块，块中存放二级间接块的地址，最多可定位 $128^3$ 个数据块。</li>
+</ul>
+<p><img src="unix.png" srcset="/img/loading.gif" lazyload alt="从 inode 经不同层级的间接块定位文件数据块"></p>
+<h2 id="I-O"><a href="#I-O" class="headerlink" title="I&#x2F;O"></a>I&#x2F;O</h2><h3 id="I-O-硬件的准则"><a href="#I-O-硬件的准则" class="headerlink" title="I&#x2F;O 硬件的准则"></a>I&#x2F;O 硬件的准则</h3><h4 id="I-O-设备"><a href="#I-O-设备" class="headerlink" title="I&#x2F;O 设备"></a>I&#x2F;O 设备</h4><p>按数据的访问方式，I&#x2F;O 设备大致可以分为<strong>块设备</strong>（block device）和<strong>字符设备</strong>（character device）两类。</p>
+<p>块设备以固定大小的块为单位存储信息，每个块都有自己的地址。块设备的主要特点是可以按地址直接访问某个块，无须从头依次读过前面的块。硬盘、蓝光光驱和 U 盘都是常见的块设备。</p>
+<p>字符设备以字节流或事件流的形式接收或提供数据，通常不支持按块寻址，也无法像磁盘那样通过定位操作（<code>seek</code>）跳转到指定位置。打印机和鼠标是常见的例子。</p>
+<p>这种分类并不能涵盖所有 I&#x2F;O 设备。例如，网络接口通常以数据包为单位收发数据，在 Linux 中属于单独的一类设备。</p>
+<h4 id="内存映射-I-O（Memory-Mapped-I-O）"><a href="#内存映射-I-O（Memory-Mapped-I-O）" class="headerlink" title="内存映射 I&#x2F;O（Memory-Mapped I&#x2F;O）"></a>内存映射 I&#x2F;O（Memory-Mapped I&#x2F;O）</h4><p>设备控制器通常有一组寄存器，供 CPU 发送命令、读取设备状态和交换数据。许多控制器还提供可供操作系统读写的数据缓冲区。CPU 如何访问这些寄存器和缓冲区，取决于系统如何为它们分配地址。</p>
+<p><img src="5-2.png" srcset="/img/loading.gif" lazyload alt="图 5-2（a）独立的 I&#x2F;O 地址空间和内存地址空间（b）内存映射 I&#x2F;O（c）混合方式"></p>
+<ul>
+<li><strong>独立编址 I&#x2F;O</strong>：如图 5-2（a）所示，每个设备寄存器都分配有一个 <strong>I&#x2F;O 端口</strong>号，所有端口组成独立的 <strong>I&#x2F;O 端口地址空间</strong>。例如，Intel 8086 处理器可以使用 <code>IN</code> 和 <code>OUT</code> 指令读写端口。端口和内存分别编址，仍可共用同一条物理总线。在支持权限保护的系统中，操作系统通常会限制用户程序直接访问端口。</li>
+<li><strong>内存映射 I&#x2F;O</strong>：如图 5-2（b）所示，系统将一部分物理地址分配给设备寄存器或缓冲区。CPU 使用访存指令读写这些地址时，访问的是相应的设备。</li>
+<li><strong>混合方式</strong>：如图 5-2（c）所示，系统同时支持端口 I&#x2F;O 和内存映射 I&#x2F;O。x86 系统就可以采用这种方式。</li>
+</ul>
+<h4 id="直接内存访问（Direct-Memory-Access，DMA）"><a href="#直接内存访问（Direct-Memory-Access，DMA）" class="headerlink" title="直接内存访问（Direct Memory Access，DMA）"></a>直接内存访问（Direct Memory Access，DMA）</h4><p>无论采用哪种编址方式，如果由 CPU 在设备控制器和主存之间逐字节或逐字搬运数据，每次传输都会占用 CPU 的执行时间。借助 <strong>DMA</strong>，CPU 只需设置传输参数并启动操作，接下来的数据搬运由硬件完成。在此期间，CPU 可以执行其他任务。</p>
+<p><img src="5-4.png" srcset="/img/loading.gif" lazyload alt="图 5-4 使用独立 DMA 控制器将磁盘数据传送到主存的过程"></p>
+<p>先看不使用 DMA 时，如何通过中断驱动的方式读取磁盘。</p>
 <ol>
-<li>the disk controller reads the block (one or more sectors) from the drive serially, bit by bit, until the entire block is in the controller’s internal buffer.</li>
-<li>it computes the checksum to verify that no read errors have occurred.</li>
-<li>the controller causes an interrupt.</li>
+<li>磁盘控制器从驱动器读出一个数据块（一个或多个扇区），将其存入内部缓冲区。</li>
+<li>磁盘控制器对读出的数据进行校验，检查是否出现读取错误。</li>
+<li>数据就绪后，磁盘控制器向 CPU 发出中断请求。</li>
+<li>CPU 执行设备驱动程序中的循环，每次从控制器的数据寄存器读出一个字节或一个字，再写入主存，直到整个数据块复制完毕。</li>
 </ol>
-<p>When the operating system starts running, it can read the disk block from the controller’s buffer a byte or a word at a time by executing a loop, with each iteration reading one byte or word from a controller device register and storing it in main memory.</p>
-<p>When DMA is used, the procedure is different.</p>
+<p>图 5-4 展示了使用独立 DMA 控制器时的读取过程。</p>
 <ol>
-<li>the CPU programs the DMA controller by setting its registers so it knows what to transfer where. It also issues a command to the disk controller telling it to read data from the disk into its internal buffer and verify the checksum. When valid data are in the disk controller’s buffer, DMA can begin.</li>
-<li>The DMA controller initiates the transfer by issuing a read request over the bus to the disk controller.</li>
-<li>When the disk controller fetches the next word from its internal buffer, it knows where to write it. The write to memory is another standard bus cycle.</li>
-<li>When the write is complete, the disk controller sends an acknowledgement signal to the DMA controller, also over the bus.<br>But not all computers use DMA. The argument against it is that the main CPU is often far faster than the DMA controller and can do the job much faster. If there is no other work for it to do, having the (fast) CPU wait for the (slow) DMA controller to finish is pointless. Also, getting rid of the DMA controller and having the CPU do all the work in software saves money, important on low-end (embedded) computers.</li>
+<li>CPU 设置 DMA 控制器的地址、计数和控制寄存器，指定主存中的目标地址、传输量和传输方向。同时，CPU 命令磁盘控制器将数据读入内部缓冲区并进行校验。</li>
+<li>数据就绪后，DMA 控制器通过总线向磁盘控制器发出读请求。</li>
+<li>磁盘控制器从内部缓冲区取出下一个字，通过总线将其写入指定的主存地址。</li>
+<li>写入完成后，磁盘控制器向 DMA 控制器发出应答信号（ACK）。DMA 控制器更新目标地址和剩余传输量。若还有数据需要传输，就重复第 2 至第 4 步。</li>
 </ol>
-<h4 id="Interrupts-Revisited"><a href="#Interrupts-Revisited" class="headerlink" title="Interrupts Revisited"></a>Interrupts Revisited</h4><p>Interrupts can be categorized by 2 types: precise interrupt and imprecise interrupt. A <strong>precise interrupt</strong> leaves the machine in a well-defined state. Such an interrupt has four properties:</p>
+<p>全部数据传输完毕后，DMA 控制器向 CPU 发出中断请求，通知操作系统本次传输已完成。</p>
+<p>设置 DMA 也需要时间。传输量很小时，CPU 直接搬运数据可能更快。在一些成本敏感的嵌入式系统中，如果 CPU 没有其他任务要处理，也可以省去专用的 DMA 控制器，以降低硬件成本。</p>
+<h4 id="再论中断"><a href="#再论中断" class="headerlink" title="再论中断"></a>再论中断</h4><p>根据中断发生时处理器保存的状态能否对应到程序顺序执行过程中的一个确定位置，可以将中断分为<strong>精确中断</strong>（precise interrupt）和<strong>非精确中断（imprecise interrupt）</strong>。</p>
+<p>精确中断具有以下四个特征。</p>
 <ol>
-<li>The PC (program counter) is saved in a known place.</li>
-<li>All instructions before the one pointed by the PC (由程序计数器指向的) have completed.</li>
-<li>No instruction beyond the one pointed to by the PC has finished.</li>
-<li>The execution state os the instruction pointed by the PC is known.</li>
+<li>程序计数器（PC）的值保存在约定的位置。</li>
+<li>按程序顺序，PC 所指指令之前的所有指令都已执行完毕，结果均已提交。</li>
+<li>PC 所指指令之后的任何指令都尚未提交结果。</li>
+<li>PC 所指指令本身的执行状态是确定的，系统知道如何恢复执行。</li>
 </ol>
-<p>An interrupt that does not meet these requirements is called an <strong>imprecise interrupt</strong>.</p>
-<p><img src="5-6.png" srcset="/img/loading.gif" lazyload alt="difference between interrupts"></p>
-<h3 id="Principles-of-I-O-Software"><a href="#Principles-of-I-O-Software" class="headerlink" title="Principles of I&#x2F;O Software"></a>Principles of I&#x2F;O Software</h3><h4 id="Programmed-I-O"><a href="#Programmed-I-O" class="headerlink" title="Programmed I&#x2F;O"></a>Programmed I&#x2F;O</h4><p>The simplest form of I&#x2F;O is to have CPU do all work. This method is called <strong>programmed I&#x2F;O</strong>. This is simple but has the disadvantage of typing up the CPU full time until all the I&#x2F;O is done.</p>
-<h4 id="Interrupt-Driven-I-O"><a href="#Interrupt-Driven-I-O" class="headerlink" title="Interrupt-Driven I&#x2F;O"></a>Interrupt-Driven I&#x2F;O</h4><p>When the system call, for example, to print the string is made, the buffer is copied to kernel space, as we showed earlier, and the first character is copied to the printer as soon as it is willing to accept a character. At that point the CPU calls the scheduler and some other process is run. The process that asked for the string to be printed is blocked until the entire string has printed. When the printer has printed the character and is prepared to accept the next one, it generates an interrupt. This interrupt stops the current process and saves its state. Then the printer interrupt-service procedure is run.</p>
-<p>An obvious disadvantage of interrupt-driven I&#x2F;O is that an interrupt occurs on ev ery character. Interrupts take time, so this scheme wastes a certain amount of CPU time.</p>
-<h4 id="Using-DMA"><a href="#Using-DMA" class="headerlink" title="Using DMA"></a>Using DMA</h4><p>A solution is to use DMA. Here the idea is to let the DMA controller feed the characters to the printer one at time, without the CPU being bothered.</p>
-<p>The big win with DMA is reducing the number of interrupts from one per character to one per buffer printed. If there are many characters and interrupts are slow, this can be a major improvement. On the other hand, the DMA controller is usually much slower than the main CPU. If the DMA controller is not capable of driving the device at full speed, or the CPU usually has nothing to do anyway while waiting for the DMA interrupt, then interrupt-driven I&#x2F;O or even programmed I&#x2F;O may be better. Most of the time, though, DMA is worth it.</p>
-<h3 id="Disk-Formatting"><a href="#Disk-Formatting" class="headerlink" title="Disk Formatting"></a>Disk Formatting</h3><p>Before the disk can be used, each platter (磁盘片) must receive a <strong>low-level format</strong> done by software.</p>
-<p><img src="5-21.png" srcset="/img/loading.gif" lazyload alt="disk"></p>
-<p>The preamble starts with a certain bit pattern that allows the hardware to recognize the start of the sector. The ECC field contains redundant (冗余) information that can be used to recover from read errors.</p>
-<p>The position of sector 0 on each track is offset from the previous track when the low-level format is laid down. This offset, called <strong>cylinder skew</strong> (柱面斜进), is done to improve performance. The idea is to allow the disk to read multiple tracks in one continuous operation without losing data.</p>
-<p><img src="5-22.png" srcset="/img/loading.gif" lazyload alt="cylinder skew"></p>
-<p>As a result of the low-level formatting, disk capacity is reduced.</p>
-<p>The final step in preparing a disk for use is to perform a <strong>high-level format</strong> of each partition (separately). This operation lays down a boot block, the free storage administration (free list or bitmap), root directory, and an empty file system.</p>
+<p>不满足上述条件的中断称为非精确中断。</p>
+<p><img src="5-6.png" srcset="/img/loading.gif" lazyload alt="图 5-6（a）精确中断（b）非精确中断"></p>
+<p>图 5-6 中，两种情况下保存的 PC 值都是 316。图（a）中，地址 316 之前的指令都已完成，程序可以从地址 316 继续执行。图（b）假定处理器保存了多条指令部分执行后的状态，且这些状态无法还原到一个明确的指令边界。只从地址 316 重新执行，可能遗漏尚未完成的操作或重复已有的操作。</p>
+<p>流水线处理器可以同时执行多条指令。只要中断时程序可见的寄存器和内存状态与顺序执行时一致，即使后续指令已在处理器内部开始执行，中断仍然可以是精确的。</p>
+<h3 id="I-O-软件的准则"><a href="#I-O-软件的准则" class="headerlink" title="I&#x2F;O 软件的准则"></a>I&#x2F;O 软件的准则</h3><h4 id="程序控制-I-O（Programmed-I-O）"><a href="#程序控制-I-O（Programmed-I-O）" class="headerlink" title="程序控制 I&#x2F;O（Programmed I&#x2F;O）"></a>程序控制 I&#x2F;O（Programmed I&#x2F;O）</h4><p>讨论 I&#x2F;O 时，需要区分两个问题。设备就绪时，是 CPU 主动轮询还是设备发出中断？传输数据时，是 CPU 执行读写指令还是 DMA 硬件搬运数据？这两种选择可以组合使用。例如，DMA 传输完成后也可以通过中断通知 CPU。</p>
+<p>下面以打印字符串为例，先看 CPU 轮询并搬运数据的方式。假设打印机每次只能接收一个字符。CPU 反复读取打印机的状态寄存器，直到打印机准备好接收数据，再将一个字符写入数据寄存器。如此循环，直到发完所有字符。</p>
+<p>这种方式实现简单，缺点是 CPU 在等待设备就绪时仍要反复查询设备状态。这种等待方式称为<strong>忙等待（busy waiting）</strong>。</p>
+<h4 id="中断驱动-I-O（Interrupt-Driven-I-O）"><a href="#中断驱动-I-O（Interrupt-Driven-I-O）" class="headerlink" title="中断驱动 I&#x2F;O（Interrupt-Driven I&#x2F;O）"></a>中断驱动 I&#x2F;O（Interrupt-Driven I&#x2F;O）</h4><p>如果让打印机在准备好接收下一个字符时发出中断，CPU 就可以在等待期间执行其他任务。</p>
+<p>仍以打印字符串为例，假设发起请求的线程需要阻塞等待，直到整个字符串传送完毕。</p>
+<ol>
+<li>进程发起系统调用，内核将待打印的字符串从用户空间复制到内核缓冲区。</li>
+<li>打印机就绪后，驱动程序将第一个字符写入打印机的数据寄存器。请求打印的线程随后阻塞，调度器可以选择其他就绪线程运行。</li>
+<li>当打印机可以接收下一个字符时，它向 CPU 发出中断请求。CPU 暂停当前的执行流程，保存必要的现场，转而执行打印机的中断服务程序。</li>
+<li>如果缓冲区中还有待发送的字符，中断服务程序就将下一个字符写入打印机。否则，它会唤醒等待此次传输完成的线程。</li>
+</ol>
+<p>在这个例子中，每传送一个字符就要处理一次中断。虽然 CPU 无须忙等待，但频繁进入和退出中断服务程序仍会消耗大量 CPU 时间。</p>
+<h4 id="使用-DMA"><a href="#使用-DMA" class="headerlink" title="使用 DMA"></a>使用 DMA</h4><p>为了减少中断次数，可以让 DMA 控制器负责逐个向打印机传送字符。CPU 只需设置好缓冲区的起始地址、传输长度和传输方向，启动 DMA 传输，便可继续执行其他任务。</p>
+<p>在这个例子中，DMA 控制器每传完一个缓冲区的数据才向 CPU 发出一次完成中断。缓冲区中的字符越多，节省的中断处理开销就越可观。这里的传输完成是指数据已送到打印机，实际打印可能仍在进行。</p>
+<p>对于大批量数据传输，DMA 通常能显著减轻 CPU 的负担。如果 DMA 控制器的传输速率跟不上设备，或者传输量很小、设置 DMA 的开销超过了节省的 CPU 时间，那么中断驱动 I&#x2F;O 甚至程序控制 I&#x2F;O 可能更合适。</p>
+<h3 id="硬盘格式"><a href="#硬盘格式" class="headerlink" title="硬盘格式"></a>硬盘格式</h3><p>传统机械硬盘在存储数据之前，需要通过<strong>低级格式化</strong>（low-level formatting）在盘面上划分磁道和扇区。现代机械硬盘通常在出厂前就已完成这一步。</p>
+<p><img src="5-21.png" srcset="/img/loading.gif" lazyload alt="图 5-21 磁盘扇区的简化结构"></p>
+<p>如图 5-21 所示，一个扇区由前导码、数据区和纠错码三部分组成。前导码以特定的比特模式开头，帮助硬件识别扇区的起始位置并同步读写时序。数据区存放实际数据。<strong>纠错码</strong>（Error-Correcting Code，ECC）包含冗余信息，控制器可以据此检测读取错误，并在纠错能力范围内恢复数据。</p>
+<p>前导码和纠错码等信息也要占用盘面空间，因此可用于存放用户数据的容量小于盘面的原始记录容量。</p>
+<p><img src="5-22.png" srcset="/img/loading.gif" lazyload alt="图 5-22 柱面斜进示意图"></p>
+<p>图 5-22 中，相邻磁道的 0 号扇区在圆周方向上错开了一定的角度，这种安排称为<strong>柱面斜进（cylinder skew）</strong>。</p>
+<p>假设磁头刚读完一条磁道的最后一个扇区，接下来要读取相邻磁道的 0 号扇区。磁头移动并稳定下来需要时间，在此期间盘片仍在旋转。如果各磁道的 0 号扇区都对齐，等磁头就位时，目标扇区可能已经转过了磁头，必须再等将近一圈。将扇区起点适当错开，可以让目标扇区在磁头就位后恰好转到磁头下方，从而缩短跨磁道顺序读取时的等待时间。</p>
+<p>对于需要建立文件系统的分区，下一步是进行<strong>高级格式化（high-level formatting）</strong>。系统在分区上创建一个空的文件系统，初始化根目录和管理空闲块的数据结构（如空闲链表或位图），并根据文件系统布局预留引导块等区域。</p>
 <div class="note note-info">
-            <p>low-level format initializes sectors, high-level skew format initialize boot blocks and data structure that manages free blocks.</p> 
+            <p>低级格式化在盘面上建立扇区结构，高级格式化在可用的存储空间上建立文件系统。</p> 
           </div>
 
-<h3 id="User-Interfaces-Fonts"><a href="#User-Interfaces-Fonts" class="headerlink" title="User Interfaces: Fonts"></a>User Interfaces: Fonts</h3><p>In versions of Windows before 3.1, characters were represented as bitmaps. But it cannot change point type. The solution was the introduction od TrueType fonts. Each TrueType character is defined by a sequence of points around its perimeter (边缘). Using this system, it is easy to scale the characters up or down. All that has to be done is to multiply each coordinate (坐标) by the same scale factor. Once at the proper size, the points can be connected using the follow-the-dots algorithm.</p>
-<h3 id="Power-Management-of-CPU"><a href="#Power-Management-of-CPU" class="headerlink" title="Power Management of CPU"></a>Power Management of CPU</h3><p><img src="5-42.png" srcset="/img/loading.gif" lazyload alt="CPU power management"></p>
-<p>On many computers, there is a relationship between CPU voltage, clock cycle, and power usage. The CPU voltage can often be reduced in software, which saves energy but also reduces the clock cycle (approximately linearly). Since power consumed is proportional to the square of the voltage, cutting the voltage in half makes the CPU about half as fast but at 1&#x2F;4 the power.</p>
+<h3 id="用户接口：字体"><a href="#用户接口：字体" class="headerlink" title="用户接口：字体"></a>用户接口：字体</h3><p>在 Windows 3.1 引入 TrueType 之前，Windows 常用<strong>点阵字体（bitmap font）</strong>。点阵字体用像素阵列表示特定字号下的字形。若所需字号没有对应的点阵，直接放大已有点阵容易使笔画边缘出现明显的锯齿，缩小则可能丢失细节。</p>
+<p><strong>TrueType 字体</strong>用直线段和二次贝塞尔曲线描述字形轮廓。定义字形的点既包括轮廓上的点，也包括不在曲线上、用来控制曲线形状的控制点。</p>
+<p>显示文字时，字体渲染器根据目标字号和设备分辨率缩放各点的坐标，必要时对笔画位置进行微调。随后，渲染器将字形轮廓围成的区域转换为像素，这一步称为<strong>光栅化（rasterization）</strong>。因此，同一套字形轮廓可以用来生成多种字号的文字。</p>
+<h3 id="CPU-的电源管理"><a href="#CPU-的电源管理" class="headerlink" title="CPU 的电源管理"></a>CPU 的电源管理</h3><p>许多处理器支持<strong>动态电压与频率调节（Dynamic Voltage and Frequency Scaling，DVFS）</strong>。当任务对执行速度的要求不高时，系统可以降低 CPU 的时钟频率，并在保证稳定运行的前提下降低供电电压，以节省能量。</p>
+<p><img src="5-42.png" srcset="/img/loading.gif" lazyload alt="图 5-42 在相同时间内完成同一任务时，全速运行与降压降频运行的功耗对比"></p>
+<p>图 5-42 展示了两种在时限 $T$ 内完成同一任务的方案。纵轴表示相对于全速运行时的功耗，阴影面积与这段时间内消耗的能量成正比。假设全速运行时的功耗为 $P$，并忽略空闲时的功耗。</p>
+<ul>
+<li>图（a）中，CPU 全速运行，用时 $T&#x2F;2$，随后空闲，总能耗为 $PT&#x2F;2$。</li>
+<li>图（b）中，假设降压降频后，CPU 的执行速度减半，功耗降至 $P&#x2F;4$。完成任务需要整个时段 $T$，总能耗为 $PT&#x2F;4$，是图（a）的一半。</li>
+</ul>
+<p>图中的功耗比例是示例假设。实际估算 CPU 的动态功耗时，常用近似公式 $P_{\mathrm{dyn}} &#x3D; \alpha C V^2 f$，其中 $\alpha$ 为开关活动因子，$C$ 为负载电容，$V$ 为供电电压，$f$ 为时钟频率。</p>
+<p>在开关活动因子和负载电容不变的条件下，若电压和频率都减半，动态功耗将降至原来的 $1&#x2F;8$。CPU 的总功耗还包括静态功耗，实际节能效果也取决于任务耗时和空闲时的功耗。</p>
 
                 
               </div>
@@ -616,7 +673,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>File Systems and I/O - Modern Operating System</div>
+      <div>文件系统和 I/O - 现代操作系统</div>
       <div>https://tech.ivanclf.com/2025/05/27/os-3/</div>
     </div>
     <div class="license-meta">
@@ -661,9 +718,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../29/os-4/" title="Multiple Processor Systems and Security - Modern Operating System">
+                      <a href="../../29/os-4/" title="多机系统与安全 - 现代操作系统">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">Multiple Processor Systems and Security - Modern Operating System</span>
+                        <span class="hidden-mobile">多机系统与安全 - 现代操作系统</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -671,8 +728,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../22/os-2/" title="Memory Management - Modern Operating System">
-                        <span class="hidden-mobile">Memory Management - Modern Operating System</span>
+                      <a href="../../22/os-2/" title="内存管理 - 现代操作系统">
+                        <span class="hidden-mobile">内存管理 - 现代操作系统</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>
