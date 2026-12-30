@@ -283,9 +283,9 @@
       
       <tag>并发控制</tag>
       
-      <tag>redis</tag>
-      
       <tag>分布式</tag>
+      
+      <tag>redis</tag>
       
       <tag>幂等性</tag>
       
@@ -753,9 +753,9 @@
     
     <tags>
       
-      <tag>分布式</tag>
-      
       <tag>索引与检索</tag>
+      
+      <tag>分布式</tag>
       
     </tags>
     
@@ -1237,11 +1237,40 @@
       
       <tag>高可用</tag>
       
-      <tag>redis</tag>
-      
       <tag>分布式</tag>
       
+      <tag>redis</tag>
+      
       <tag>数据一致性</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
+    <title>Redis - 持久化与内存管理</title>
+    <link href="/2025/09/24/redis-persistence/"/>
+    <url>/2025/09/24/redis-persistence/</url>
+    
+    <content type="html"><![CDATA[<p>一个 key 昨天能查到，今天却查不到，可能是实例重启后没有恢复最近的写入，也可能是 TTL 到期，或者内存吃紧触发了淘汰。排查时要把这三种情况分开。</p><h2 id="持久化"><a href="#持久化" class="headerlink" title="持久化"></a>持久化</h2><div class="note note-danger">            <p>腾讯混元 - 实习, 一面.</p>           </div><p>持久化有两种方式：<strong>RDB（Redis Database）存某一刻的全量数据，AOF（Append Only File）记执行过的每一条写命令</strong>。两者可以同时开。</p><table><thead><tr><th></th><th>RDB</th><th>AOF</th></tr></thead><tbody><tr><td>存什么</td><td>全量快照，二进制</td><td>写命令日志，文本</td></tr><tr><td>文件大小</td><td>小</td><td>大，且持续增长，需要重写</td></tr><tr><td>恢复速度</td><td>快，直接读回</td><td>慢，要把命令重放一遍</td></tr><tr><td>会丢多少</td><td>两次快照之间的全部写入</td><td>通常约 1 秒的写入（everysec）</td></tr><tr><td>写盘方式</td><td><code>BGSAVE</code> 使用子进程，fork 和写时复制仍有开销</td><td>同步时机由 <code>appendfsync</code> 控制，重写通常由子进程执行</td></tr></tbody></table><h3 id="RDB"><a href="#RDB" class="headerlink" title="RDB"></a>RDB</h3><p>把某一时刻的全部数据序列化进 <code>dump.rdb</code>，重启时直接读回内存。</p><table><thead><tr><th>触发方式</th><th>说明</th></tr></thead><tbody><tr><td><code>SAVE</code></td><td>主线程同步写盘，<strong>期间拒绝所有请求</strong>，只在运维手动操作时用</td></tr><tr><td><code>BGSAVE</code></td><td>fork 子进程写盘，主线程继续服务</td></tr><tr><td>配置 <code>save &lt;秒&gt; &lt;次数&gt;</code></td><td>例如 <code>save 900 1</code>：900 秒内至少 1 次写就自动 BGSAVE</td></tr><tr><td>主从全量同步</td><td>可以生成 RDB 传输给副本，也可以使用无盘复制</td></tr><tr><td><code>SHUTDOWN</code></td><td>是否保存快照取决于持久化配置和关闭参数</td></tr></tbody></table><p>fork 时子进程和父进程<strong>共享内存页</strong>（写时复制），所以 BGSAVE 不会立刻让内存翻倍。但写操作多时，被改过的页要复制，内存占用仍可能接近翻倍——这也是 <code>maxmemory</code> 要留余量的原因。</p><h3 id="AOF"><a href="#AOF" class="headerlink" title="AOF"></a>AOF</h3><p><code>appendonly yes</code> 开启。一条写命令不是一步落盘的，要过三步：</p><ol><li><strong>append</strong>：命令追加到 AOF 缓冲区 <code>server.aof_buf</code>；</li><li><strong>write</strong>：调用 <code>write()</code> 交给内核页缓存，此时断电仍会丢；</li><li><strong>fsync</strong>：调用 <code>fsync()</code> 真正刷到磁盘，这一步最慢。</li></ol><p><code>appendfsync</code> 决定第 3 步的时机：</p><table><thead><tr><th>策略</th><th>同步时机</th><th>取舍</th></tr></thead><tbody><tr><td><code>always</code></td><td>写入后同步，可合并同一批写入</td><td>等待磁盘同步，延迟较高</td></tr><tr><td><code>everysec</code></td><td>后台通常每秒同步一次</td><td>故障时通常可能丢失约一秒的写入</td></tr><tr><td><code>no</code></td><td>由操作系统决定</td><td>丢失窗口取决于系统和实际负载</td></tr></tbody></table><p><strong>重写</strong></p><p>触发方式：手动 <code>BGREWRITEAOF</code>，或自动触发，需<strong>同时</strong>满足：</p><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs shell">auto-aof-rewrite-percentage 100   # 体积比上次重写后翻倍<br>auto-aof-rewrite-min-size 64mb    # 且总量至少 64MB<br></code></pre></td></tr></table></figure><p><code>percentage</code> 设为 0 则关闭自动重写。</p><p>为什么需要重写：日志只追不改，<code>SET k 1</code> 之后 <code>SET k 2</code> 两条都在，但只有后一条有用。重写就是按<strong>当前内存状态</strong>重新生成最精简的命令集。</p><p>这里要区分两种文件布局。</p><ul><li><strong>Redis 7.0 以前的单文件 AOF</strong>。子进程根据快照写新文件，父进程把期间的变更也记进重写缓冲区。完成后将剩余增量追加到新文件，再替换旧文件。</li><li><strong>Redis 7.0 起的多文件 AOF</strong>。父进程开始写新的增量文件，子进程生成新的基础文件。重写成功后，通过清单文件切换到新的一组文件。增量写入不必在最后一次性追加到新基础文件末尾。</li></ul><h3 id="混合持久化"><a href="#混合持久化" class="headerlink" title="混合持久化"></a>混合持久化</h3><p>启用 <code>aof-use-rdb-preamble yes</code> 后，重写可以用 RDB 格式保存基础数据，再用 AOF 命令记录增量。恢复时先读基础数据，再按顺序重放增量。老版本的示意图常把两段画在同一个文件里，多文件 AOF 则要结合清单看。</p><p>断电导致 AOF 末尾只有半条命令时，<code>aof-load-truncated yes</code>（默认）会<strong>截断、告警，然后正常启动</strong>；设为 <code>no</code> 则直接拒绝启动。要保数据就设 <code>no</code>，要保可用性就保持默认。</p><table><thead><tr><th>数据能丢吗</th><th>建议</th></tr></thead><tbody><tr><td>可以从数据库重建的缓存</td><td>按重建时间决定是否保留 RDB 快照</td></tr><tr><td>有一定价值</td><td>RDB + AOF 都开，或开混合持久化</td></tr><tr><td>对丢失敏感</td><td>评估 AOF <code>appendfsync always</code> 的写入开销，配合副本、独立备份和恢复演练</td></tr></tbody></table><p>副本会跟着主节点执行删除，备份则能保留更早的状态。两者解决的问题不同。故障转移期间还可能丢失未复制的写入，见<a href="/2025/09/25/redis-3/#%E4%B8%BB%E4%BB%8E">主从复制</a>。</p><h2 id="内存管理"><a href="#内存管理" class="headerlink" title="内存管理"></a>内存管理</h2><h3 id="查看内存占用并设置上限"><a href="#查看内存占用并设置上限" class="headerlink" title="查看内存占用并设置上限"></a>查看内存占用并设置上限</h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs shell">INFO memory          # 整体情况<br>MEMORY USAGE key     # 单个 key 占多少字节<br></code></pre></td></tr></table></figure><p><code>used_memory</code> 是分配器统计的已用内存，<code>used_memory_rss</code> 是操作系统看到的驻留内存。两者差距很大时，可以进一步看分配器碎片、进程额外开销、历史内存峰值和系统换页情况。</p><ul><li><strong>设置上限</strong>：例如 <code>maxmemory 4gb</code> 设置了 Redis 判断是否需要淘汰数据的内存上限。进程的实际驻留内存还会受到内存碎片、复制和 AOF 缓冲区、后台快照期间写时复制等因素影响。容量规划时要给这些开销留余量，不能把物理内存全部分给 <code>maxmemory</code>。</li></ul><h3 id="过期-key-的删除"><a href="#过期-key-的删除" class="headerlink" title="过期 key 的删除"></a>过期 key 的删除</h3><p>四种思路，Redis 只用了后两种：</p><table><thead><tr><th>策略</th><th>做法</th><th>代价</th></tr></thead><tbody><tr><td>定时删除</td><td>每个 key 挂定时器，到点立刻删</td><td>CPU 压力最大，Redis 不用</td></tr><tr><td>延迟队列</td><td>按到期时间入队，由队列触发删除</td><td>要额外维护队列，Redis 不用</td></tr><tr><td>定期删除</td><td>每秒若干次随机抽查一批，删掉过期的</td><td>CPU 可控，内存可能滞留</td></tr><tr><td>惰性删除</td><td>访问时顺手判断，过期就删并返回 nil</td><td>省 CPU，但没人访问的 key 会一直占内存</td></tr></tbody></table><p>实际是<strong>定期 + 惰性</strong>：定期负责兜底清理，惰性兜住漏网的。</p><p>主动过期检查会分批抽样。若发现仍有较多过期项，就在时间预算内继续检查。具体批次大小、频率和时间预算受实现版本与配置影响，不应把其中一个版本的抽样参数当成固定的过期延迟。</p><h3 id="内存淘汰策略"><a href="#内存淘汰策略" class="headerlink" title="内存淘汰策略"></a>内存淘汰策略</h3><p>过期删除处理已经到期的 key，内存淘汰则可能提前移除仍然有效的 key。超过上限后，Redis 按 <code>maxmemory-policy</code> 决定淘汰哪些数据，或拒绝需要更多内存的写入。</p><table><thead><tr><th>策略</th><th>候选范围</th><th>淘汰谁</th></tr></thead><tbody><tr><td><code>noeviction</code></td><td>—</td><td>不淘汰，需要额外内存的写入会报错（<strong>默认值</strong>）</td></tr><tr><td><code>allkeys-lru</code></td><td>所有 key</td><td>最久没被访问的</td></tr><tr><td><code>allkeys-lfu</code></td><td>所有 key</td><td>访问频率最低的</td></tr><tr><td><code>allkeys-random</code></td><td>所有 key</td><td>随机</td></tr><tr><td><code>volatile-lru</code> &#x2F; <code>-lfu</code> &#x2F; <code>-ttl</code> &#x2F; <code>-random</code></td><td>设了 TTL 的 key</td><td>同上；<code>-ttl</code> 是剩余时间最短的</td></tr></tbody></table><p>两个坑：</p><ul><li><code>volatile-*</code> 只动设了 TTL 的 key，若这些 key 都无可淘汰，行为退化成 <code>noeviction</code>，照样 OOM。</li><li>LRU &#x2F; LFU 都是<strong>近似</strong>的：随机采样 <code>maxmemory-samples</code>（默认 5）个 key 挑一个淘汰，不维护全局链表。采样越多越准，CPU 开销也越大。</li></ul><p>纯缓存实例可以从 <code>allkeys-lru</code> 或 <code>allkeys-lfu</code> 开始评估。混存会话和商品缓存时，先确认哪些数据允许被淘汰。两者都设置了 TTL 时，<code>volatile-*</code> 也可能淘汰会话。</p><h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul><li><a href="https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/">Redis 持久化说明</a></li><li><a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis 内存淘汰说明</a></li></ul>]]></content>
+    
+    
+    <categories>
+      
+      <category>数据库与缓存</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>内存管理</tag>
+      
+      <tag>redis</tag>
+      
+      <tag>持久化</tag>
       
     </tags>
     
@@ -1281,35 +1310,6 @@
   
   
   <entry>
-    <title>Redis - 持久化与内存管理</title>
-    <link href="/2025/09/24/redis-persistence/"/>
-    <url>/2025/09/24/redis-persistence/</url>
-    
-    <content type="html"><![CDATA[<p>一个 key 昨天能查到，今天却查不到，可能是实例重启后没有恢复最近的写入，也可能是 TTL 到期，或者内存吃紧触发了淘汰。排查时要把这三种情况分开。</p><h2 id="持久化"><a href="#持久化" class="headerlink" title="持久化"></a>持久化</h2><div class="note note-danger">            <p>腾讯混元 - 实习, 一面.</p>           </div><p>持久化有两种方式：<strong>RDB（Redis Database）存某一刻的全量数据，AOF（Append Only File）记执行过的每一条写命令</strong>。两者可以同时开。</p><table><thead><tr><th></th><th>RDB</th><th>AOF</th></tr></thead><tbody><tr><td>存什么</td><td>全量快照，二进制</td><td>写命令日志，文本</td></tr><tr><td>文件大小</td><td>小</td><td>大，且持续增长，需要重写</td></tr><tr><td>恢复速度</td><td>快，直接读回</td><td>慢，要把命令重放一遍</td></tr><tr><td>会丢多少</td><td>两次快照之间的全部写入</td><td>通常约 1 秒的写入（everysec）</td></tr><tr><td>写盘方式</td><td><code>BGSAVE</code> 使用子进程，fork 和写时复制仍有开销</td><td>同步时机由 <code>appendfsync</code> 控制，重写通常由子进程执行</td></tr></tbody></table><h3 id="RDB"><a href="#RDB" class="headerlink" title="RDB"></a>RDB</h3><p>把某一时刻的全部数据序列化进 <code>dump.rdb</code>，重启时直接读回内存。</p><table><thead><tr><th>触发方式</th><th>说明</th></tr></thead><tbody><tr><td><code>SAVE</code></td><td>主线程同步写盘，<strong>期间拒绝所有请求</strong>，只在运维手动操作时用</td></tr><tr><td><code>BGSAVE</code></td><td>fork 子进程写盘，主线程继续服务</td></tr><tr><td>配置 <code>save &lt;秒&gt; &lt;次数&gt;</code></td><td>例如 <code>save 900 1</code>：900 秒内至少 1 次写就自动 BGSAVE</td></tr><tr><td>主从全量同步</td><td>可以生成 RDB 传输给副本，也可以使用无盘复制</td></tr><tr><td><code>SHUTDOWN</code></td><td>是否保存快照取决于持久化配置和关闭参数</td></tr></tbody></table><p>fork 时子进程和父进程<strong>共享内存页</strong>（写时复制），所以 BGSAVE 不会立刻让内存翻倍。但写操作多时，被改过的页要复制，内存占用仍可能接近翻倍——这也是 <code>maxmemory</code> 要留余量的原因。</p><h3 id="AOF"><a href="#AOF" class="headerlink" title="AOF"></a>AOF</h3><p><code>appendonly yes</code> 开启。一条写命令不是一步落盘的，要过三步：</p><ol><li><strong>append</strong>：命令追加到 AOF 缓冲区 <code>server.aof_buf</code>；</li><li><strong>write</strong>：调用 <code>write()</code> 交给内核页缓存，此时断电仍会丢；</li><li><strong>fsync</strong>：调用 <code>fsync()</code> 真正刷到磁盘，这一步最慢。</li></ol><p><code>appendfsync</code> 决定第 3 步的时机：</p><table><thead><tr><th>策略</th><th>同步时机</th><th>取舍</th></tr></thead><tbody><tr><td><code>always</code></td><td>写入后同步，可合并同一批写入</td><td>等待磁盘同步，延迟较高</td></tr><tr><td><code>everysec</code></td><td>后台通常每秒同步一次</td><td>故障时通常可能丢失约一秒的写入</td></tr><tr><td><code>no</code></td><td>由操作系统决定</td><td>丢失窗口取决于系统和实际负载</td></tr></tbody></table><p><strong>重写</strong></p><p>触发方式：手动 <code>BGREWRITEAOF</code>，或自动触发，需<strong>同时</strong>满足：</p><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs shell">auto-aof-rewrite-percentage 100   # 体积比上次重写后翻倍<br>auto-aof-rewrite-min-size 64mb    # 且总量至少 64MB<br></code></pre></td></tr></table></figure><p><code>percentage</code> 设为 0 则关闭自动重写。</p><p>为什么需要重写：日志只追不改，<code>SET k 1</code> 之后 <code>SET k 2</code> 两条都在，但只有后一条有用。重写就是按<strong>当前内存状态</strong>重新生成最精简的命令集。</p><p>这里要区分两种文件布局。</p><ul><li><strong>Redis 7.0 以前的单文件 AOF</strong>。子进程根据快照写新文件，父进程把期间的变更也记进重写缓冲区。完成后将剩余增量追加到新文件，再替换旧文件。</li><li><strong>Redis 7.0 起的多文件 AOF</strong>。父进程开始写新的增量文件，子进程生成新的基础文件。重写成功后，通过清单文件切换到新的一组文件。增量写入不必在最后一次性追加到新基础文件末尾。</li></ul><h3 id="混合持久化"><a href="#混合持久化" class="headerlink" title="混合持久化"></a>混合持久化</h3><p>启用 <code>aof-use-rdb-preamble yes</code> 后，重写可以用 RDB 格式保存基础数据，再用 AOF 命令记录增量。恢复时先读基础数据，再按顺序重放增量。老版本的示意图常把两段画在同一个文件里，多文件 AOF 则要结合清单看。</p><p>断电导致 AOF 末尾只有半条命令时，<code>aof-load-truncated yes</code>（默认）会<strong>截断、告警，然后正常启动</strong>；设为 <code>no</code> 则直接拒绝启动。要保数据就设 <code>no</code>，要保可用性就保持默认。</p><table><thead><tr><th>数据能丢吗</th><th>建议</th></tr></thead><tbody><tr><td>可以从数据库重建的缓存</td><td>按重建时间决定是否保留 RDB 快照</td></tr><tr><td>有一定价值</td><td>RDB + AOF 都开，或开混合持久化</td></tr><tr><td>对丢失敏感</td><td>评估 AOF <code>appendfsync always</code> 的写入开销，配合副本、独立备份和恢复演练</td></tr></tbody></table><p>副本会跟着主节点执行删除，备份则能保留更早的状态。两者解决的问题不同。故障转移期间还可能丢失未复制的写入，见<a href="/2025/09/25/redis-3/#%E4%B8%BB%E4%BB%8E">主从复制</a>。</p><h2 id="内存管理"><a href="#内存管理" class="headerlink" title="内存管理"></a>内存管理</h2><h3 id="查看内存占用并设置上限"><a href="#查看内存占用并设置上限" class="headerlink" title="查看内存占用并设置上限"></a>查看内存占用并设置上限</h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs shell">INFO memory          # 整体情况<br>MEMORY USAGE key     # 单个 key 占多少字节<br></code></pre></td></tr></table></figure><p><code>used_memory</code> 是分配器统计的已用内存，<code>used_memory_rss</code> 是操作系统看到的驻留内存。两者差距很大时，可以进一步看分配器碎片、进程额外开销、历史内存峰值和系统换页情况。</p><ul><li><strong>设置上限</strong>：例如 <code>maxmemory 4gb</code> 设置了 Redis 判断是否需要淘汰数据的内存上限。进程的实际驻留内存还会受到内存碎片、复制和 AOF 缓冲区、后台快照期间写时复制等因素影响。容量规划时要给这些开销留余量，不能把物理内存全部分给 <code>maxmemory</code>。</li></ul><h3 id="过期-key-的删除"><a href="#过期-key-的删除" class="headerlink" title="过期 key 的删除"></a>过期 key 的删除</h3><p>四种思路，Redis 只用了后两种：</p><table><thead><tr><th>策略</th><th>做法</th><th>代价</th></tr></thead><tbody><tr><td>定时删除</td><td>每个 key 挂定时器，到点立刻删</td><td>CPU 压力最大，Redis 不用</td></tr><tr><td>延迟队列</td><td>按到期时间入队，由队列触发删除</td><td>要额外维护队列，Redis 不用</td></tr><tr><td>定期删除</td><td>每秒若干次随机抽查一批，删掉过期的</td><td>CPU 可控，内存可能滞留</td></tr><tr><td>惰性删除</td><td>访问时顺手判断，过期就删并返回 nil</td><td>省 CPU，但没人访问的 key 会一直占内存</td></tr></tbody></table><p>实际是<strong>定期 + 惰性</strong>：定期负责兜底清理，惰性兜住漏网的。</p><p>主动过期检查会分批抽样。若发现仍有较多过期项，就在时间预算内继续检查。具体批次大小、频率和时间预算受实现版本与配置影响，不应把其中一个版本的抽样参数当成固定的过期延迟。</p><h3 id="内存淘汰策略"><a href="#内存淘汰策略" class="headerlink" title="内存淘汰策略"></a>内存淘汰策略</h3><p>过期删除处理已经到期的 key，内存淘汰则可能提前移除仍然有效的 key。超过上限后，Redis 按 <code>maxmemory-policy</code> 决定淘汰哪些数据，或拒绝需要更多内存的写入。</p><table><thead><tr><th>策略</th><th>候选范围</th><th>淘汰谁</th></tr></thead><tbody><tr><td><code>noeviction</code></td><td>—</td><td>不淘汰，需要额外内存的写入会报错（<strong>默认值</strong>）</td></tr><tr><td><code>allkeys-lru</code></td><td>所有 key</td><td>最久没被访问的</td></tr><tr><td><code>allkeys-lfu</code></td><td>所有 key</td><td>访问频率最低的</td></tr><tr><td><code>allkeys-random</code></td><td>所有 key</td><td>随机</td></tr><tr><td><code>volatile-lru</code> &#x2F; <code>-lfu</code> &#x2F; <code>-ttl</code> &#x2F; <code>-random</code></td><td>设了 TTL 的 key</td><td>同上；<code>-ttl</code> 是剩余时间最短的</td></tr></tbody></table><p>两个坑：</p><ul><li><code>volatile-*</code> 只动设了 TTL 的 key，若这些 key 都无可淘汰，行为退化成 <code>noeviction</code>，照样 OOM。</li><li>LRU &#x2F; LFU 都是<strong>近似</strong>的：随机采样 <code>maxmemory-samples</code>（默认 5）个 key 挑一个淘汰，不维护全局链表。采样越多越准，CPU 开销也越大。</li></ul><p>纯缓存实例可以从 <code>allkeys-lru</code> 或 <code>allkeys-lfu</code> 开始评估。混存会话和商品缓存时，先确认哪些数据允许被淘汰。两者都设置了 TTL 时，<code>volatile-*</code> 也可能淘汰会话。</p><h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul><li><a href="https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/">Redis 持久化说明</a></li><li><a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis 内存淘汰说明</a></li></ul>]]></content>
-    
-    
-    <categories>
-      
-      <category>数据库与缓存</category>
-      
-    </categories>
-    
-    
-    <tags>
-      
-      <tag>内存管理</tag>
-      
-      <tag>redis</tag>
-      
-      <tag>持久化</tag>
-      
-    </tags>
-    
-  </entry>
-  
-  
-  
-  <entry>
     <title>Redis - 缓存策略与数据一致性</title>
     <link href="/2025/09/22/redis/"/>
     <url>/2025/09/22/redis/</url>
@@ -1328,9 +1328,9 @@
       
       <tag>redis</tag>
       
-      <tag>数据一致性</tag>
-      
       <tag>缓存</tag>
+      
+      <tag>数据一致性</tag>
       
     </tags>
     
@@ -1417,9 +1417,9 @@
       
       <tag>并发控制</tag>
       
-      <tag>数据一致性</tag>
-      
       <tag>缓存</tag>
+      
+      <tag>数据一致性</tag>
       
     </tags>
     
@@ -1527,9 +1527,9 @@
       
       <tag>并发控制</tag>
       
-      <tag>进程间通信</tag>
-      
       <tag>多线程</tag>
+      
+      <tag>进程间通信</tag>
       
     </tags>
     
