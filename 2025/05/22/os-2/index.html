@@ -21,7 +21,7 @@
   
     <meta name="description" content="无内存抽象最简单的内存管理方式是让程序直接使用物理地址。程序访问地址 28 时，访问的就是物理内存中地址为 28 的位置。 即使没有内存抽象，多个程序也可以并发运行。一种办法是让内存中一次只驻留一个用户程序。切换时，操作系统把当前程序的内存映像保存到磁盘，再装入下一个程序并运行。这样，各个程序就可以轮流使用同一块物理内存。 借助硬件提供的内存保护机制，多个用户程序也可以同时驻留在内存中，彼此隔离，">
 <meta property="og:type" content="article">
-<meta property="og:title" content="内存管理 - 现代操作系统">
+<meta property="og:title" content="现代操作系统 - 内存管理与虚拟内存">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/05/22/os-2/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
 <meta property="og:description" content="无内存抽象最简单的内存管理方式是让程序直接使用物理地址。程序访问地址 28 时，访问的就是物理内存中地址为 28 的位置。 即使没有内存抽象，多个程序也可以并发运行。一种办法是让内存中一次只驻留一个用户程序。切换时，操作系统把当前程序的内存映像保存到磁盘，再装入下一个程序并运行。这样，各个程序就可以轮流使用同一块物理内存。 借助硬件提供的内存保护机制，多个用户程序也可以同时驻留在内存中，彼此隔离，">
@@ -41,16 +41,16 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/22/os-2/3-25.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/22/os-2/3-26.png">
 <meta property="article:published_time" content="2025-05-22T06:11:26.000Z">
-<meta property="article:modified_time" content="2026-12-29T13:21:31.356Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.917Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="复习">
-<meta property="article:tag" content="日常">
+<meta property="article:tag" content="内存管理">
+<meta property="article:tag" content="缓存">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/05/22/os-2/3-2.png">
   
   
   
-  <title>内存管理 - 现代操作系统 - Ivan的技术笔记</title>
+  <title>现代操作系统 - 内存管理与虚拟内存 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -345,7 +345,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">内存管理 - 现代操作系统</span>
+            <span id="subtitle">现代操作系统 - 内存管理与虚拟内存</span>
           
         </div>
 
@@ -431,7 +431,7 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">内存管理 - 现代操作系统</h1>
+            <h1 id="seo-header">现代操作系统 - 内存管理与虚拟内存</h1>
             
             
               <div class="markdown-body">
@@ -479,7 +479,7 @@
 <h3 id="页表（Page-Table）"><a href="#页表（Page-Table）" class="headerlink" title="页表（Page Table）"></a>页表（Page Table）</h3><p>页表记录虚拟页到物理页框的映射。地址转换时，MMU 用页框号替换虚拟页号，页内偏移量保持不变。</p>
 <p><img src="3-10.png" srcset="/img/loading.gif" lazyload alt="图 3-10　MMU 将虚拟地址 8196 转换为物理地址 24580 的过程"></p>
 <div class="note note-info">
-            <p>图 3-10 中的系统按字节编址，虚拟地址长 16 位。</p> <ul> <li>每页大小为 4 KiB，即 $2^{12}$ 字节，因此低 12 位表示<strong>页内偏移量（Offset）</strong>。一般来说，若页大小为 $B$ 字节，且 $B$ 是 2 的整数次幂，则页内偏移量占 $\log_2 B$ 位。</li> <li>虚拟地址空间共有 16 页，因此高 4 位表示<strong>虚拟页号（Virtual Page Number）</strong>。</li> </ul> <p>虚拟地址 8196 可以写成 $2 \times 4096 + 4$，即虚拟页号为 2，页内偏移量为 4。查页表可知，虚拟页 2 的存在位为 1，页框号为 6。因此，物理地址为 $6 \times 4096 + 4 &#x3D; 24580$。</p> 
+            <p>图 3-10 中的系统按字节编址，虚拟地址长 16 位。</p> <ul> <li>每页大小为 4 KiB，即 $2^{12}$ 字节，因此低 12 位表示<strong>页内偏移量（Offset）</strong>。一般来说，若页大小为 $B$ 字节，且 $B$ 是 2 的整数次幂，则页内偏移量占 $\log_2 B$ 位。</li> <li>虚拟地址空间共有 16 页，因此高 4 位表示<strong>虚拟页号（Virtual Page Number）</strong>。</li> </ul> <p>虚拟地址 8196 可以写成 $2 \times 4096 + 4$，即虚拟页号为 2，页内偏移量为 4。查页表可知，虚拟页 2 的存在位为 1，页框号为 6。因此，物理地址为 $6 \times 4096 + 4 = 24580$。</p> 
           </div>
 
 <blockquote>
@@ -541,12 +541,12 @@
 </li>
 </ul>
 <h2 id="页系统的设计要点"><a href="#页系统的设计要点" class="headerlink" title="页系统的设计要点"></a>页系统的设计要点</h2><h3 id="页大小"><a href="#页大小" class="headerlink" title="页大小"></a>页大小</h3><p>页越小，表示同一段地址空间所需的页表项就越多。页越大，进程最后一页中用不上的空间往往也越多，这部分浪费称为<strong>内部碎片</strong>。</p>
-<p>设进程的平均大小为 $s$ 字节，页大小为 $p$ 字节，每个页表项占 $e$ 字节。假设每个进程占用一段连续的虚拟地址空间，采用单级页表，且只为这段空间分配页表项。那么，一个进程平均需要约 $s&#x2F;p$ 个页表项。若最后一页平均有一半空间闲置，则页表和内部碎片合计占用的空间约为</p>
-<p>$$C(p)&#x3D;\frac{se}{p}+\frac{p}{2}$$</p>
+<p>设进程的平均大小为 $s$ 字节，页大小为 $p$ 字节，每个页表项占 $e$ 字节。假设每个进程占用一段连续的虚拟地址空间，采用单级页表，且只为这段空间分配页表项。那么，一个进程平均需要约 $s/p$ 个页表项。若最后一页平均有一半空间闲置，则页表和内部碎片合计占用的空间约为</p>
+<p>$$C(p)=\frac{se}{p}+\frac{p}{2}$$</p>
 <p>将 $p$ 视为连续变量，对 $C(p)$ 求导并令导数为零，得到</p>
-<p>$$C’(p)&#x3D;-\frac{se}{p^2}+\frac{1}{2}&#x3D;0$$</p>
+<p>$$C'(p)=-\frac{se}{p^2}+\frac{1}{2}=0$$</p>
 <p>因此，在这个简化模型下，使空间开销最小的页大小为</p>
-<p>$$p&#x3D;\sqrt{2se}$$</p>
+<p>$$p=\sqrt{2se}$$</p>
 <p>实际选择页大小时，还要考虑硬件支持的页大小、快表（TLB）的覆盖范围和 I&#x2F;O 开销等因素。</p>
 <h3 id="共享页（Shared-Pages）"><a href="#共享页（Shared-Pages）" class="headerlink" title="共享页（Shared Pages）"></a>共享页（Shared Pages）</h3><p>多个进程运行同一个程序时，可以把各自的虚拟页映射到同一组物理页框，共享只读代码。一个进程退出时，操作系统解除它的映射，同时保留其他进程的映射。共享物理页并不要求进程共用页表。</p>
 <p><img src="3-25.png" srcset="/img/loading.gif" lazyload alt="图 3-25　两个进程共用代码页表，各自使用独立的数据页表"></p>
@@ -566,19 +566,17 @@
 <p>操作系统通常按需将共享库的各个页调入内存，无需在装入时就读入整个库。</p>
 <p><img src="3-26.png" srcset="/img/loading.gif" lazyload alt="图 3-26　两个进程将同一组共享库代码页映射到不同的虚拟地址"></p>
 <p>Linux 上的共享库通常使用 <code>.so</code> 扩展名，Windows 上的动态链接库通常使用 <code>.dll</code> 扩展名。图 3-26 中，同一组物理页框在进程 1 中的起始虚拟地址为 36 KiB，在进程 2 中则为 12 KiB。</p>
-<div class="note note-success">
-            <p>共享库常采用<strong>位置无关代码（Position-Independent Code，PIC）</strong>。通过相对寻址或间接寻址，同一份代码可以在不同的虚拟地址上运行。动态链接器可以把需要调整的地址写入各进程各自的数据区，使只读代码页仍可共享。</p> 
-          </div>
-
+<p>共享库常采用位置无关代码（PIC）<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="位置无关代码（Position-Independent Code）使用相对寻址或间接寻址，使同一份代码能在不同的虚拟地址上运行。">[1]</span></a></sup>。动态链接器可以把需要调整的地址写入各进程各自的数据区，使只读代码页仍可共享。</p>
 <h3 id="内存映射文件（Memory-Mapped-Files）"><a href="#内存映射文件（Memory-Mapped-Files）" class="headerlink" title="内存映射文件（Memory-Mapped Files）"></a>内存映射文件（Memory-Mapped Files）</h3><p>共享库的装入是文件映射的一种应用。进程可以通过系统调用，将文件的全部或一部分映射到自己的虚拟地址空间。建立映射后，程序就可以像访问内存中的字节数组一样访问文件内容，无需为每次读写显式调用 <code>read()</code> 或 <code>write()</code>。</p>
 <blockquote>
 <p>在 Linux 上，C 或 C++ 程序可以用 <code>open()</code> 打开文件，将返回的文件描述符传给 <code>mmap()</code> 建立映射。映射成功后，<code>mmap()</code> 返回映射区的起始地址。这个地址与 C 标准 I&#x2F;O 库中的文件指针 <code>FILE *</code> 用途不同。 映射建立后即可关闭文件描述符，映射仍然有效，直到进程解除映射或退出。</p>
 </blockquote>
 <p>多个进程还可以通过映射同一文件的同一区域来通信。以 Linux 为例，使用 <code>MAP_SHARED</code> 建立共享映射后，一个进程对映射区的修改对其他共享该区域的进程可见。进程之间仍需使用适当的同步机制来协调读写。若使用 <code>MAP_PRIVATE</code> 建立私有映射，写入会修改私有副本，不会通过该映射写回原文件。</p>
-<h2 id="实施要点"><a href="#实施要点" class="headerlink" title="实施要点"></a>实施要点</h2><h3 id="将页面锁定在内存中（Locking-Pages-in-Memory）"><a href="#将页面锁定在内存中（Locking-Pages-in-Memory）" class="headerlink" title="将页面锁定在内存中（Locking Pages in Memory）"></a>将页面锁定在内存中（Locking Pages in Memory）</h3><p>假设进程 A 发起一次系统调用，要求从文件或设备中读取数据，设备通过直接内存访问（DMA）将数据直接写入进程 A 的缓冲区。在等待 I&#x2F;O 完成期间，进程 A 阻塞，操作系统转而调度进程 B 运行。此时，进程 B 发生缺页，系统又没有空闲页框。如果操作系统恰好淘汰了进程 A 的缓冲区所在的页，把对应的页框分配给进程 B，而设备仍向原来的页框写入数据，就会破坏进程 B 的数据。</p>
+<h2 id="将页面锁定在内存中（Locking-Pages-in-Memory）"><a href="#将页面锁定在内存中（Locking-Pages-in-Memory）" class="headerlink" title="将页面锁定在内存中（Locking Pages in Memory）"></a>将页面锁定在内存中（Locking Pages in Memory）</h2><p>假设进程 A 发起一次系统调用，要求从文件或设备中读取数据，设备通过直接内存访问（DMA）将数据直接写入进程 A 的缓冲区。在等待 I&#x2F;O 完成期间，进程 A 阻塞，操作系统转而调度进程 B 运行。此时，进程 B 发生缺页，系统又没有空闲页框。如果操作系统恰好淘汰了进程 A 的缓冲区所在的页，把对应的页框分配给进程 B，而设备仍向原来的页框写入数据，就会破坏进程 B 的数据。</p>
 <p>为避免这种情况，操作系统可以在启动 DMA 传输前固定缓冲区所占用的物理页（Page Pinning），确保设备使用这些页框期间，系统不会将它们回收后另作他用。传输完成后，操作系统再解除固定。</p>
 <p>一般来说，<strong>锁定页面</strong>是指让页面驻留在物理内存中，防止它被换出。仅保证页面驻留，并不保证它始终位于同一个物理页框中。例如，Linux 的 <code>mlock()</code> 可以使页保持驻留。上例中，设备按预先设置的地址写入，驱动程序还需要固定相应的物理页。锁定的页面越多，操作系统可回收的页框就越少。内存紧张时，其他进程可能因此更频繁地发生缺页。</p>
-
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>位置无关代码（Position-Independent Code）使用相对寻址或间接寻址，使同一份代码能在不同的虚拟地址上运行。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -596,7 +594,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/OS/" class="category-chain-item">OS</a>
+  <a href="../../../../categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" class="category-chain-item">操作系统</a>
   
   
 
@@ -611,9 +609,9 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E5%A4%8D%E4%B9%A0/" class="print-no-link">#复习</a>
+        <a href="../../../../tags/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/" class="print-no-link">#内存管理</a>
       
-        <a href="../../../../tags/%E6%97%A5%E5%B8%B8/" class="print-no-link">#日常</a>
+        <a href="../../../../tags/%E7%BC%93%E5%AD%98/" class="print-no-link">#缓存</a>
       
     </div>
   
@@ -625,7 +623,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>内存管理 - 现代操作系统</div>
+      <div>现代操作系统 - 内存管理与虚拟内存</div>
       <div>https://tech.ivanclf.com/2025/05/22/os-2/</div>
     </div>
     <div class="license-meta">
@@ -670,9 +668,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../27/os-3/" title="文件系统和 I/O - 现代操作系统">
+                      <a href="../../../../2025/05/27/os-3/" title="现代操作系统 - 文件系统与 I/O">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">文件系统和 I/O - 现代操作系统</span>
+                        <span class="hidden-mobile">现代操作系统 - 文件系统与 I/O</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -680,8 +678,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../14/os/" title="进程和线程 - 现代操作系统">
-                        <span class="hidden-mobile">进程和线程 - 现代操作系统</span>
+                      <a href="../../14/os-deadlock/" title="现代操作系统 - 死锁的预防、检测与避免">
+                        <span class="hidden-mobile">现代操作系统 - 死锁的预防、检测与避免</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

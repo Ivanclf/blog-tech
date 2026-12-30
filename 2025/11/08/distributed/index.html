@@ -19,12 +19,12 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="CAP 理论             OPPO 后端工程师 - 实习, 二面               CAP 就是 Consistency (一致性)、Availability (可用性)、Partition Tolerance (分区容错性)这三个单词的首字母组合  一致性：所有节点在同一时间看到的数据都是一致的 可用性：系统在正常时间内返回合理的响应，即使部分节点出现故障，系统仍然能提供服">
+    <meta name="description" content="CAP 理论             OPPO 后端工程师 - 实习, 二面              CAP 就是 Consistency (一致性)、Availability (可用性)、Partition Tolerance (分区容错性)这三个单词的首字母组合  一致性：所有节点在同一时间看到的数据都是一致的 可用性：系统在正常时间内返回合理的响应，即使部分节点出现故障，系统仍然能提供服务">
 <meta property="og:type" content="article">
 <meta property="og:title" content="分布式理论和算法">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/11/08/distributed/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="CAP 理论             OPPO 后端工程师 - 实习, 二面               CAP 就是 Consistency (一致性)、Availability (可用性)、Partition Tolerance (分区容错性)这三个单词的首字母组合  一致性：所有节点在同一时间看到的数据都是一致的 可用性：系统在正常时间内返回合理的响应，即使部分节点出现故障，系统仍然能提供服">
+<meta property="og:description" content="CAP 理论             OPPO 后端工程师 - 实习, 二面              CAP 就是 Consistency (一致性)、Availability (可用性)、Partition Tolerance (分区容错性)这三个单词的首字母组合  一致性：所有节点在同一时间看到的数据都是一致的 可用性：系统在正常时间内返回合理的响应，即使部分节点出现故障，系统仍然能提供服务">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/08/distributed/client.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/08/distributed/v2-df7697714fe3366b8e457cb1eb96606e_1440w.jpg">
@@ -32,11 +32,12 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/08/distributed/up-890fa3212e8bf72886a595a34654918486c.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/08/distributed/leaf-principle.png">
 <meta property="article:published_time" content="2025-11-08T05:47:44.000Z">
-<meta property="article:modified_time" content="2026-10-10T05:58:37.062Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.886Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="碎片知识">
+<meta property="article:tag" content="事务">
 <meta property="article:tag" content="分布式">
-<meta property="article:tag" content="spring-cloud">
+<meta property="article:tag" content="幂等性">
+<meta property="article:tag" content="数据一致性">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/11/08/distributed/client.png">
   
@@ -360,7 +361,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          11k 字
+          10k 字
         
       </span>
     
@@ -371,7 +372,7 @@
         
         
         
-          89 分钟
+          87 分钟
         
       </span>
     
@@ -432,21 +433,15 @@
             <p>OPPO 后端工程师 - 实习, 二面</p> 
           </div>
 
-
 <p>CAP 就是 Consistency (一致性)、Availability (可用性)、Partition Tolerance (分区容错性)这三个单词的首字母组合</p>
 <ul>
 <li>一致性：所有节点在同一时间看到的数据都是一致的</li>
 <li>可用性：系统在正常时间内返回合理的响应，即使部分节点出现故障，系统仍然能提供服务</li>
-<li>分区容错性：网络分区故障发生时，系统仍然能正常运行</li>
+<li>分区容错性：网络分区<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="分布式系统中，原本互通的节点因网络故障分为几个彼此无法通信的区域，这种现象称为网络分区。">[1]</span></a></sup>故障发生时，系统仍然能正常运行</li>
 </ul>
-<div class="note note-info">
-            <p>分布式系统中，多个节点之间的网络本来是联通的，但因为某些故障，某些节点之间不连通了，整个网络就分成了几块区域，这就叫网络分区。</p> 
-          </div>
-
-<div class="note note-info">
-            <p>一致性分为强一致性和最终一致性。涉及金钱的必须保证强一致性，即任何时候所有节点看到的数据都是相同的。最终一致性允许系统在短时间内存在数据不一致的情况，例如分布式缓存系统。</p> 
-          </div>
-
+<blockquote>
+<p>一致性分为强一致性和最终一致性。涉及金钱的必须保证强一致性，即任何时候所有节点看到的数据都是相同的。最终一致性允许系统在短时间内存在数据不一致的情况，例如分布式缓存系统。</p>
+</blockquote>
 <p>CAP 理论中，分区容错性 P 一定需要满足，在此基础上，只能满足可用性 A 或一致性 C，但不能同时满足。</p>
 <p>为什么？假设以下场景</p>
 <p><img src="client.png" srcset="/img/loading.gif" lazyload alt="有两个服务 A 和 B"></p>
@@ -463,14 +458,12 @@
 <li>软状态：<em>硬状态</em> 指要求多个节点的数据副本都是一致的，软状态相比硬状态，允许系统中的数据存在中间状态，并认为该状态不影响系统的整体可用性，即允许系统在多个不同节点的数据副本存在数据延时</li>
 <li>最终一致性：在一定时间后，软状态应该到达一个最终的状态。这个时间取决于网络延时、系统负载、数据复制方案设计等等因素</li>
 </ul>
-<div class="note note-info">
-            <p>实现最终一致性有<strong>读时修复</strong>、<strong>写时修复</strong>、<strong>异步修复</strong>三种方式，其中用写时修复的方式对性能损耗较低。</p> 
-          </div>
-
-<div class="note note-success">
-            <p>ACID 是数据库事务完整性的理论、CAP 是分布式系统设计理论、BASE 是 CAP 理论中 AP 方案的延申。</p> 
-          </div>
-
+<blockquote>
+<p>实现最终一致性有<strong>读时修复</strong>、<strong>写时修复</strong>、<strong>异步修复</strong>三种方式，其中用写时修复的方式对性能损耗较低。</p>
+</blockquote>
+<blockquote>
+<p>ACID 关注数据库事务，CAP 讨论分布式系统在网络分区时的取舍，BASE 则描述了优先保证可用性、允许数据最终达成一致的做法。</p>
+</blockquote>
 <h2 id="幂等性"><a href="#幂等性" class="headerlink" title="幂等性"></a>幂等性</h2><p>幂等性是一个数学概念，用在接口上则可以理解为：同一个接口，多次发出同一请求，请求的结果是一致的。为了保证接口的幂等性，可以进行以下操作</p>
 <ol>
 <li>唯一索引，防重复插入</li>
@@ -481,8 +474,7 @@
 <li>分布式锁，防并发重复</li>
 <li>建表时指定某些数据不能重复</li>
 </ol>
-<h2 id="Paxos-算法与-Raft-算法"><a href="#Paxos-算法与-Raft-算法" class="headerlink" title="Paxos 算法与 Raft 算法"></a>Paxos 算法与 Raft 算法</h2><h3 id="拜占庭将军问题"><a href="#拜占庭将军问题" class="headerlink" title="拜占庭将军问题"></a>拜占庭将军问题</h3><p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/107439021">知乎相关文章</a><br><a target="_blank" rel="noopener" href="https://developer.aliyun.com/article/949050">阿里云相关文章</a></p>
-<p>以三将军问题为例，有 A、B、C 三个节点，若为以下情况</p>
+<h2 id="Paxos-算法与-Raft-算法"><a href="#Paxos-算法与-Raft-算法" class="headerlink" title="Paxos 算法与 Raft 算法"></a>Paxos 算法与 Raft 算法</h2><h3 id="拜占庭将军问题"><a href="#拜占庭将军问题" class="headerlink" title="拜占庭将军问题"></a>拜占庭将军问题</h3><p>以三将军问题为例，有 A、B、C 三个节点，若为以下情况</p>
 <p><img src="v2-df7697714fe3366b8e457cb1eb96606e_1440w.jpg" srcset="/img/loading.gif" lazyload alt="三个将军均为忠诚"></p>
 <p>那么大家都能做出 attack 指令</p>
 <p>但若出了一个叛徒，对两个将军投了不同票</p>
@@ -497,10 +489,9 @@
 <p>若将军有一个叛徒，则忠将收到的进攻命令始终是指挥官的 进攻 命令和另一个一个忠将的 进攻命令，人数过半，至于叛徒发送的命令其实无关紧要了。</p>
 <p>若指挥官是叛徒，对不同的将军发送不同的命令 (如对 A 和 B 发送 进攻，对 C 发送 撤退)，那么三位将军最终收到的信息都是 进攻 : 撤退 &#x3D; 2 : 1，继续进攻。</p>
 <p>这样的通信需要进行 $m+1$ 次，但其通信复杂度是指数级的 $O(n^m)$，因此在实际系统（如区块链）中通常会改进成更高效的算法，如 PBFT，所替代。</p>
-<div class="note note-info">
-            <p>PBFT 算法通常无领导者或其轮换机制，但需要复杂的投票阶段来容忍恶意领导者。节点需要相互交换和验证消息的真实性。这依赖于密码学（数字签名）和多数派的严格投票，即使领导者是恶意的，也无法让忠诚节点提交一个无效请求。其中的多数派用于抵御恶意节点，只要恶意节点的数量少于一半，就能发挥纠错作用。</p> 
-          </div>
-
+<blockquote>
+<p>PBFT 算法通常无领导者或其轮换机制，但需要复杂的投票阶段来容忍恶意领导者。节点需要相互交换和验证消息的真实性。这依赖于密码学（数字签名）和多数派的严格投票，即使领导者是恶意的，也无法让忠诚节点提交一个无效请求。其中的多数派用于抵御恶意节点，只要恶意节点的数量少于一半，就能发挥纠错作用。</p>
+</blockquote>
 <p>在上面的问题中，叛徒不仅会崩溃，还会发送错误信息，而以下的算法用于解决其简化版：没有叛徒，只有亡将，即节点只会崩溃。</p>
 <h3 id="Basic-Paxos-算法"><a href="#Basic-Paxos-算法" class="headerlink" title="Basic Paxos 算法"></a>Basic Paxos 算法</h3><p>该算法中存在三个重要角色</p>
 <ul>
@@ -510,7 +501,9 @@
 </ul>
 <p><img src="up-890fa3212e8bf72886a595a34654918486c.png" srcset="/img/loading.gif" lazyload alt="示意图"></p>
 <p>一个节点可以身兼多个角色，并且在少于一半的节点出现故障时，集群仍然能正常工作。</p>
-<h3 id="Multi-Paxos-思想"><a href="#Multi-Paxos-思想" class="headerlink" title="Multi Paxos 思想"></a>Multi Paxos 思想</h3><p>该思想的核心就是通过多个 Basic Paxos 实例就一系列值达成公式。</p>
+<ul>
+<li><strong>Multi-Paxos</strong>：对一系列值分别运行 Basic Paxos 实例，依次达成共识。</li>
+</ul>
 <h3 id="Raft-算法"><a href="#Raft-算法" class="headerlink" title="Raft 算法"></a>Raft 算法</h3><div class="note note-danger">
             <p>OPPO 后端工程师 - 实习, 二面</p> 
           </div>
@@ -606,27 +599,15 @@
 </ul>
 <p>如果 Try 都成功，则调用相应服务的 Confirm 接口；若任一 Try 失败，则调用其 Cancel 接口。</p>
 <p>TCC 是业务层面的分布式事务，可以保证最终一致性，并且规避了数据库的 2PC 性能低下问题。但 TCC 的三个功能都需要业务提供，开发成本高。</p>
-<h3 id="本地消息表"><a href="#本地消息表" class="headerlink" title="本地消息表"></a>本地消息表</h3><p>该方法的核心思想是将分布式事务拆分成一系列本地事务，通过异步重试和消息持久化，保证各个本地事务都能成功执行。<br>以实现下单减库存的系统为例</p>
+<h3 id="本地消息表"><a href="#本地消息表" class="headerlink" title="本地消息表"></a>本地消息表</h3><p>订单服务提交数据库事务后，如果还没来得及通知库存服务就宕机，订单已经存在，库存却没扣。可以把“需要通知库存服务”也存进数据库。</p>
 <ol>
-<li>用户下单，订单服务在本地数据库中开启一个事务，并向本地信息表插入一条消息记录</li>
-<li>使用定时任务查询状态为未同步的信息表，发送到 MQ，如果发送失败就重试发送</li>
-<li>MQ 提交到对应表中执行本地事务</li>
-<li>若事务执行成功，则返回 ack，信息表删除记录；若事务执行失败，则不做处理，等待重试</li>
-<li>对于始终失败的信息，则重试一定次数，达到<strong>最大努力通知</strong>后，需要进行记录告警处理</li>
+<li>在同一个本地事务里写入订单和一条待发送的消息。任一步失败就一起回滚。</li>
+<li>后台任务扫描待发送记录，发到 MQ，收到发布确认后再标记为已发送。失败的记录稍后重试，持续失败时告警。</li>
+<li>库存服务按业务 ID 去重，提交扣减库存的本地事务，再确认消费。</li>
 </ol>
-<p>该方法可以保证最终一致性，且简单实用，容错性好，但不能实现强一致性，且消息表和业务耦合，还需要实现幂等性。</p>
-<h3 id="基于-MQ"><a href="#基于-MQ" class="headerlink" title="基于 MQ"></a>基于 MQ</h3><p>本地消息表本身就是一种基于 MQ 的分布式事务解决方案。与本地消息表不同的是，MQ 中的解决方案一般由消息中间件原生支持。</p>
-<ol>
-<li>生产者先向 MQ 发送一个“半信息”，这个信息对消费者不可见</li>
-<li>生产者执行本地业务操作，如创建订单</li>
-<li>根据本地事务的执行结果，通知 MQ 提交或回滚信息</li>
-<li>只有提交的信息才会被消费者看到并消费</li>
-</ol>
-<p>在<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1h94y1Q7Xg">消息队列相关内容中</a>，有对这一机制的另一种角度的解释。</p>
-<div class="note note-info">
-            <p>一般来说，这种分布式事务都用于解决服务 &#x2F; mq &#x2F; redis &#x2F; 数据库哪个哪个挂了的问题，对于小型的业务，直接用消息表无疑是最简单的，而使用 mq 则是较大型的业务中的首选，实现起来较为复杂，需要考虑 mq 挂了的情况，还有重试队列、死信队列的问题。</p> 
-          </div>
-
+<p>如果消息已经发出，后台任务却没来得及标记，下一次扫描会再次发送。因此消费端仍需保证幂等。发送成功只表示消息已交给 MQ，库存是否扣减成功还要看消费结果。</p>
+<h3 id="基于-MQ"><a href="#基于-MQ" class="headerlink" title="基于 MQ"></a>基于 MQ</h3><p>另一种做法是用 <a href="/2025/11/19/mq/#%E5%88%86%E5%B8%83%E5%BC%8F%E6%B6%88%E6%81%AF%E4%BA%8B%E5%8A%A1%E5%92%8C%E5%8D%8A%E6%B6%88%E6%81%AF">RocketMQ 的事务消息</a>。同样是订单已落库、生产者随即宕机，本地消息表靠后台任务找到待发记录，事务消息则由 broker 回查订单事务的结果。</p>
+<p>选型时可以先看谁负责恢复。已有可靠的后台任务、希望减少对中间件的依赖时，可以用本地消息表。已经使用支持事务消息的中间件，并且能按业务 ID 查到本地事务结果时，可以考虑事务消息。两者都需要为下游消费失败安排重试和补偿。</p>
 <h3 id="Seata"><a href="#Seata" class="headerlink" title="Seata"></a><code>Seata</code></h3><p>Seata 是一个比较常用的分布式事务中间件。其中存在三个核心角色，和经典的 2PC 角色类似但进行了加强</p>
 <ul>
 <li>TC 事务协调者。管理全局的分支事务的状态，用于全局性事务的提交和回滚</li>
@@ -746,7 +727,7 @@
 <p>实际项目中往往也会对雪花算法进行改造，例如在雪花算法生成的 id 中加入业务类型信息。雪花算法的优点是生成速度快，生成的 id 有序递增，比较灵活（改造方便），缺点是需要解决重复 id 的问题，（获取时间时，服务器上的时间可能会突然倒退到以前的时间，进而产生重复的 id），依赖机器 id，对分布式环境不友好。</p>
 <h3 id="开源实现"><a href="#开源实现" class="headerlink" title="开源实现"></a>开源实现</h3><ul>
 <li>UidGenerator 是百度开源的基于雪花算法的生成器，其算法为 1符号位 + 28位时间戳（约 8.7 年） + 22位机器 id（默认分配策略为用后即弃） + 13位并发序列（可支持 8192 个并发每秒）</li>
-<li>Leaf 美团开源的基于号段模式和雪花算法两种模式的生成器，Leaf 对原有的号段模式进行了改进，比如增加了双号段避免获取 db 在获取号段时阻塞请求获取 id 的线程。也就是说，在一个号段没用完前，我就主动区获取下一号段，<a target="_blank" rel="noopener" href="https://tech.meituan.com/2017/04/21/mt-leaf.html">参考链接</a></li>
+<li>Leaf 是美团开源的 ID 生成器，支持号段模式和雪花算法。号段模式下，Leaf 在当前号段用完前就从数据库取回下一段，切换时可以继续分配 ID。</li>
 </ul>
 <p><img src="leaf-principle.png" srcset="/img/loading.gif" lazyload alt="示意图"></p>
 <ul>
@@ -755,7 +736,10 @@
 <li><p>idGenerator 是基于雪花算法的生成器，它支持各种雪花算法，生成的 id 更短，且解决了时间回拨的问题。该工具生成的 id 包括时间戳（位数不固定），默认6位的机器 id，默认6位的序列数</p>
 </li>
 </ul>
-<h3 id="设计样例"><a href="#设计样例" class="headerlink" title="设计样例"></a>设计样例</h3><h4 id="一码付"><a href="#一码付" class="headerlink" title="一码付"></a>一码付</h4><p>一码付是指通过同一个二维码，即可支持支付宝或微信扫码完成支付。其原理在于，当用户使用相应 App 扫描二维码后，网站后台会通过 HTTP 请求头中的 User-Agent 字段识别用户所使用的支付平台。</p>
+<h3 id="设计样例"><a href="#设计样例" class="headerlink" title="设计样例"></a>设计样例</h3><ul>
+<li><strong>短网址</strong>：MySQL 自增、Redis 自增和号段模式生成的数字 ID，可以用 62 进制缩短。把 <code>0–9</code>、<code>a–z</code> 和 <code>A–Z</code> 当作 62 个数位，用转换后的字符串作为短网址的标识。</li>
+</ul>
+<h4 id="一码付"><a href="#一码付" class="headerlink" title="一码付"></a>一码付</h4><p>一码付是指通过同一个二维码，即可支持支付宝或微信扫码完成支付。其原理在于，当用户使用相应 App 扫描二维码后，网站后台会通过 HTTP 请求头中的 User-Agent 字段识别用户所使用的支付平台。</p>
 <p>该二维码可预先绑定用户所选商品的信息与价格，并能够根据用户选择动态更新。这种方式不仅实现了单一二维码跨平台支付，还免去了用户手动选择商品和输入金额的步骤。用户扫码后，服务端会从前端获取其用户 ID（uid），结合二维码对应的商品信息实时生成订单，并将支付请求发送至对应的第三方支付平台。第三方平台生成支付订单后，信息将推送至用户设备，从而调起支付流程。</p>
 <h4 id="订单号"><a href="#订单号" class="headerlink" title="订单号"></a>订单号</h4><p>订单号的设计需要体现几个特性</p>
 <ol>
@@ -780,8 +764,13 @@
 <h4 id="日志跟踪的-TraceId-或-SpanId"><a href="#日志跟踪的-TraceId-或-SpanId" class="headerlink" title="日志跟踪的 TraceId 或 SpanId"></a>日志跟踪的 TraceId 或 SpanId</h4><p>在分布式链路跟踪中，有两个核心概念：跟踪（trace）和跨度（span）。trace 是请求在分布式系统中的完整调用链路视图，span 代表链路中的单个服务或操作步骤。多个 span 按顺序组合在一起，形成一个完整的 trace 视图。</p>
 <p>TraceId 用于唯一标识一个完整的请求链路，它在整个请求过程中保持不变，从而将所有相关的日志记录关联起来。一种常见的 TraceId 生成规则是：服务器 IP（8 位）、ID 生成时间（13 位）、自增序列（4 位）和当前进程号（5 位）的组合。</p>
 <p>SpanId 用于标识请求链路中的单个操作或步骤，它在调用链中体现层级关系，展示请求的流转路径。SpanId 的生成基于在跨层传递过程中，通过控制版本号的自增来实现其位置标识。</p>
-<h3 id="短网址"><a href="#短网址" class="headerlink" title="短网址"></a>短网址</h3><p>常用的 id 生成，如 MySQL 自增、redis 自增、号段模式，生成的 id 都是一串数字。短网址服务将客户的长网址转换成短网址。具体为将10进制的数字转换为62进制压缩的方式转为字符串。这62位为 <code>0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ</code>。</p>
-
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/107439021">知乎 · 拜占庭将军问题</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.aliyun.com/article/949050">阿里云开发者社区 · 拜占庭将军问题</a></li>
+<li><a target="_blank" rel="noopener" href="https://tech.meituan.com/2017/04/21/mt-leaf.html">美团技术团队 · Leaf 分布式 ID 生成系统</a></li>
+</ul>
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>分布式系统中，原本互通的节点因网络故障分为几个彼此无法通信的区域，这种现象称为网络分区。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -799,7 +788,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/" class="category-chain-item">分布式系统</a>
   
   
 
@@ -814,11 +803,13 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E7%A2%8E%E7%89%87%E7%9F%A5%E8%AF%86/" class="print-no-link">#碎片知识</a>
+        <a href="../../../../tags/%E4%BA%8B%E5%8A%A1/" class="print-no-link">#事务</a>
       
         <a href="../../../../tags/%E5%88%86%E5%B8%83%E5%BC%8F/" class="print-no-link">#分布式</a>
       
-        <a href="../../../../tags/spring-cloud/" class="print-no-link">#spring-cloud</a>
+        <a href="../../../../tags/%E5%B9%82%E7%AD%89%E6%80%A7/" class="print-no-link">#幂等性</a>
+      
+        <a href="../../../../tags/%E6%95%B0%E6%8D%AE%E4%B8%80%E8%87%B4%E6%80%A7/" class="print-no-link">#数据一致性</a>
       
     </div>
   
@@ -875,9 +866,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../10/microservices-components/" title="微服务系统组件 - 1">
+                      <a href="../../../../2025/11/10/microservices-components/" title="微服务 - 服务发现、远程调用与容灾">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">微服务系统组件 - 1</span>
+                        <span class="hidden-mobile">微服务 - 服务发现、远程调用与容灾</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     

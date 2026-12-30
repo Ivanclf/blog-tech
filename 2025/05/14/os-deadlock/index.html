@@ -1,0 +1,1130 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="../../../../img/image.jpg">
+  <link rel="icon" href="../../../../img/image.jpg">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ivan Chan">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="死锁与饥饿资源死锁（resource deadlock）是一类常见的死锁。一组任务各自持有资源，又都在等待组内其他任务释放资源。如果只有这些任务能够释放所需的资源，而每个任务又必须先获得自己等待的资源才能继续，那么没有外部干预时，谁也无法继续执行。 例如，任务 1 持有锁 A，等待锁 B。任务 2 持有锁 B，等待锁 A。两个任务都得先拿到第二把锁才能执行到解锁的位置。 这与读者与写者问题里的写者">
+<meta property="og:type" content="article">
+<meta property="og:title" content="现代操作系统 - 死锁的预防、检测与避免">
+<meta property="og:url" content="https://tech.ivanclf.com/2025/05/14/os-deadlock/index.html">
+<meta property="og:site_name" content="Ivan的技术笔记">
+<meta property="og:description" content="死锁与饥饿资源死锁（resource deadlock）是一类常见的死锁。一组任务各自持有资源，又都在等待组内其他任务释放资源。如果只有这些任务能够释放所需的资源，而每个任务又必须先获得自己等待的资源才能继续，那么没有外部干预时，谁也无法继续执行。 例如，任务 1 持有锁 A，等待锁 B。任务 2 持有锁 B，等待锁 A。两个任务都得先拿到第二把锁才能执行到解锁的位置。 这与读者与写者问题里的写者">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-05-14T04:09:46.000Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.922Z">
+<meta property="article:author" content="Ivan Chan">
+<meta property="article:tag" content="并发控制">
+<meta property="article:tag" content="多线程">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>现代操作系统 - 死锁的预防、检测与避免 - Ivan的技术笔记</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="../../../../css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="../../../../css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="../../../../css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"tech.ivanclf.com","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="../../../../js/utils.js" ></script>
+  <script  src="../../../../js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 60vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="../../../../index.html">
+      <strong>Ivan 的技术笔记</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../index.html" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../links/" target="_self">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../index.html" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../links/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>友链</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true data-random-banner='../../../../img/random/IMG_20190815_195026.jpg,../../../../img/random/IMG_20191109_224459.jpg,../../../../img/random/IMG_20230830_182827.jpg,../../../../img/random/IMG_20240326_184147.jpg,../../../../img/random/IMG_20240706_181124.jpg,../../../../img/random/IMG_20240711_110928.jpg,../../../../img/random/IMG_20240803_141801.jpg,../../../../img/random/IMG_20240916_095049.jpg,../../../../img/random/IMG_20250112_125329.jpg,../../../../img/random/IMG_20250705_170737.jpg,../../../../img/random/IMG_20250707_104356.jpg,../../../../img/random/IMG_20250707_172618.jpg,../../../../img/random/IMG_20260211_080308.jpg,../../../../img/random/IMG_20260522_184054.jpg,../../../../img/random/IMG_20260524_141524.jpg'
+     style="background: url('../../../../../../../../img/random/IMG_20190815_195026.jpg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.5)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">现代操作系统 - 死锁的预防、检测与避免</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-05-14 12:09" pubdate>
+          2025年5月14日 中午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          5.7k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          48 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+  <script>
+    (function() {
+      var banner = document.getElementById('banner');
+      if (!banner) return;
+      var list = banner.getAttribute('data-random-banner');
+      if (!list) return;
+      list = list.split(',').filter(Boolean);
+      if (list.length === 0) return;
+      var pick = list[Math.floor(Math.random() * list.length)];
+      banner.style.backgroundImage = "url('" + pick + "')";
+    })();
+  </script>
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">现代操作系统 - 死锁的预防、检测与避免</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="死锁与饥饿"><a href="#死锁与饥饿" class="headerlink" title="死锁与饥饿"></a>死锁与饥饿</h2><p><strong>资源死锁</strong>（resource deadlock）是一类常见的死锁。一组任务各自持有资源，又都在等待组内其他任务释放资源。如果只有这些任务能够释放所需的资源，而每个任务又必须先获得自己等待的资源才能继续，那么没有外部干预时，谁也无法继续执行。</p>
+<p>例如，任务 1 持有锁 A，等待锁 B。任务 2 持有锁 B，等待锁 A。两个任务都得先拿到第二把锁才能执行到解锁的位置。</p>
+<p>这与<a href="/2025/05/14/os-sync/#%E7%BB%8F%E5%85%B8-IPC-%E9%97%AE%E9%A2%98">读者与写者问题</a>里的写者饥饿不同。发生饥饿时，其他任务仍在反复取得和释放资源。发生死锁时，等待环中的任务彼此阻塞。</p>
+<ul>
+<li><strong>鸵鸟算法（Ostrich Algorithm）</strong>：如果某类死锁极少发生，而持续预防或检测它的成本又很高，系统可以选择不专门处理这类死锁。发生问题后，再由用户或管理员终止相关任务或重启服务。</li>
+</ul>
+<h2 id="资源死锁的必要条件"><a href="#资源死锁的必要条件" class="headerlink" title="资源死锁的必要条件"></a>资源死锁的必要条件</h2><div class="note note-danger">
+            <p>JDY 测试开发, 二面.</p> 
+          </div>
+
+<div class="note note-danger">
+            <p>顺丰科技 - 秋招, 一面.</p> 
+          </div>
+
+<p>在经典的资源分配模型中，发生资源死锁必须同时满足以下四个条件。</p>
+<ol>
+<li><strong>互斥</strong>（mutual exclusion）。至少有一种资源不能共享，同一个资源实例在同一时刻只能由一个任务使用。</li>
+<li><strong>持有并等待</strong>（hold and wait）。任务在等待新资源时，仍然持有已经取得的资源。</li>
+<li><strong>不可抢占</strong>（no preemption）。系统不能强行收回已经分配的资源，只能等持有者主动释放。</li>
+<li><strong>循环等待</strong>（circular wait）。一组任务构成等待环，每个任务都在等待下一个任务持有的资源，最后一个任务又在等待第一个任务持有的资源。</li>
+</ol>
+<p>当每类资源只有一个实例时，资源分配图中的有向环足以说明发生了死锁。如果一类资源有多个实例，环外的任务可能释放同类资源，单凭环就无法断定死锁。</p>
+<div class="note note-success">
+            <p>下面的 Java 程序演示了两个线程以相反顺序加锁时可能发生的死锁。</p> <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">DeadlockDemo</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Object</span> <span class="hljs-variable">lockA</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Object</span>();<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Object</span> <span class="hljs-variable">lockB</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Object</span>();<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">Thread</span> <span class="hljs-variable">thread1</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(() -&gt; &#123;<br>            <span class="hljs-keyword">synchronized</span> (lockA) &#123;<br>                System.out.println(<span class="hljs-string">&quot;线程1 获取了 lockA&quot;</span>);<br>                <span class="hljs-keyword">try</span> &#123;<br>                    <span class="hljs-comment">// 暂停片刻，给线程 2 留出获取 lockB 的机会</span><br>                    Thread.sleep(<span class="hljs-number">100</span>);<br>                &#125; <span class="hljs-keyword">catch</span> (InterruptedException e) &#123;<br>                    e.printStackTrace();<br>                &#125;<br>                <span class="hljs-keyword">synchronized</span> (lockB) &#123;<br>                    System.out.println(<span class="hljs-string">&quot;线程1 获取了 lockB&quot;</span>);<br>                &#125;<br>            &#125;<br>        &#125;);<br><br>        <span class="hljs-type">Thread</span> <span class="hljs-variable">thread2</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(() -&gt; &#123;<br>            <span class="hljs-keyword">synchronized</span> (lockB) &#123;<br>                System.out.println(<span class="hljs-string">&quot;线程2 获取了 lockB&quot;</span>);<br>                <span class="hljs-keyword">try</span> &#123;<br>                    <span class="hljs-comment">// 暂停片刻，给线程 1 留出获取 lockA 的机会</span><br>                    Thread.sleep(<span class="hljs-number">100</span>);<br>                &#125; <span class="hljs-keyword">catch</span> (InterruptedException e) &#123;<br>                    e.printStackTrace();<br>                &#125;<br>                <span class="hljs-keyword">synchronized</span> (lockA) &#123;<br>                    System.out.println(<span class="hljs-string">&quot;线程2 获取了 lockA&quot;</span>);<br>                &#125;<br>            &#125;<br>        &#125;);<br><br>        thread1.start();<br>        thread2.start();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>  <p>这里的 <code>Thread.sleep(100)</code> 不会释放已持有的锁，也不能保证另一个线程在这段时间内运行。如果两个线程分别取得了第一把锁，再尝试取得第二把锁，就会形成循环等待。要避免这种死锁，可以规定两个线程都先获取 <code>lockA</code>，再获取 <code>lockB</code>。如果业务逻辑允许分步操作，也可以先释放第一把锁，再申请第二把锁。</p> 
+          </div>
+
+<h2 id="死锁预防（Deadlock-Prevention）"><a href="#死锁预防（Deadlock-Prevention）" class="headerlink" title="死锁预防（Deadlock Prevention）"></a>死锁预防（Deadlock Prevention）</h2><p>只要让四个必要条件中的任意一个始终不成立，就能预防这类死锁。</p>
+<p><strong>破坏互斥条件</strong></p>
+<p>对于可以共享的资源，应尽量避免让任务独占。某些设备虽然无法直接共享，却可以通过<strong>假脱机技术</strong>（spooling）让多个任务提交请求。以打印机为例，应用程序先把打印内容写入磁盘上的队列，由打印服务依次取出作业并操作打印机。这样，应用程序无须持有打印机，也就不会一边占用打印机，一边等待其他设备。</p>
+<blockquote>
+<p>注意，假脱机改变了应用程序访问设备的方式，物理打印机仍由打印服务独占。队列还要占用磁盘空间，如果空间分配也涉及循环等待，仍可能出现新的死锁。</p>
+</blockquote>
+<p><strong>破坏持有并等待条件</strong></p>
+<p>一种做法是要求任务在开始执行前一次申请全部所需资源。只有全部资源都可用时才分配，否则任务在不持有任何资源的情况下等待。这种办法有两个缺点。任务可能要运行一段时间后才知道需要哪些资源，而且提前分配的资源也可能长时间闲置。另一种做法是允许任务分阶段申请资源，但在申请新资源之前，必须先释放当前持有的全部资源，再一次申请下一阶段需要的资源。</p>
+<p><strong>破坏不可抢占条件</strong></p>
+<p>如果任务申请新资源失败，系统可以先收回它已经持有的资源，等到所需资源全部可用时再让它恢复执行。前提是能够保存并恢复相关状态，或者能够安全地回滚已经完成的操作。例如，某个任务正在打印文件，又需要使用一台暂时不可用的绘图仪。如果直接把打印机交给另一个任务，两份输出就可能混在一起。对于这类设备，很难在任意时刻安全地抢占。</p>
+<p><strong>破坏循环等待条件</strong></p>
+<p>最简单的限制是每个任务一次只能持有一份资源。需要第二份资源时，必须先释放第一份。这也破坏了持有并等待条件，但很多任务确实需要同时使用多份资源。更灵活的做法是给所有需要加锁的资源规定一个全局顺序，要求任务严格按编号递增的顺序申请资源。例如，持有 2 号锁的任务可以再申请 3 号锁，却不能回头申请 1 号锁。沿着等待链，锁的编号只能越来越大，因此不可能绕回起点。</p>
+<h2 id="死锁检测与恢复"><a href="#死锁检测与恢复" class="headerlink" title="死锁检测与恢复"></a>死锁检测与恢复</h2><p>系统也可以允许任务自由申请资源，定期或在出现异常等待时检查是否发生了死锁。检测到死锁后，再采取措施恢复运行。</p>
+<h3 id="每类资源有多个实例时的死锁检测"><a href="#每类资源有多个实例时的死锁检测" class="headerlink" title="每类资源有多个实例时的死锁检测"></a>每类资源有多个实例时的死锁检测</h3><p>假设系统有 $n$ 个任务 $P_1, P_2, \ldots, P_n$ 和 $m$ 类资源。同一类资源的各个实例可以互相替代。下面用两个向量和两个矩阵描述当前的资源分配情况。</p>
+<ul>
+<li><strong>资源总量向量</strong> $E=(E_1,E_2,\ldots,E_m)$。$E_j$ 表示系统中第 $j$ 类资源的实例总数。</li>
+<li><strong>可用资源向量</strong> $A=(A_1,A_2,\ldots,A_m)$。$A_j$ 表示第 $j$ 类资源中尚未分配的实例数。</li>
+<li><strong>当前分配矩阵</strong> $C$。$C_{ij}$ 表示任务 $P_i$ 已经持有的第 $j$ 类资源的数量。</li>
+<li><strong>当前请求矩阵</strong> $R$。$R_{ij}$ 表示任务 $P_i$ 当前申请但尚未取得的第 $j$ 类资源的数量。</li>
+</ul>
+<p>例如，第 1 类资源是磁带机，系统一共有两台，那么 $E_1=2$。如果两台都已分配出去，就有 $A_1=0$。</p>
+<p>两个矩阵都是 $n$ 行、$m$ 列，每一行对应一个任务，每一列对应一类资源。</p>
+<div>
+$$
+C=\begin{bmatrix}
+C_{11} & \cdots & C_{1m}\\
+\vdots & \ddots & \vdots\\
+C_{n1} & \cdots & C_{nm}
+\end{bmatrix}
+\qquad
+R=\begin{bmatrix}
+R_{11} & \cdots & R_{1m}\\
+\vdots & \ddots & \vdots\\
+R_{n1} & \cdots & R_{nm}
+\end{bmatrix}
+$$
+</div>
+
+<p>每个资源实例要么已分配，要么仍然可用。因此，对任意一类资源 $j$，都有</p>
+<p>$$\sum_{i=1}^{n} C_{ij}+A_j=E_j,\qquad 1\leq j\leq m$$</p>
+<p>用 $C_i$ 和 $R_i$ 分别表示两个矩阵的第 $i$ 行。两个向量按分量比较，$R_i\leq A$ 表示任务 $P_i$ 当前申请的每一类资源都能得到满足。</p>
+<p>检测时，先复制一份可用资源向量，记为 $W=A$。算法只在这份副本上模拟资源的分配和回收，不改变系统的实际状态。</p>
+<ol>
+<li>将未持有任何资源的任务标记为不参与资源占用环，其余任务暂不标记。</li>
+<li>找一个尚未标记且满足 $R_i\leq W$ 的任务 $P_i$。如果找不到，就结束检测。</li>
+<li>假设 $P_i$ 的当前请求得到满足后能够完成并归还全部资源。令 $W\leftarrow W+C_i$，标记该任务，然后回到第 2 步。</li>
+</ol>
+<p>为什么第 3 步只加上 $C_i$？因为临时分给任务的 $R_i$ 在任务完成时会原样归还，净增加的只有它原先占用的资源。</p>
+<p>$$W-R_i+(C_i+R_i)=W+C_i$$</p>
+<p>算法结束后，仍未标记的任务就是在此模型下检测出的死锁任务。这里检查的只是当前尚未满足的请求，无法预测任务以后提出的新请求是否会导致死锁。</p>
+<h3 id="例题：三个任务和四类资源"><a href="#例题：三个任务和四类资源" class="headerlink" title="例题：三个任务和四类资源"></a>例题：三个任务和四类资源</h3><p>系统中的资源总量为 $E=(4,2,3,1)$。当前分配矩阵和当前请求矩阵分别为</p>
+<div>
+$$
+C=\begin{bmatrix}
+0 & 0 & 1 & 0\\
+2 & 0 & 0 & 1\\
+0 & 1 & 2 & 0
+\end{bmatrix}
+\qquad
+R=\begin{bmatrix}
+2 & 0 & 0 & 1\\
+1 & 0 & 1 & 0\\
+2 & 1 & 0 & 0
+\end{bmatrix}
+$$
+</div>
+
+<p>将 $C$ 按列求和，得到已分配的资源总量 $(2,1,3,1)$。所以初始可用资源为</p>
+<p>$$W=A=(4,2,3,1)-(2,1,3,1)=(2,1,0,0)$$</p>
+<p>此时，$P_1$ 缺少第 4 类资源，$P_2$ 缺少第 3 类资源，只有 $P_3$ 的请求能得到满足。</p>
+<table>
+<thead>
+<tr>
+<th>模拟完成的任务</th>
+<th>当前请求 $R_i$</th>
+<th>归还的原有资源 $C_i$</th>
+<th>完成后的 $W$</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>$P_3$</td>
+<td>$(2,1,0,0)$</td>
+<td>$(0,1,2,0)$</td>
+<td>$(2,2,2,0)$</td>
+</tr>
+<tr>
+<td>$P_2$</td>
+<td>$(1,0,1,0)$</td>
+<td>$(2,0,0,1)$</td>
+<td>$(4,2,2,1)$</td>
+</tr>
+<tr>
+<td>$P_1$</td>
+<td>$(2,0,0,1)$</td>
+<td>$(0,0,1,0)$</td>
+<td>$(4,2,3,1)$</td>
+</tr>
+</tbody></table>
+<p>按 $P_3\rightarrow P_2\rightarrow P_1$ 的顺序，三个任务都能完成，最终 $W=E$。因此，当前没有检测到死锁。</p>
+<h3 id="检测到死锁后如何恢复"><a href="#检测到死锁后如何恢复" class="headerlink" title="检测到死锁后如何恢复"></a>检测到死锁后如何恢复</h3><p>如果确认发生了死锁，系统需要打破等待环。常见的做法有以下几种。</p>
+<ul>
+<li><strong>终止任务</strong>。可以一次终止所有死锁任务，也可以每次终止一个，回收资源后重新检测，直到死锁解除。</li>
+<li><strong>抢占资源</strong>。如果资源可以安全收回，就把它从某个任务手中收回，交给其他任务，使其有机会完成。</li>
+<li><strong>回滚任务</strong>。如果系统保存了检查点，可以让某个任务退回到取得关键资源之前的状态，释放相应资源，稍后再重新执行。</li>
+</ul>
+<p>选择牺牲哪个任务时，要考虑已经完成的工作、恢复成本和能够释放的资源。还应避免反复选择同一个任务，以免它长期无法完成。</p>
+<h2 id="死锁避免（Deadlock-Avoidance）"><a href="#死锁避免（Deadlock-Avoidance）" class="headerlink" title="死锁避免（Deadlock Avoidance）"></a>死锁避免（Deadlock Avoidance）</h2><p>死锁预防通过限制资源申请方式来破坏必要条件。<strong>死锁避免</strong>则在每次收到请求时，先判断分配资源后系统能否保持安全状态，再决定是否批准。</p>
+<p>以<strong>银行家算法</strong>为例，每个任务都要事先声明它对各类资源的最大需求。用 $M$ 表示最大需求矩阵，$C$ 表示当前分配矩阵，则剩余最大需求矩阵为</p>
+<p>$$\mathrm{Need}=M-C$$</p>
+<p>如果能找到一种任务执行顺序，使每个任务都能用当前可用资源和排在它前面的任务归还的资源满足剩余最大需求，那么这个顺序就称为<strong>安全序列</strong>。只要存在一条安全序列，系统就处于<strong>安全状态</strong>。如果找不到安全序列，系统处于<strong>不安全状态</strong>，但此时未必已经死锁。任务实际申请的资源可能少于声明的最大需求。</p>
+<p>收到任务 $P_i$ 的请求向量 $Q$ 时，银行家算法按以下步骤处理。</p>
+<ol>
+<li>检查 $Q\leq \mathrm{Need}_i$。如果不成立，说明该任务超出了事先声明的最大需求。</li>
+<li>检查 $Q\leq A$。如果资源暂时不足，就让任务等待。</li>
+<li>试分配资源。将 $A$ 减去 $Q$，将 $C_i$ 加上 $Q$，再将 $\mathrm{Need}_i$ 减去 $Q$。</li>
+<li>对试分配后的状态做安全性检查。如果能找到安全序列，就批准请求。否则撤销试分配，让任务等待。</li>
+</ol>
+<p>安全性检查与上面的死锁检测很相似，但要把<strong>所有任务</strong>都纳入检查，包括当前没有持有资源的任务。先将 $W$ 初始化为试分配后的可用资源向量。每一步选择满足 $\mathrm{Need}_i\leq W$ 的未完成任务，模拟它完成后将 $C_i$ 加回 $W$。</p>
+<h3 id="例题：寻找安全序列"><a href="#例题：寻找安全序列" class="headerlink" title="例题：寻找安全序列"></a>例题：寻找安全序列</h3><p>下表沿用原例的任务编号 A 到 E。为避免和任务名混淆，演算时用 $W$ 表示模拟过程中可用的资源。</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>已分配资源</th>
+<th>剩余最大需求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>$(3,0,1,1)$</td>
+<td>$(1,1,0,0)$</td>
+</tr>
+<tr>
+<td>B</td>
+<td>$(0,1,0,0)$</td>
+<td>$(0,1,2,2)$</td>
+</tr>
+<tr>
+<td>C</td>
+<td>$(1,1,1,0)$</td>
+<td>$(3,1,0,0)$</td>
+</tr>
+<tr>
+<td>D</td>
+<td>$(1,1,0,1)$</td>
+<td>$(0,0,1,0)$</td>
+</tr>
+<tr>
+<td>E</td>
+<td>$(0,0,0,0)$</td>
+<td>$(2,1,0,0)$</td>
+</tr>
+</tbody></table>
+<p>系统资源总量为 $E=(6,3,4,2)$，已分配的资源总量为 $P=(5,3,2,2)$，所以初始可用资源为</p>
+<p>$$W=A=E-P=(1,0,2,0)$$</p>
+<p>起初，只有任务 D 的剩余最大需求能得到满足。按下表的顺序模拟各任务完成，就能找到一条安全序列。</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>完成前的 $W$</th>
+<th>归还的原有资源</th>
+<th>完成后的 $W$</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D</td>
+<td>$(1,0,2,0)$</td>
+<td>$(1,1,0,1)$</td>
+<td>$(2,1,2,1)$</td>
+</tr>
+<tr>
+<td>E</td>
+<td>$(2,1,2,1)$</td>
+<td>$(0,0,0,0)$</td>
+<td>$(2,1,2,1)$</td>
+</tr>
+<tr>
+<td>A</td>
+<td>$(2,1,2,1)$</td>
+<td>$(3,0,1,1)$</td>
+<td>$(5,1,3,2)$</td>
+</tr>
+<tr>
+<td>B</td>
+<td>$(5,1,3,2)$</td>
+<td>$(0,1,0,0)$</td>
+<td>$(5,2,3,2)$</td>
+</tr>
+<tr>
+<td>C</td>
+<td>$(5,2,3,2)$</td>
+<td>$(1,1,1,0)$</td>
+<td>$(6,3,4,2)$</td>
+</tr>
+</tbody></table>
+<p>任务 E 开始时没有占用资源。它临时取得的资源会在完成时全部归还，因此 $W$ 保持不变。最终所有任务都能完成，说明 $D\rightarrow E\rightarrow A\rightarrow B\rightarrow C$ 是一条安全序列，当前状态是安全的。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="../../../../categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" class="category-chain-item">操作系统</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="../../../../tags/%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6/" class="print-no-link">#并发控制</a>
+      
+        <a href="../../../../tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" class="print-no-link">#多线程</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>现代操作系统 - 死锁的预防、检测与避免</div>
+      <div>https://tech.ivanclf.com/2025/05/14/os-deadlock/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ivan Chan</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年5月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="../../../../2025/05/22/os-2/" title="现代操作系统 - 内存管理与虚拟内存">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">现代操作系统 - 内存管理与虚拟内存</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="../os-sync/" title="现代操作系统 - 进程同步与经典 IPC 问题">
+                        <span class="hidden-mobile">现代操作系统 - 进程同步与经典 IPC 问题</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="../../../../js/events.js" ></script>
+<script  src="../../../../js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="../../../../js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="../../../../js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="../../../../js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

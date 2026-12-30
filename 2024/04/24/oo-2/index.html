@@ -19,19 +19,19 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="继承与多态是面向对象中类管理最核心的部分之一，Java和C++在这方面的处理有着更大的差别。 继承JavaJava继承类的一般格式为 1234567class parent &#123;    ...&#125;class child extends parent &#123;    ...&#125;  Java中类的继承有以下特征：  Java中只支持继承一个类（但接口可以调用多个）。 重写时">
+    <meta name="description" content="假设有两个类：Parent 提供 name()，Child 想返回自己的名字。当变量声明为父类类型，却引用了一个子类对象，调用 name() 会执行哪段代码？ 继承Java一个类可以通过 extends 继承一个父类，也可以用 implements 实现多个接口。子类通过 super(...) 调用父类构造器，通过 super.name() 调用父类的方法实现。父类的私有成员不能被子类直接访问。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="面向对象 - 继承与多态">
 <meta property="og:url" content="https://tech.ivanclf.com/2024/04/24/oo-2/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="继承与多态是面向对象中类管理最核心的部分之一，Java和C++在这方面的处理有着更大的差别。 继承JavaJava继承类的一般格式为 1234567class parent &#123;    ...&#125;class child extends parent &#123;    ...&#125;  Java中类的继承有以下特征：  Java中只支持继承一个类（但接口可以调用多个）。 重写时">
+<meta property="og:description" content="假设有两个类：Parent 提供 name()，Child 想返回自己的名字。当变量声明为父类类型，却引用了一个子类对象，调用 name() 会执行哪段代码？ 继承Java一个类可以通过 extends 继承一个父类，也可以用 implements 实现多个接口。子类通过 super(...) 调用父类构造器，通过 super.name() 调用父类的方法实现。父类的私有成员不能被子类直接访问。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2024-04-24T11:37:59.000Z">
-<meta property="article:modified_time" content="2026-04-02T15:14:55.308Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.913Z">
 <meta property="article:author" content="Ivan Chan">
 <meta property="article:tag" content="java">
-<meta property="article:tag" content="面向对象">
 <meta property="article:tag" content="cpp">
+<meta property="article:tag" content="多态">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -354,7 +354,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          1.7k 字
+          2.1k 字
         
       </span>
     
@@ -365,7 +365,7 @@
         
         
         
-          15 分钟
+          18 分钟
         
       </span>
     
@@ -422,42 +422,19 @@
             
               <div class="markdown-body">
                 
-                <p>继承与多态是面向对象中类管理最核心的部分之一，Java和C++在这方面的处理有着更大的差别。</p>
-<h2 id="继承"><a href="#继承" class="headerlink" title="继承"></a>继承</h2><h3 id="Java"><a href="#Java" class="headerlink" title="Java"></a>Java</h3><p>Java继承类的一般格式为</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">parent</span> &#123;<br>    ...<br>&#125;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">child</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">parent</span> &#123;<br>    ...<br>&#125;<br></code></pre></td></tr></table></figure>
+                <p>假设有两个类：<code>Parent</code> 提供 <code>name()</code>，<code>Child</code> 想返回自己的名字。当变量声明为父类类型，却引用了一个子类对象，调用 <code>name()</code> 会执行哪段代码？</p>
+<h2 id="继承"><a href="#继承" class="headerlink" title="继承"></a>继承</h2><h3 id="Java"><a href="#Java" class="headerlink" title="Java"></a>Java</h3><p>一个类可以通过 <code>extends</code> 继承一个父类，也可以用 <code>implements</code> 实现多个接口。子类通过 <code>super(...)</code> 调用父类构造器，通过 <code>super.name()</code> 调用父类的方法实现。父类的私有成员不能被子类直接访问。</p>
+<p>类加上 <code>final</code> 后不能再派生子类，实例方法加上 <code>final</code> 后不能被重写。给重写的方法加 <code>@Override</code>，能让编译器检查方法签名。</p>
+<h4 id="抽象类与接口"><a href="#抽象类与接口" class="headerlink" title="抽象类与接口"></a>抽象类与接口</h4><p>有共同状态和实现时，可以让多个类继承同一个抽象类。抽象类不能直接实例化，但可以有构造器、具体方法和抽象方法。第一个非抽象子类要给继承来的抽象方法提供实现。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Base</span> &#123;<br>    <span class="hljs-keyword">abstract</span> String <span class="hljs-title function_">name</span><span class="hljs-params">()</span>;<br><br>    <span class="hljs-keyword">void</span> <span class="hljs-title function_">printName</span><span class="hljs-params">()</span> &#123;<br>        System.out.println(name());<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<p>Java中类的继承有以下特征：</p>
-<ul>
-<li>Java中只支持继承一个类（但接口可以调用多个）。</li>
-<li>重写时，直接写上和父类中对应方法一个名字和参数值的方法就行。</li>
-<li>要访问父类的方法或者构造方法时，使用super关键字。</li>
-<li>父类的私有成员（private和包外的default）不能被访问。</li>
-<li>class前有关键字final修饰时不能被被继承，方法前有关键字final时不能被重写。</li>
-</ul>
-<p>Java还提供抽象类，适用于多个相关类有共同基础代码且需扩展场景的情况。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">A</span> &#123;<br>    <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">f1</span><span class="hljs-params">()</span>;<br><br>    <span class="hljs-keyword">void</span> <span class="hljs-title function_">f2</span><span class="hljs-params">()</span> &#123;<br>        ...<br>    &#125;<br>&#125; <br></code></pre></td></tr></table></figure>
+<p>只需要约定能力时，可以使用接口。接口没有构造器，字段隐含 <code>public static final</code>。除了抽象方法，Java 8 起还支持默认方法和静态方法。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Named</span> &#123;<br>    String <span class="hljs-title function_">name</span><span class="hljs-params">()</span>;<br>&#125;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">User</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Named</span> &#123;<br>    <span class="hljs-meta">@Override</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">name</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;User&quot;</span>; &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<p>具有以下特征：</p>
-<ul>
-<li>本质上也是类，只是多个类的共同父类，因此也可以用权限修饰符，也有构造方法（用于子类实例化时初始化成员变量），子类也只能继承一个抽象类。</li>
-<li>抽象类自身不能被实例化。</li>
-<li>抽象类可以带抽象方法（没有实现，子类必须重写），也可以有具体实现。</li>
-</ul>
-<p>Java还提供比抽象类更为抽象的接口，适用于定义规范和契约，适应多实现的解耦场景。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">B</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">f1</span><span class="hljs-params">()</span>;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">f2</span><span class="hljs-params">()</span>;<br>&#125;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">A</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">B</span> &#123;<br>    ...<br>&#125;<br></code></pre></td></tr></table></figure>
+<h3 id="C"><a href="#C" class="headerlink" title="C++"></a>C++</h3><p>C++ 允许同时继承多个基类。这里采用公有继承，若两个基类都有同名成员，可以用基类名限定访问，例如 <code>Base1::name()</code>。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Base1</span> &#123;&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">Base2</span> &#123;&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">Derived</span> : <span class="hljs-keyword">public</span> Base1, <span class="hljs-keyword">public</span> Base2 &#123;&#125;;<br></code></pre></td></tr></table></figure>
 
-<p>具有以下特征：</p>
-<ul>
-<li>在Java8前，接口方法全抽象，不能有实现。Java8后可有默认实现（用default修饰）和静态方法。</li>
-<li>接口无构造函数，成员变量默认为public static final。</li>
-<li>接口可以多重实现，使用的关键字为implements而非extends。</li>
-</ul>
-<h3 id="C"><a href="#C" class="headerlink" title="C++"></a>C++</h3><p>C++继承的一般格式为</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">base1</span> &#123;<br>    ...<br>&#125;;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">base2</span> &#123;<br>    ...<br>&#125;;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">derived</span> : <span class="hljs-keyword">public</span> base1, <span class="hljs-keyword">public</span> base2 &#123;<br>    ...<br>&#125;;<br></code></pre></td></tr></table></figure>
-
-<p>特征如下</p>
-<ul>
-<li><p>继承方式有3种：公有继承（public）、保护继承（protected）和私有继承（private），需要在继承的类前指明</p>
+<p>不同的继承方式会改变基类成员在派生类中的可见性。</p>
 <table>
 <thead>
 <tr>
@@ -486,30 +463,21 @@
 <td>无法访问</td>
 </tr>
 </tbody></table>
-  <div class="note note-info">
-            <p>在private继承时，其private方式是对于外而言的，类内仍然可以访问基类中的public和protected成员。因此private继承和protected继承在效果上差距不是很大（在三次继承时会有差别）。</p> 
-          </div>
-</li>
-<li><p>支持多重继承。当两个基类有同名成员时，需要显式指定基类名。</p>
-</li>
-<li><p>重写较为复杂，需要在基类中使用<code>virtual</code>关键字声明方法。</p>
-  <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Base</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">void</span> <span class="hljs-title">f</span><span class="hljs-params">()</span> </span>&#123;<br>        ...<br>    &#125;<br>&#125;;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">Derived</span> : <span class="hljs-keyword">public</span> Base &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">display</span><span class="hljs-params">()</span> <span class="hljs-keyword">override</span> </span>&#123;<br>        ...<br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+<p>例如私有继承后，派生类内部仍能访问基类的公有成员，但外部不能再通过派生类对象直接访问它。基类有私有成员时，派生类可以通过基类公开的函数间接操作这些成员。</p>
+<p>要让类成为抽象类，可以声明纯虚函数。只要还有未被具体实现的纯虚函数，这个类就不能直接创建对象。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Named</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">const</span> <span class="hljs-type">char</span>* <span class="hljs-title">name</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> </span>= <span class="hljs-number">0</span>;<br>    <span class="hljs-keyword">virtual</span> ~<span class="hljs-built_in">Named</span>() = <span class="hljs-keyword">default</span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
 
-  <div class="note note-info">
-            <p>从C++11开始，可以使用override关键字明确表示该方法是在重写基类的方法。算是对没有Java那样的特殊注解的一种补偿吧。</p> 
-          </div>
-</li>
-<li><p>若需要调用重写前的方法，需要显式指定基类名。</p>
-</li>
-<li><p>也支持抽象类，需要每一个方法都有virtual修饰</p>
-  <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">A</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">void</span> <span class="hljs-title">f</span><span class="hljs-params">()</span> </span>= <span class="hljs-number">0</span><br>&#125;<br></code></pre></td></tr></table></figure></li>
-</ul>
 <h2 id="多态"><a href="#多态" class="headerlink" title="多态"></a>多态</h2><div class="note note-danger">
             <p>腾讯混元 - 实习, 一面.</p> 
           </div>
 
-<p>多态可以理解为对某方法在多个类中的多次重写。在Java中直接在多个子类中重写即可，C++中也需要在基类中使用virtual关键字声明虚函数。换句话说，Java中的每一个方法都可以看作是虚函数。</p>
-<p>其最大的价值是让代码更灵活, 更好维护, 更方便扩展. 新增功能时不需要改动原有的代码(多态时让程序依赖父类, 不依赖具体子类), 符合开闭原则.</p>
+<h3 id="Java-的实例方法"><a href="#Java-的实例方法" class="headerlink" title="Java 的实例方法"></a>Java 的实例方法</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Parent</span> &#123;<br>    String <span class="hljs-title function_">name</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Parent&quot;</span>; &#125;<br>&#125;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">Child</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Parent</span> &#123;<br>    <span class="hljs-meta">@Override</span><br>    String <span class="hljs-title function_">name</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Child&quot;</span>; &#125;<br>&#125;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">DispatchDemo</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">Parent</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Child</span>();<br>        System.out.println(p.name());<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>编译时根据 <code>Parent</code> 判断能否调用 <code>name()</code>，运行时根据实际对象选中 <code>Child.name()</code>，所以输出 <code>Child</code>。静态方法按声明类型解析，不能套用这里的实例方法规则。</p>
+<h3 id="C-的虚函数"><a href="#C-的虚函数" class="headerlink" title="C++ 的虚函数"></a>C++ 的虚函数</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span><br><br><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Parent</span> &#123;<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">const</span> <span class="hljs-type">char</span>* <span class="hljs-title">name</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> </span>&#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Parent&quot;</span>; &#125;<br>    <span class="hljs-keyword">virtual</span> ~<span class="hljs-built_in">Parent</span>() = <span class="hljs-keyword">default</span>;<br>&#125;;<br><br><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Child</span> : <span class="hljs-keyword">public</span> Parent &#123;<br>    <span class="hljs-function"><span class="hljs-type">const</span> <span class="hljs-type">char</span>* <span class="hljs-title">name</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>&#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Child&quot;</span>; &#125;<br>&#125;;<br><br><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>&#123;<br>    Child child;<br>    Parent&amp; p = child;<br>    std::cout &lt;&lt; p.<span class="hljs-built_in">name</span>() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;<br>    Parent copy = child;<br>    std::cout &lt;&lt; copy.<span class="hljs-built_in">name</span>() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>第一行输出 <code>Child</code>。基类把 <code>name</code> 声明成虚函数，通过基类引用调用时会选择派生类的实现。第二行输出 <code>Parent</code>，因为按值拷贝时只保留了基类部分，这叫对象切片。</p>
+<p>调用方只依赖父类约定，新实现仍可以通过同一个入口调用。怎样把这种用法落实到业务接口里，见<a href="/2025/11/08/design-mode/#%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99">面向对象的设计原则</a>。</p>
 
                 
               </div>
@@ -528,7 +496,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" class="category-chain-item">面向对象</a>
+  <a href="../../../../categories/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" class="category-chain-item">编程基础</a>
   
   
 
@@ -545,9 +513,9 @@
       
         <a href="../../../../tags/java/" class="print-no-link">#java</a>
       
-        <a href="../../../../tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" class="print-no-link">#面向对象</a>
-      
         <a href="../../../../tags/cpp/" class="print-no-link">#cpp</a>
+      
+        <a href="../../../../tags/%E5%A4%9A%E6%80%81/" class="print-no-link">#多态</a>
       
     </div>
   
@@ -604,9 +572,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../26/oo-3/" title="面向对象 - 运作逻辑">
+                      <a href="../../../../2024/04/26/oo-3/" title="面向对象 - 对象的创建与初始化">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">面向对象 - 运作逻辑</span>
+                        <span class="hidden-mobile">面向对象 - 对象的创建与初始化</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -614,8 +582,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../oo-1/" title="面向对象 - 基本语法">
-                        <span class="hidden-mobile">面向对象 - 基本语法</span>
+                      <a href="../../../../2024/04/24/oo-1/" title="面向对象 - Java 与 C++ 的类和内存管理">
+                        <span class="hidden-mobile">面向对象 - Java 与 C++ 的类和内存管理</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

@@ -21,20 +21,23 @@
   
     <meta name="description" content="HTTP打开一个网页，整个过程会用到哪些协议？主要经过以下步骤：  在浏览器输入 URL。  浏览器通过 DNS 协议获取域名对应的 IP 地址。 查询顺序通常是：浏览器 DNS 缓存 → hosts 文件 → 系统 DNS 缓存 → 递归查询。  DNS 查询与响应默认使用 UDP、端口 53；当响应报文过大（超过一个 UDP 报文能承载的大小）或进行区域传送时，会改用 TCP。现在也常用 Do">
 <meta property="og:type" content="article">
-<meta property="og:title" content="计算机网络应用">
+<meta property="og:title" content="HTTP、身份认证与 Web 安全">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/11/17/internet-2/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
 <meta property="og:description" content="HTTP打开一个网页，整个过程会用到哪些协议？主要经过以下步骤：  在浏览器输入 URL。  浏览器通过 DNS 协议获取域名对应的 IP 地址。 查询顺序通常是：浏览器 DNS 缓存 → hosts 文件 → 系统 DNS 缓存 → 递归查询。  DNS 查询与响应默认使用 UDP、端口 53；当响应报文过大（超过一个 UDP 报文能承载的大小）或进行区域传送时，会改用 TCP。现在也常用 Do">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2025-11-17T02:14:14.000Z">
-<meta property="article:modified_time" content="2026-10-20T05:33:46.721Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.892Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="碎片知识">
+<meta property="article:tag" content="访问控制">
+<meta property="article:tag" content="HTTP">
+<meta property="article:tag" content="TCP">
+<meta property="article:tag" content="缓存">
 <meta name="twitter:card" content="summary_large_image">
   
   
   
-  <title>计算机网络应用 - Ivan的技术笔记</title>
+  <title>HTTP、身份认证与 Web 安全 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -329,7 +332,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">计算机网络应用</span>
+            <span id="subtitle">HTTP、身份认证与 Web 安全</span>
           
         </div>
 
@@ -363,7 +366,7 @@
         
         
         
-          111 分钟
+          105 分钟
         
       </span>
     
@@ -415,7 +418,7 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">计算机网络应用</h1>
+            <h1 id="seo-header">HTTP、身份认证与 Web 安全</h1>
             
             
               <div class="markdown-body">
@@ -444,7 +447,7 @@
 <li><p>通信结束后服务器或浏览器可关闭连接。HTTP&#x2F;1.1 默认保持长连接，通常会复用连接一段时间，空闲超时后才关闭。</p>
 </li>
 </ol>
-<h4 id="HTTP-header"><a href="#HTTP-header" class="headerlink" title="HTTP header"></a>HTTP header</h4><p><strong>User-Agent</strong></p>
+<h3 id="请求头与响应头"><a href="#请求头与响应头" class="headerlink" title="请求头与响应头"></a>请求头与响应头</h3><p><strong>User-Agent</strong></p>
 <p>请求头，携带设备、操作系统与浏览器的信息。以 <code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0</code> 为例：</p>
 <table>
 <thead>
@@ -478,53 +481,6 @@
 <td>Edge 浏览器及其版本</td>
 </tr>
 </tbody></table>
-<p><strong>Cookie</strong></p>
-<p>Cookie 是浏览器端保存的一小段键值对数据。HTTP 本身无状态，连接关闭后服务端无法辨认同一用户，Cookie 正是把用户信息（或标识）留在客户端的手段。可用 JS 创建并设置过期时间等属性。</p>
-<p>Cookie 与 Session 的区别可以概括为：<strong>Cookie 存钥匙，Session 存数据</strong>，服务端通常凭 Cookie 中的 ID 找到对应的 Session。</p>
-<table>
-<thead>
-<tr>
-<th>特性</th>
-<th>Cookie</th>
-<th>Session</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>存储位置</td>
-<td>客户端浏览器</td>
-<td>服务端（内存、文件、数据库等）</td>
-</tr>
-<tr>
-<td>存储内容</td>
-<td>简单的键值对字符串</td>
-<td>任意数据结构</td>
-</tr>
-<tr>
-<td>安全性</td>
-<td>较低，易被查看、篡改或窃取</td>
-<td>较高，客户端只拿到一个 ID</td>
-</tr>
-<tr>
-<td>生命周期</td>
-<td>可设置长期有效</td>
-<td>通常较短，如关闭浏览器后失效</td>
-</tr>
-<tr>
-<td>存储容量</td>
-<td>小，单个约 4KB，且每个域名有数量限制</td>
-<td>大，受服务器资源限制</td>
-</tr>
-<tr>
-<td>性能影响</td>
-<td>每次请求都会携带，增加带宽</td>
-<td>占用服务器内存</td>
-</tr>
-<tr>
-<td>依赖关系</td>
-<td>可独立使用</td>
-<td>通常依赖 Cookie 传递 Session ID</td>
-</tr>
-</tbody></table>
 <p><strong>Accept 类</strong></p>
 <p>请求头，声明客户端愿意接受的内容。</p>
 <table>
@@ -552,7 +508,7 @@
 </tr>
 </tbody></table>
 <p><code>q</code> 表示权重，取值 0~1，默认 1，越大优先级越高。如 <code>Accept-Language: zh,en-US;q=0.9,en;q=0.8,zh-CN;q=0.7,ja;q=0.6,en-GB;q=0.5</code>，优先级依次为：中文 1.0 &gt; 美式英语 0.9 &gt; 通用英语 0.8 &gt; 简体中文 0.7 &gt; 日语 0.6 &gt; 英式英语 0.5。</p>
-<p><strong>ETag 与 Last-Modified</strong></p>
+<h3 id="缓存与条件请求"><a href="#缓存与条件请求" class="headerlink" title="缓存与条件请求"></a>缓存与条件请求</h3><p><strong>ETag 与 Last-Modified</strong></p>
 <p>二者都是<strong>响应头</strong>，由服务器在响应中给出，用来标记资源的版本，常被称为“缓存校验器”（validator）。客户端下次请求时通过 <code>If-None-Match</code> &#x2F; <code>If-Modified-Since</code> 把它们带回服务器，由服务器判断资源是否已经变化。</p>
 <table>
 <thead>
@@ -581,48 +537,43 @@
 <tr>
 <th>请求头</th>
 <th>典型用途</th>
-<th>条件满足</th>
-<th>条件不满足</th>
-<th>白话理解</th>
+<th>校验条件成立</th>
+<th>校验条件不成立</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>If-Match</code></td>
-<td>安全更新 &#x2F; 删除</td>
-<td>执行操作</td>
-<td>412 Precondition Failed</td>
-<td>我手里的版本号和服务器上的一致，才允许覆盖</td>
+<td>避免并发修改互相覆盖</td>
+<td>ETag 匹配，继续执行</td>
+<td>返回 412</td>
 </tr>
 <tr>
 <td><code>If-None-Match</code></td>
-<td>缓存验证 &#x2F; 安全创建</td>
-<td>GET 返回 304 Not Modified，其他方法返回 412</td>
-<td>执行操作，返回新内容</td>
-<td>本地缓存与服务器不一致（或资源不存在）时，才把新内容发给我</td>
+<td>缓存验证、避免覆盖已有资源</td>
+<td>没有匹配的 ETag，继续执行</td>
+<td>GET 或 HEAD 返回 304，其他方法返回 412</td>
 </tr>
 <tr>
 <td><code>If-Modified-Since</code></td>
-<td>条件获取缓存</td>
-<td>返回 304 Not Modified</td>
-<td>执行操作，返回新内容</td>
-<td>文件在该时间点之后没被改过，就不用再传给我</td>
+<td>按修改时间验证缓存</td>
+<td>资源有更新，返回新内容</td>
+<td>返回 304</td>
 </tr>
 <tr>
 <td><code>If-Unmodified-Since</code></td>
-<td>安全更新</td>
-<td>执行操作</td>
-<td>412 Precondition Failed</td>
-<td>文件自上次下载后没人动过，才允许我更新</td>
+<td>更新前检查版本</td>
+<td>资源未更新，继续执行</td>
+<td>返回 412</td>
 </tr>
 <tr>
 <td><code>If-Range</code></td>
-<td>断点续传（配合 <code>Range</code> 使用）</td>
-<td>返回 206 Partial Content</td>
-<td>返回 200 与完整资源</td>
-<td>还是原来那个文件就接着传，否则整个重传</td>
+<td>配合 <code>Range</code> 断点续传</td>
+<td>版本相同，按范围返回 206</td>
+<td>忽略范围，返回完整资源</td>
 </tr>
 </tbody></table>
-<h4 id="HTTPS"><a href="#HTTPS" class="headerlink" title="HTTPS"></a>HTTPS</h4><p>HTTPS 是 HTTP over TLS 的简称，其安全保障由 SSL&#x2F;TLS 协议提供（早期为 SSL，现均为 TLS）。</p>
+<p>例如浏览器手里有一份 ETag 为 <code>&quot;v1&quot;</code> 的样式表。再次请求时带上 <code>If-None-Match: &quot;v1&quot;</code>，如果服务器仍是这个版本，就返回 304，浏览器继续用本地文件。</p>
+<h3 id="HTTPS"><a href="#HTTPS" class="headerlink" title="HTTPS"></a>HTTPS</h3><p>HTTPS 是 HTTP over TLS 的简称，其安全保障由 SSL&#x2F;TLS 协议提供（早期为 SSL，现均为 TLS）。</p>
 <table>
 <thead>
 <tr>
@@ -678,7 +629,7 @@
 <p>完整握手需要 1-RTT。若客户端持有上次的会话票据（PSK），可走<strong>会话恢复</strong>，在 Client Hello 中就开始加密，实现 <strong>0-RTT</strong>；代价是 0-RTT 数据可能被重放，因此只适合幂等请求。</p>
 <p>相比 TLS 1.2，TLS 1.3 主要变化为：只保留带前向保密的 ECDHE 与 PSK 两种密钥交换，废弃 RSA 密钥交换、CBC、RC4、SHA-1 和压缩；Server Hello 之后的消息全部加密；密钥派生统一使用 HKDF。</p>
 <p>会话密钥采用<strong>对称加密</strong>（如 AES-GCM、ChaCha20-Poly1305），因为对称加密速度快、适合加密大量数据；非对称加密开销大，只用于身份认证和密钥交换。</p>
-<h4 id="HTTP-协议"><a href="#HTTP-协议" class="headerlink" title="HTTP 协议"></a>HTTP 协议</h4><p>HTTP 协议经历了四个阶段。</p>
+<h3 id="HTTP-版本演进"><a href="#HTTP-版本演进" class="headerlink" title="HTTP 版本演进"></a>HTTP 版本演进</h3><p>HTTP 协议经历了四个阶段。</p>
 <table>
 <thead>
 <tr>
@@ -755,22 +706,7 @@
             <p>HTTP&#x2F;1.0 到 HTTP&#x2F;2 的切换在应用层协商。HTTP&#x2F;1.1 默认使用长连接（<code>Connection: keep-alive</code>，已成为默认行为）。升级到 HTTP&#x2F;2 主要有两种方式</p> <ul> <li>客户端在 TLS 握手时通过 ALPN 扩展告诉服务器自己支持 HTTP&#x2F;2（实际部署中最常见）</li> <li>明文场景下，客户端发送含 <code>Upgrade: h2c</code> 的 HTTP&#x2F;1.1 请求，服务器同意则返回 <code>101 Switching Protocols</code>，之后双方切换为 HTTP&#x2F;2</li> </ul> <p>HTTP&#x2F;3 则通过响应头 <code>Alt-Svc</code> 或 HTTPS DNS 记录（<code>HTTPS</code> 记录）宣告自己支持 h3，客户端据此改用 QUIC 连接。</p> 
           </div>
 
-
-<h3 id="保存用户状态"><a href="#保存用户状态" class="headerlink" title="保存用户状态"></a>保存用户状态</h3><p>HTTP 协议本身是无状态的，这意味着服务器默认情况下无法区分两个请求是否来自同一个用户，因此对于需要记住用户状态的业务，往往有以下几种机制</p>
-<p><strong>Session 配合 Cookie</strong></p>
-<p><a href="#cookie">详见下</a></p>
-<p><strong>URL 重写</strong></p>
-<p>浏览器禁用 Cookie 时，还可以将 SessionID 直接附加到 URL 的末尾，该方法使得 URL 变长，且安全性较低，容易被复制、分享或记录到日志中，还可能对 SEO 不太友好。</p>
-<p><strong>Token-Based 认证</strong></p>
-<p>JWT (JSON Web Tokens) 就是使用这种方法。该方法简化的步骤如下</p>
-<ol>
-<li>用户向服务器发送用户名、密码及验证码用于登录系统</li>
-<li>若校验正确，服务端会返回已签名的 Token，假如为 JWT</li>
-<li>客户端收到 Token 后自己保存到浏览器的 LocalStorage</li>
-<li>用户在此后每次向后端发送请求都在 header 中带上这个 JWT</li>
-<li>服务器检查 JWT 并从中获取用户相关信息</li>
-</ol>
-<h2 id="IP"><a href="#IP" class="headerlink" title="IP"></a>IP</h2><p>为了获取客户端真实 IP，通常可以采用以下方法</p>
+<h3 id="客户端-IP-与多站点访问"><a href="#客户端-IP-与多站点访问" class="headerlink" title="客户端 IP 与多站点访问"></a>客户端 IP 与多站点访问</h3><p>为了获取客户端真实 IP，通常可以采用以下方法</p>
 <ul>
 <li>应用层：通过 <code>X-Forwarded-For</code> 请求头获取，但这里的 IP 可能不是真实 IP。如果经过代理服务器，该字段可能会有多个值。并且，这种方法只适用于 HTTP 和 SMTP 协议</li>
 <li>传输层：利用 TCP Option 字段承载真实源 IP 信息。这需要通信双方都支持发送这种独特的 TCP 包</li>
@@ -812,10 +748,117 @@
 </tr>
 </tbody></table>
 <p>需要注意，<code>Host</code> 头由客户端提供，可以被伪造，服务端应只接受白名单内的域名（否则可能出现 Host Header Injection、缓存投毒等问题）；而 SNI 在 TLS 握手阶段以明文传输（TLS 1.3 默认也不加密），因此也会泄漏访问的域名，Encrypted Client Hello（ECH）正是为解决这一点而提出的。</p>
-<h2 id="同源策略"><a href="#同源策略" class="headerlink" title="同源策略"></a>同源策略</h2><p>同源策略（Same-Origin Policy，SOP）是浏览器内置的安全边界：它规定一个源的脚本只能自由地读写<strong>同一个源</strong>下的资源，访问其他源时要受限制。</p>
-<h3 id="什么是“源”"><a href="#什么是“源”" class="headerlink" title="什么是“源”"></a>什么是“源”</h3><p>“源”（origin）由<strong>协议、域名、端口</strong>三元组唯一确定，三者全部相同才算同源，缺一不可。</p>
+<h2 id="认证与授权"><a href="#认证与授权" class="headerlink" title="认证与授权"></a>认证与授权</h2><div class="note note-danger">
+            <p>JDY 测试开发, 一面.</p> 
+          </div>
+
+<h3 id="保存用户状态"><a href="#保存用户状态" class="headerlink" title="保存用户状态"></a>保存用户状态</h3><p>用户登录后打开订单页，服务端怎么知道两次请求属于同一个人？HTTP 本身不保存登录状态，复用一条 TCP 连接也解决不了这个问题。可以从两个角度看：</p>
+<ul>
+<li><strong>凭证里有什么</strong>？可以是一串用来查找服务端 Session 的 ID，也可以是携带声明的令牌，例如签名 JWT。</li>
+<li><strong>凭证怎么传</strong>？浏览器可以自动带上 Cookie，应用也可以设置 <code>Authorization</code> 请求头。JWT 同样可以放在 Cookie 里。</li>
+</ul>
+<p>早期应用还会把 Session ID 拼进 URL。这样一来，复制链接、记录访问日志都可能把凭证带出去，登录态应避免这样传递。</p>
+<h3 id="Cookie-与-Session"><a href="#Cookie-与-Session" class="headerlink" title="Cookie 与 Session"></a>Cookie 与 Session</h3><p>浏览器里的 Cookie 可以单独用来记住语言偏好，也可以和服务端的 Session 配合保存登录状态。下面比较后一种用法。</p>
+<table>
+<thead>
+<tr>
+<th>比较项</th>
+<th>存放会话 ID 的 Cookie</th>
+<th>Session</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>保存位置</td>
+<td>浏览器</td>
+<td>服务端内存、Redis 或数据库</td>
+</tr>
+<tr>
+<td>典型内容</td>
+<td>随机生成的会话 ID</td>
+<td>用户 ID、登录时间等会话数据</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>由过期属性和浏览器的会话管理决定</td>
+<td>由服务端设置超时，也可以主动撤销</td>
+</tr>
+<tr>
+<td>每次访问</td>
+<td>随请求携带标识</td>
+<td>服务端按标识读取数据</td>
+</tr>
+</tbody></table>
+<p>看一次登录和一次查询订单的请求，就能把两者串起来。</p>
+<ol>
+<li>用户登录成功，服务端创建 Session，记录用户 ID，生成会话 ID。</li>
+<li>登录响应通过 <code>Set-Cookie</code> 把会话 ID 发给浏览器。</li>
+<li>浏览器请求订单页，满足发送条件时在 <code>Cookie</code> 请求头里带回会话 ID。</li>
+<li>服务端查到对应的 Session，确认用户身份，再查询这个用户的订单。</li>
+</ol>
+<p>会话 Cookie 应设置 <code>HttpOnly</code> 和 <code>Secure</code>，并按跨站需求选择 <code>SameSite</code>。退出时服务端要让 Session 失效，只清除本机 Cookie 无法撤销其他地方持有的副本。</p>
+<h4 id="分布式-Session"><a href="#分布式-Session" class="headerlink" title="分布式 Session"></a>分布式 Session</h4><p>当服务扩展成多节点后，某个节点上的 Session 在其他节点上并不存在。常见解决方案有</p>
+<ol>
+<li><strong>粘性会话（session sticky）</strong>：用特定的哈希策略把同一用户的请求固定分配到同一台服务器。但该服务器宕机后，其上保存的 Session 会全部丢失。</li>
+<li><strong>Session 复制</strong>：每台服务器都保存全量 Session。成本高，且复制有延迟。</li>
+<li><strong>集中存储</strong>：统一放到 Redis 等缓存中，并做好高可用、避免单点。</li>
+</ol>
+<p>在 Spring 项目里，可以用 Spring Session 接入 Redis 等共享存储。这样请求即使到了另一台服务器，也可以用相同的 ID 找回会话。</p>
+<h4 id="Spring-中读写-Cookie"><a href="#Spring-中读写-Cookie" class="headerlink" title="Spring 中读写 Cookie"></a>Spring 中读写 Cookie</h4><p>下面用普通的 <code>username</code> Cookie 演示 API。它的值由客户端传入，只用作显示，不能据此判断用户身份。先在响应里写入 Cookie。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@GetMapping(&quot;/change-username&quot;)</span><br><span class="hljs-keyword">public</span> String <span class="hljs-title function_">setCookie</span><span class="hljs-params">(HttpServletResponse response)</span> &#123;<br>    <span class="hljs-comment">// 创建一个 cookie</span><br>    <span class="hljs-type">Cookie</span> <span class="hljs-variable">cookie</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cookie</span>(<span class="hljs-string">&quot;username&quot;</span>, <span class="hljs-string">&quot;Jovan&quot;</span>);<br>    <span class="hljs-comment">//设置 cookie过期时间</span><br>    cookie.setMaxAge(<span class="hljs-number">7</span> * <span class="hljs-number">24</span> * <span class="hljs-number">60</span> * <span class="hljs-number">60</span>); <span class="hljs-comment">// expires in 7 days</span><br>    <span class="hljs-comment">//添加到 response 中</span><br>    response.addCookie(cookie);<br><br>    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Username is changed!&quot;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>读取指定的 Cookie 时可以用 <code>@CookieValue</code>。如果还要检查浏览器发来了哪些 Cookie，可以遍历 <code>request.getCookies()</code>，这里只返回名称，避免回显会话凭证。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@GetMapping(&quot;/&quot;)</span><br><span class="hljs-keyword">public</span> String <span class="hljs-title function_">readCookie</span><span class="hljs-params">(<span class="hljs-meta">@CookieValue(value = &quot;username&quot;, defaultValue = &quot;Atta&quot;)</span> String username)</span> &#123;<br>    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hey! My username is &quot;</span> + org.springframework.web.util.HtmlUtils.htmlEscape(username);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@GetMapping(&quot;/all-cookies&quot;)</span><br><span class="hljs-keyword">public</span> String <span class="hljs-title function_">readAllCookies</span><span class="hljs-params">(HttpServletRequest request)</span> &#123;<br><br>    Cookie[] cookies = request.getCookies();<br>    <span class="hljs-keyword">if</span> (cookies != <span class="hljs-literal">null</span>) &#123;<br>        <span class="hljs-keyword">return</span> Arrays.stream(cookies)<br>                .map(Cookie::getName).collect(Collectors.joining(<span class="hljs-string">&quot;, &quot;</span>));<br>    &#125;<br><br>    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;No cookies&quot;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="JWT"><a href="#JWT" class="headerlink" title="JWT"></a>JWT</h3><p>假设订单接口接受 Bearer Token。用户登录成功后，认证服务签发访问令牌。客户端请求订单时带上 <code>Authorization: Bearer &lt;token&gt;</code>，订单服务验证令牌的签名、签发方、受众和有效期，再按当前用户的权限决定能否读取这笔订单。</p>
+<p>以常见的签名 JWT 为例，令牌由三部分组成</p>
+<ul>
+<li><p>Header 头部，描述 JWT 的元数据，包含签名算法和 Token 类型</p>
+  <figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;alg&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;HS256&quot;</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;typ&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;JWT&quot;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
+
+<p>  通常由两部分构成</p>
+<ul>
+<li><code>typ</code> 令牌类型，也就是 JWT</li>
+<li><code>alg</code> 签名算法</li>
+</ul>
+</li>
+<li><p>Payload 载荷，存放实际需要传递的数据</p>
+  <figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;sub&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1234567890&quot;</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;John&quot;</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;iat&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1145141919</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
+
+<p>  通常包含以下标准字段</p>
+<ul>
+<li><code>iss</code> JWT 签发方</li>
+<li><code>iat</code> JWT 签发时间</li>
+<li><code>sub</code> JWT 主题</li>
+<li><code>aud</code> JWT 接收方</li>
+<li><code>exp</code> JWT 过期时间</li>
+<li><code>nbf</code> JWT 生效时间，早于该定义时间的 JWT 不能被处理</li>
+<li><code>jti</code> JWT 唯一标识</li>
+</ul>
+<p>  该部分默认不加密，因此<strong>不要把隐私信息放在里面</strong></p>
+</li>
+<li><p>Signature 签名，用于确保 JWT 的完整性和真实性，由 header 和 payload 按指定算法计算得到</p>
+  <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">HMACSHA256(<br>    base64UrlEncode(header) + &quot;.&quot; +<br>    base64UrlEncode(payload),<br>    secret)<br></code></pre></td></tr></table></figure>
+
+<p>  这里用 HS256 举例，签名和验证使用的共享密钥只保存在受信任的服务端。</p>
+</li>
+</ul>
+<p>这三部分通过 <code>.</code> 切分。</p>
+<p><strong>令牌放在哪里？</strong> 同源脚本可以读取 <code>localStorage</code>，发生 <a href="#XSS-%E6%94%BB%E5%87%BB">XSS</a> 时，存进去的长期凭证也可能泄露。把令牌放进 <code>HttpOnly</code> Cookie 可以限制脚本读取，但浏览器可能自动带上它，修改数据的接口仍然要做 <a href="#CSRF-%E6%94%BB%E5%87%BB">CSRF 防护</a>。</p>
+<p><strong>用户退出后怎么办？</strong> 如果服务端只验证签名和过期时间，已签发的访问令牌通常要等到过期才失效。常见做法是缩短访问令牌的有效期，用可撤销的刷新令牌换取新令牌。需要立即停用旧令牌时，服务端还要校验会话状态、版本号或撤销记录。</p>
+<h3 id="SSO"><a href="#SSO" class="headerlink" title="SSO"></a>SSO</h3><p>SSO（Single Sign-On，单点登录）指用户在一处认证后，即可访问所有建立了信任关系的子系统，无需重复登录；登出时也可同步注销各子系统（Single Logout）。</p>
+<p>常见实现是设立一个统一的认证中心（如 CAS、OAuth 2.0 &#x2F; OIDC 授权服务器）：未登录的请求被重定向到认证中心，认证通过后由认证中心签发凭证（如票据或 Token），各子系统校验该凭证后放行。</p>
+<h3 id="RBAC-模型"><a href="#RBAC-模型" class="headerlink" title="RBAC 模型"></a>RBAC 模型</h3><p>RBAC（Role-Based Access Control，基于角色的访问控制）的核心是“用户—角色—权限”三层关联：权限先授予角色，角色再授予用户。因此一个用户可以拥有多个角色，一个角色也可以被授予多个用户；一个角色可以拥有多个权限，同一个权限也可以被多个角色拥有。新增用户时只需分配角色，无需逐个配置权限。</p>
+<pre><code class=" mermaid">graph LR
+    user[用户] --&gt;|拥有，多对多| role[角色]
+    role --&gt;|拥有，多对多| auth[权限]
+</code></pre>
+
+<h2 id="Web-安全"><a href="#Web-安全" class="headerlink" title="Web 安全"></a>Web 安全</h2><h3 id="同源策略"><a href="#同源策略" class="headerlink" title="同源策略"></a>同源策略</h3><p>同源策略（Same-Origin Policy，SOP）是浏览器内置的安全边界：它规定一个源的脚本只能自由地读写<strong>同一个源</strong>下的资源，访问其他源时要受限制。</p>
+<h4 id="什么是“源”"><a href="#什么是“源”" class="headerlink" title="什么是“源”"></a>什么是“源”</h4><p>“源”（origin）由<strong>协议、域名、端口</strong>三元组唯一确定，三者全部相同才算同源，缺一不可。</p>
 <p>需要区分两个容易混淆的概念：<strong>源</strong>用于安全边界判定，<strong>站点</strong>（site，即可注册域 + 协议）用于 Cookie 的 <code>SameSite</code> 等判定。<code>a.com</code> 与 <code>b.a.com</code> 属于同一个站点，但不是同一个源。</p>
-<h3 id="限制的范围"><a href="#限制的范围" class="headerlink" title="限制的范围"></a>限制的范围</h3><p>同源策略的核心可以概括为：<strong>限制“读”，不限制“发”</strong>。跨源的请求可以发出，但脚本拿不到返回的数据。</p>
+<h4 id="限制的范围"><a href="#限制的范围" class="headerlink" title="限制的范围"></a>限制的范围</h4><p>跨源时要分开看两个问题：请求能不能发出去，发出后脚本能不能读到响应。表单可能已经提交成功，发起请求的页面却读不到返回内容。对于需要预检的请求，浏览器还会先判断是否允许发送实际请求。</p>
 <table>
 <thead>
 <tr>
@@ -865,9 +908,8 @@
 <td>由 Cookie 自身的 <code>Domain</code>、<code>Path</code>、<code>SameSite</code> 属性决定</td>
 </tr>
 </tbody></table>
-<p>之所以设计成“可以发、不能读”，是因为发起请求本身（如加载一张图片）无法造成信息泄漏，真正危险的是 A 站的脚本能读到 B 站的数据——比如用户在 B 站登录后的个人资料、私有邮件、接口返回的业务数据等。</p>
-<p>关于 Cookie 需要特别注意：<code>document.cookie</code> 能读到哪些 Cookie，取决于 <code>Domain</code> 和 <code>Path</code> 属性，而不是同源判定。若把 <code>Domain</code> 设成 <code>.a.com</code>，那么 <code>a.com</code>、<code>b.a.com</code>、<code>c.a.com</code> 都能读到它；同时 <code>HttpOnly</code> 的 Cookie 对 JS 完全不可见，只会在 HTTP 请求中自动携带。</p>
-<h3 id="放宽：CORS"><a href="#放宽：CORS" class="headerlink" title="放宽：CORS"></a>放宽：CORS</h3><p>实际开发中跨源读取是常见需求，标准做法是 CORS（Cross-Origin Resource Sharing，跨源资源共享）。服务器通过一组 <code>Access-Control-*</code> 响应头声明允许哪些源访问。</p>
+<p>Cookie 的作用域由浏览器另行判断。例如两个子域可以同站但跨源，满足 <code>Domain</code>、<code>Path</code> 等条件时可以共享 Cookie，却不能随意读取对方的页面内容。</p>
+<h3 id="CORS"><a href="#CORS" class="headerlink" title="CORS"></a>CORS</h3><p>实际开发中跨源读取是常见需求，标准做法是 CORS（Cross-Origin Resource Sharing，跨源资源共享）。服务器通过一组 <code>Access-Control-*</code> 响应头声明允许哪些源访问。</p>
 <p>CORS 把跨源请求分成两类：</p>
 <table>
 <thead>
@@ -917,123 +959,46 @@
 <td>预检结果可缓存多久，避免每次请求都预检</td>
 </tr>
 </tbody></table>
-<p>CORS 的放行是<strong>服务器授权</strong>的行为，能放开的是“读取响应”这一层。它不会改变浏览器自动携带 Cookie 的事实，因此不能当作访问控制手段。</p>
-<h3 id="其他放宽与绕过方式"><a href="#其他放宽与绕过方式" class="headerlink" title="其他放宽与绕过方式"></a>其他放宽与绕过方式</h3><ul>
+<p>CORS 决定浏览器是否允许跨源脚本访问响应。请求是否带上 Cookie，还受到请求的凭证模式、Cookie 属性和浏览器策略影响。服务端仍要逐次校验身份和权限。</p>
+<h4 id="其他跨源通信方式"><a href="#其他跨源通信方式" class="headerlink" title="其他跨源通信方式"></a>其他跨源通信方式</h4><ul>
 <li><code>document.domain</code>：把页面的域名降级为更短的公共后缀（如 <code>b.a.com</code> 设为 <code>a.com</code>），使同一主域下的兄弟域被视为同源。该特性正被废弃</li>
 <li><code>postMessage</code>：跨窗口、跨 iframe、跨标签页通信的标准方式，接收方必须校验 <code>event.origin</code>，否则等于自己拆掉同源防线</li>
 <li>JSONP：利用 <code>&lt;script&gt;</code> 不受同源限制的特性，通过回调函数接收数据，只支持 GET，且存在注入风险，已被 CORS 取代</li>
 <li>反向代理：把跨源请求变成同源请求，即由自己的服务器转发到目标服务器，在前后端分离的开发环境中常用</li>
 </ul>
-<h2 id="认证与授权"><a href="#认证与授权" class="headerlink" title="认证与授权"></a>认证与授权</h2><div class="note note-danger">
-            <p>JDY 测试开发, 一面.</p> 
-          </div>
-
-<h3 id="RBAC-模型"><a href="#RBAC-模型" class="headerlink" title="RBAC 模型"></a>RBAC 模型</h3><p>RBAC（Role-Based Access Control，基于角色的访问控制）的核心是“用户—角色—权限”三层关联：权限先授予角色，角色再授予用户。因此一个用户可以拥有多个角色，一个角色也可以被授予多个用户；一个角色可以拥有多个权限，同一个权限也可以被多个角色拥有。新增用户时只需分配角色，无需逐个配置权限。</p>
-<pre><code class=" mermaid">graph LR
-    user[用户] --&gt;|拥有，多对多| role[角色]
-    role --&gt;|拥有，多对多| auth[权限]
-</code></pre>
-
-<h3 id="SSO"><a href="#SSO" class="headerlink" title="SSO"></a>SSO</h3><p>SSO（Single Sign-On，单点登录）指用户在一处认证后，即可访问所有建立了信任关系的子系统，无需重复登录；登出时也可同步注销各子系统（Single Logout）。</p>
-<p>常见实现是设立一个统一的认证中心（如 CAS、OAuth 2.0 &#x2F; OIDC 授权服务器）：未登录的请求被重定向到认证中心，认证通过后由认证中心签发凭证（如票据或 Token），各子系统校验该凭证后放行。</p>
-<h3 id="Cookie"><a href="#Cookie" class="headerlink" title="Cookie"></a>Cookie</h3><p>这是最经典的 Session 机制，基本流程如下</p>
-<ol>
-<li>用户向服务器发送用户名、密码、验证码等信息登录系统</li>
-<li>服务器验证通过后，为该用户创建一个 Session 对象并存储，同时分配一个唯一的 SessionID</li>
-<li>服务器通过响应头 <code>Set-Cookie</code> 把 SessionID 发送给浏览器</li>
-<li>浏览器将其保存为 Cookie。之后每次向该服务器发请求，浏览器都会自动带上这个 Cookie</li>
-<li>服务器从 Cookie 中取出 SessionID，找到对应的 Session，从而识别用户</li>
-</ol>
-<p>对于简单的业务，Session 数据可以存在服务器内存中；业务规模较大时，一般存放在分布式缓存（如 Redis）中；数据库也能存，但不太建议。</p>
-<p>为保证 SessionID 的安全，应给 Cookie 设置 <code>HttpOnly</code> 标志，防止客户端脚本窃取；同时设置 <code>Secure</code> 标志，使其只在 HTTPS 连接下传输。</p>
-<p>当服务扩展成多节点后，某个节点上的 Session 在其他节点上并不存在。常见解决方案有</p>
-<ol>
-<li><strong>粘性会话（session sticky）</strong>：用特定的哈希策略把同一用户的请求固定分配到同一台服务器。但该服务器宕机后，其上保存的 Session 会全部丢失。</li>
-<li><strong>Session 复制</strong>：每台服务器都保存全量 Session。成本高，且复制有延迟。</li>
-<li><strong>集中存储</strong>：统一放到 Redis 等缓存中，并做好高可用、避免单点。</li>
-<li><strong>Spring Session</strong>：用于在多个服务器之间管理会话的项目，可与 Redis、MongoDB 等多种后端存储集成，实现分布式会话管理。</li>
-</ol>
-<p>下面是 Spring Boot 中的示例：设置 Cookie 给客户端。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@GetMapping(&quot;/change-username&quot;)</span><br><span class="hljs-keyword">public</span> String <span class="hljs-title function_">setCookie</span><span class="hljs-params">(HttpServletResponse response)</span> &#123;<br>    <span class="hljs-comment">// 创建一个 cookie</span><br>    <span class="hljs-type">Cookie</span> <span class="hljs-variable">cookie</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cookie</span>(<span class="hljs-string">&quot;username&quot;</span>, <span class="hljs-string">&quot;Jovan&quot;</span>);<br>    <span class="hljs-comment">//设置 cookie过期时间</span><br>    cookie.setMaxAge(<span class="hljs-number">7</span> * <span class="hljs-number">24</span> * <span class="hljs-number">60</span> * <span class="hljs-number">60</span>); <span class="hljs-comment">// expires in 7 days</span><br>    <span class="hljs-comment">//添加到 response 中</span><br>    response.addCookie(cookie);<br><br>    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Username is changed!&quot;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
-
-<p>使用 spring 框架的 <code>@CookieValue</code> 注解获取特定 cookie 的值</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@GetMapping(&quot;/&quot;)</span><br><span class="hljs-keyword">public</span> String <span class="hljs-title function_">readCookie</span><span class="hljs-params">(<span class="hljs-meta">@CookieValue(value = &quot;username&quot;, defaultValue = &quot;Atta&quot;)</span> String username)</span> &#123;<br>    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hey! My username is &quot;</span> + username;<br>&#125;<br></code></pre></td></tr></table></figure>
-
-<p>读取所有的 cookie 值</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@GetMapping(&quot;/all-cookies&quot;)</span><br><span class="hljs-keyword">public</span> String <span class="hljs-title function_">readAllCookies</span><span class="hljs-params">(HttpServletRequest request)</span> &#123;<br><br>    Cookie[] cookies = request.getCookies();<br>    <span class="hljs-keyword">if</span> (cookies != <span class="hljs-literal">null</span>) &#123;<br>        <span class="hljs-keyword">return</span> Arrays.stream(cookies)<br>                .map(c -&gt; c.getName() + <span class="hljs-string">&quot;=&quot;</span> + c.getValue()).collect(Collectors.joining(<span class="hljs-string">&quot;, &quot;</span>));<br>    &#125;<br><br>    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;No cookies&quot;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
-
-<h3 id="CSRF-攻击"><a href="#CSRF-攻击" class="headerlink" title="CSRF 攻击"></a>CSRF 攻击</h3><h4 id="说明"><a href="#说明" class="headerlink" title="说明"></a>说明</h4><p>CSRF（Cross-Site Request Forgery，跨站请求伪造，又称 XSRF）是指攻击者诱导受害者访问恶意页面，由该页面向受害者已登录的站点发起请求。浏览器会自动为请求带上该站点的 Cookie，服务器看到的是合法的登录凭证，于是误以为请求出自用户本人，从而以受害者身份执行了操作。</p>
+<h3 id="CSRF-攻击"><a href="#CSRF-攻击" class="headerlink" title="CSRF 攻击"></a>CSRF 攻击</h3><h4 id="说明"><a href="#说明" class="headerlink" title="说明"></a>说明</h4><p>CSRF（Cross-Site Request Forgery，跨站请求伪造，又称 XSRF）是指攻击者诱导受害者访问恶意页面，由该页面向受害者已登录的站点发起请求。如果浏览器自动为请求带上该站点的 Cookie，服务器就会看到合法的登录凭证，于是误以为请求出自用户本人，从而以受害者身份执行了操作。</p>
 <p>一次攻击通常包含以下步骤</p>
 <ul>
 <li>受害者登录 <code>bank.com</code>，并保留了登录凭证（Cookie）</li>
 <li>攻击者引诱受害者访问了 <code>evil.com</code></li>
-<li><code>evil.com</code> 中有一段自动向 <code>bank.com</code> 发请求的代码。浏览器发送这个请求时会自动携带 <code>bank.com</code> 的 Cookie</li>
+<li><code>evil.com</code> 中有一段自动向 <code>bank.com</code> 发请求的代码。假设本次请求满足 Cookie 的发送条件，浏览器会自动携带 <code>bank.com</code> 的 Cookie</li>
 <li><code>bank.com</code> 收到请求后校验凭证，确认有效，但无法判断该请求是否出于用户本意</li>
 <li><code>bank.com</code> 以受害者的名义执行了该请求</li>
 </ul>
-<p>CSRF 能够成立的关键在于两点：浏览器会自动携带 Cookie，而请求的发送本身不受<a href="#%E5%90%8C%E6%BA%90%E7%AD%96%E7%95%A5">同源策略</a>限制（同源策略只限制读取响应，不阻止请求被发送）。CSRF 通常是跨域的，因为外域更容易被攻击者掌控。但同站（同一主域下的不同子域）之间同样可能存在 CSRF，因此不能只按跨域来防范。</p>
+<p>这也解释了为什么只配置 CORS 不够。对方可能读不到转账结果，但只要表单能提交、凭证会被带上，服务端就必须检查请求是否符合用户意图。</p>
 <h4 id="防护"><a href="#防护" class="headerlink" title="防护"></a>防护</h4><p><strong>CSRF Token</strong></p>
 <p>服务器在返回给用户的表单中嵌入一个随机、不可预测的字符串，即 CSRF Token，并同时把它记在服务端的 Session 里。用户提交表单时，前端必须一并提交该 Token（通常放在隐藏字段 <code>_csrf</code> 中），服务端比对两者是否一致。</p>
 <p>由于同源策略禁止跨域读取页面内容，恶意站点既拿不到这个 Token，也无法猜测，因此伪造的请求会因缺少或错误的 Token 而失败。</p>
 <p><strong>SameSite Cookie</strong></p>
 <p>在设置 Cookie 时指定 <code>SameSite</code> 属性，控制跨站请求是否携带该 Cookie</p>
 <ul>
-<li><code>SameSite=Strict</code>：最严格，任何跨站请求都不发送。代价是从别的站点链接跳转过来时也处于未登录状态</li>
-<li><code>SameSite=Lax</code>：默认模式（现代浏览器在未指定时的默认值），仅顶层 GET 导航等安全的跨站请求携带，跨站 POST 与内嵌资源请求不携带</li>
+<li><code>SameSite=Strict</code>：最严格，跨站请求不发送。代价是从别的站点链接跳转过来时也处于未登录状态</li>
+<li><code>SameSite=Lax</code>：跨站时仅顶层 GET 导航等安全请求携带，跨站 POST 与内嵌资源请求不携带</li>
 <li><code>SameSite=None</code>：关闭该限制，但必须同时设置 <code>Secure</code>（只通过 HTTPS 发送）</li>
 </ul>
 <p><strong>同源检测</strong></p>
 <p>既然 CSRF 多来自第三方站点，可以在服务端校验请求来源，拒绝不受信任的域。HTTP 中有两个可用于标记来源的请求头：</p>
 <ul>
 <li><code>Origin</code>：只包含协议 + 主机 + 端口，部分请求（如部分 GET 导航）不会携带</li>
-<li><code>Referer</code>：包含完整来源 URL，但可能因 <code>Referrer-Policy</code> 被截断或完全去掉，用户隐私设置也可能将其清除</li>
+<li><code>Referer</code>：可能包含来源 URL，但可能因 <code>Referrer-Policy</code> 被截断或完全去掉，用户隐私设置也可能将其清除</li>
 </ul>
 <p>这两个头由浏览器设置，前端脚本无法自定义（属于 forbidden header names）。因此<strong>不能只依赖其中一个</strong>，通常作为辅助校验，并与 Token 方案配合使用。</p>
 <p><strong>双重提交 Cookie</strong></p>
-<p>这是一种适用于无状态 API（如 JWT）的简化方案。用户登录后，服务器下发一个随机值，同时写入 Cookie 和响应体（或由前端读取该 Cookie）。前端在发起任何非幂等请求时，从 Cookie 中读出该值，放进自定义请求头或请求体一并发送；服务端比对请求头&#x2F;体中的值与 Cookie 中的值是否一致。</p>
-<p>恶意站点无法读取目标站点的 Cookie，因此无法在伪造请求中填上正确的值。</p>
-<p>注意：该 Cookie 必须允许 JS 读取（不能设 <code>HttpOnly</code>），且若同一主域下存在可被攻克的子域，攻击者可以通过 Cookie 注入（cookie tossing）覆盖该值，因此实际使用较少。</p>
-<h3 id="JWT"><a href="#JWT" class="headerlink" title="JWT"></a>JWT</h3><p>JWT (JSON Web Token) 是目前最流行的跨域认证解决方案，是一种基于 Token 的认证授权机制。</p>
-<p>JWT 由三部分组成</p>
-<ul>
-<li><p>Header 头部，描述 JWT 的元数据，包含签名算法和 Token 类型</p>
-  <figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;alg&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;HS256&quot;</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;typ&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;JWT&quot;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<p>  通常由两部分构成</p>
-<ul>
-<li><code>typ</code> 令牌类型，也就是 JWT</li>
-<li><code>alg</code> 签名算法</li>
-</ul>
-</li>
-<li><p>Payload 载荷，存放实际需要传递的数据</p>
-  <figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;sub&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1234567890&quot;</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;John&quot;</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;iat&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1145141919</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<p>  通常包含以下标准字段</p>
-<ul>
-<li><code>iss</code> JWT 签发方</li>
-<li><code>iat</code> JWT 签发时间</li>
-<li><code>sub</code> JWT 主题</li>
-<li><code>aud</code> JWT 接收方</li>
-<li><code>exp</code> JWT 过期时间</li>
-<li><code>nbf</code> JWT 生效时间，早于该定义时间的 JWT 不能被处理</li>
-<li><code>jti</code> JWT 唯一标识</li>
-</ul>
-<p>  该部分默认不加密，因此<strong>不要把隐私信息放在里面</strong></p>
-</li>
-<li><p>Signature 签名，用于确保 JWT 的完整性和真实性，由 header 和 payload 按指定算法计算得到</p>
-  <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">HMACSHA256(<br>    base64UrlEncode(header) + &quot;.&quot; +<br>    base64UrlEncode(payload),<br>    secret)<br></code></pre></td></tr></table></figure>
-
-<p>  其中的密钥存放在服务端中</p>
-</li>
-</ul>
-<p>这三部分通过 <code>.</code> 切分。</p>
-<p>建议将 JWT 放在 LocalStorage 中，放在 Cookie 中会有 <a href="#csrf-%E6%94%BB%E5%87%BB">CSRF</a> 风险。</p>
-<p>该方案无状态，方便管理，能避免 CSRF 攻击，适合移动端应用，并且能实现 SSO（单点登录）功能——只要用户持有有效的 JWT，就能很方便地完成认证。</p>
-<p>然而，JWT 在处理 退出登录&#x2F;修改密码&#x2F;修改权限&#x2F;账户封禁&#x2F;被迫下线&#x2F;强制注销&#x2F;主动注销 的场景比较麻烦。对此可以将 JWT 存入 redis（但违反了 JWT 的无状态原则），或者在 redis 中放一个黑名单，或者修改用户另外的专属密钥，或者经常轮换，等等。</p>
-<p>若 JWT 需要续签，则可以采取客户端检测（不推荐）、每次请求都返回新 JWT（不推荐）、增加有效期或者设置到半夜（废话），或者返回两个 JWT —— accessJWT 和 refreshJWT。前者过期时间短，用于认证；后者过期时间长，用于刷新前者过期时间。</p>
-<h2 id="XSS-攻击"><a href="#XSS-攻击" class="headerlink" title="XSS 攻击"></a>XSS 攻击</h2><p>XSS（Cross-Site Scripting，跨站脚本攻击，缩写不写成 CSS 是为了避免与层叠样式表重名）指攻击者把恶意脚本注入网页，使其在受害者的浏览器中以目标站点的源为环境执行，从而窃取数据、冒充用户操作。</p>
+<p>前端把 CSRF Token 从专门的 Cookie 读出来，放进自定义请求头，服务端同时校验请求头和 Cookie 中的值。这个 Cookie 与保存登录凭证的 <code>HttpOnly</code> Cookie 分开设置。</p>
+<p>只比较两处的值会受到 Cookie 注入的影响。采用这种方案时，优先使用框架提供的、带签名且绑定当前会话的实现。</p>
+<h3 id="XSS-攻击"><a href="#XSS-攻击" class="headerlink" title="XSS 攻击"></a>XSS 攻击</h3><p>XSS（Cross-Site Scripting，跨站脚本攻击，缩写不写成 CSS 是为了避免与层叠样式表重名）指攻击者把恶意脚本注入网页，使其在受害者的浏览器中以目标站点的源为环境执行，从而窃取数据、冒充用户操作。</p>
 <p>按恶意数据的来源可分为三类：反射型，数据来自 URL 参数或表单值，被服务端原样回显到响应中，需要诱导受害者点击特制链接；存储型，恶意内容被写入数据库（评论、昵称等），每次访问都会触发，危害最大；DOM 型，数据来自 URL 片段、<code>document.referrer</code> 等，由前端脚本直接写入页面，不经过服务端。</p>
-<p>该攻击的本质在于把不可信的数据当成了代码执行，因此重点不在于拒绝用户输入，而在于按数据最终出现的上下文做输出处理：HTML 正文与属性做实体编码，URL 参数用 <code>encodeURIComponent</code>，写入 <code>&lt;script&gt;</code> 前先 <code>JSON.stringify</code>。不要用黑名单过滤，<code>&lt;script&gt;</code>、<code>onerror</code>、<code>javascript:</code> 的变形方式太多，必然漏。此外还可配合 CSP 禁止内联脚本、给 Cookie 设 <code>HttpOnly</code>、避免把不可信数据交给 <code>innerHTML</code> 等 API。</p>
+<p>显示用户输入时，处理方式取决于输出位置。普通 HTML 正文可以交给模板引擎自动转义，前端给普通文本节点赋值可以用 <code>textContent</code>。脚本、URL 和 HTML 属性各有自己的处理规则，不宜把用户输入直接拼进内联脚本。</p>
 <p>比如，假设一个网站的搜索功能能显示用户的输入内容</p>
 <figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>您搜索的关键词为: &lt;%= user_input %&gt;<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
@@ -1041,6 +1006,13 @@
 <figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>您搜索的关键词：&lt;%= escapeHtml(user_input) %&gt;<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
 <p>此时 <code>&lt;</code> 变成 <code>&amp;lt;</code>，浏览器只把它当文本显示，不再当作标签解析。</p>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests/">MDN · HTTP 条件请求</a></li>
+<li><a target="_blank" rel="noopener" href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP 会话管理指南</a></li>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">MDN · CORS 指南</a></li>
+<li><a target="_blank" rel="noopener" href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">OWASP · CSRF 防护指南</a></li>
+<li><a target="_blank" rel="noopener" href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">OWASP · XSS 防护指南</a></li>
+</ul>
 
                 
               </div>
@@ -1059,7 +1031,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/%E8%AE%A1%E7%BD%91/" class="category-chain-item">计网</a>
+  <a href="../../../../categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" class="category-chain-item">计算机网络</a>
   
   
 
@@ -1074,7 +1046,13 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E7%A2%8E%E7%89%87%E7%9F%A5%E8%AF%86/" class="print-no-link">#碎片知识</a>
+        <a href="../../../../tags/%E8%AE%BF%E9%97%AE%E6%8E%A7%E5%88%B6/" class="print-no-link">#访问控制</a>
+      
+        <a href="../../../../tags/HTTP/" class="print-no-link">#HTTP</a>
+      
+        <a href="../../../../tags/TCP/" class="print-no-link">#TCP</a>
+      
+        <a href="../../../../tags/%E7%BC%93%E5%AD%98/" class="print-no-link">#缓存</a>
       
     </div>
   
@@ -1086,7 +1064,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>计算机网络应用</div>
+      <div>HTTP、身份认证与 Web 安全</div>
       <div>https://tech.ivanclf.com/2025/11/17/internet-2/</div>
     </div>
     <div class="license-meta">
@@ -1131,9 +1109,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../19/mq/" title="MQ 的使用">
+                      <a href="../../19/mq/" title="消息队列 - RabbitMQ、Kafka 与 RocketMQ">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">MQ 的使用</span>
+                        <span class="hidden-mobile">消息队列 - RabbitMQ、Kafka 与 RocketMQ</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -1141,8 +1119,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../15/networking-3/" title="计算机通信与网络 - 3">
-                        <span class="hidden-mobile">计算机通信与网络 - 3</span>
+                      <a href="../../../../2025/11/15/networking-3/" title="计算机网络 - TCP、UDP、DNS 与应用层协议">
+                        <span class="hidden-mobile">计算机网络 - TCP、UDP、DNS 与应用层协议</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

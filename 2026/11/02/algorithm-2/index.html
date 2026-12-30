@@ -19,22 +19,23 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="二分leetcode 875: 爱吃香蕉的珂珂             新凯来 - 软件开发工程师, 一面              珂珂喜欢吃香蕉。这里有 n 堆香蕉，第 i 堆中有 piles[i] 根香蕉。警卫已经离开了，将在 h 小时后回来。珂珂可以决定她吃香蕉的速度 k （单位：根&#x2F;小时）。每个小时，她将会选择一堆香蕉，从中吃掉 k 根。如果这堆香蕉少于 k 根，她将吃掉这堆的">
+    <meta name="description" content="二分查找求最小速度（LeetCode 875）             新凯来 - 软件开发工程师, 一面              珂珂喜欢吃香蕉。这里有 n 堆香蕉，第 i 堆中有 piles[i] 根香蕉。警卫已经离开了，将在 h 小时后回来。珂珂可以决定她吃香蕉的速度 k （单位：根&#x2F;小时）。每个小时，她将会选择一堆香蕉，从中吃掉 k 根。如果这堆香蕉少于 k 根，她将吃掉这堆的">
 <meta property="og:type" content="article">
-<meta property="og:title" content="算法专题">
+<meta property="og:title" content="算法题解 - 二分查找与字符串乘法">
 <meta property="og:url" content="https://tech.ivanclf.com/2026/11/02/algorithm-2/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="二分leetcode 875: 爱吃香蕉的珂珂             新凯来 - 软件开发工程师, 一面              珂珂喜欢吃香蕉。这里有 n 堆香蕉，第 i 堆中有 piles[i] 根香蕉。警卫已经离开了，将在 h 小时后回来。珂珂可以决定她吃香蕉的速度 k （单位：根&#x2F;小时）。每个小时，她将会选择一堆香蕉，从中吃掉 k 根。如果这堆香蕉少于 k 根，她将吃掉这堆的">
+<meta property="og:description" content="二分查找求最小速度（LeetCode 875）             新凯来 - 软件开发工程师, 一面              珂珂喜欢吃香蕉。这里有 n 堆香蕉，第 i 堆中有 piles[i] 根香蕉。警卫已经离开了，将在 h 小时后回来。珂珂可以决定她吃香蕉的速度 k （单位：根&#x2F;小时）。每个小时，她将会选择一堆香蕉，从中吃掉 k 根。如果这堆香蕉少于 k 根，她将吃掉这堆的">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-11-02T07:34:49.000Z">
-<meta property="article:modified_time" content="2026-11-02T14:47:32.801Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.870Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="算法">
+<meta property="article:tag" content="java">
+<meta property="article:tag" content="LeetCode">
 <meta name="twitter:card" content="summary_large_image">
   
   
   
-  <title>算法专题 - Ivan的技术笔记</title>
+  <title>算法题解 - 二分查找与字符串乘法 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -329,7 +330,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">算法专题</span>
+            <span id="subtitle">算法题解 - 二分查找与字符串乘法</span>
           
         </div>
 
@@ -415,26 +416,27 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">算法专题</h1>
+            <h1 id="seo-header">算法题解 - 二分查找与字符串乘法</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="二分"><a href="#二分" class="headerlink" title="二分"></a>二分</h2><h3 id="leetcode-875-爱吃香蕉的珂珂"><a href="#leetcode-875-爱吃香蕉的珂珂" class="headerlink" title="leetcode 875: 爱吃香蕉的珂珂"></a>leetcode 875: 爱吃香蕉的珂珂</h3><div class="note note-danger">
+                <h2 id="二分查找求最小速度（LeetCode-875）"><a href="#二分查找求最小速度（LeetCode-875）" class="headerlink" title="二分查找求最小速度（LeetCode 875）"></a>二分查找求最小速度（LeetCode 875）</h2><div class="note note-danger">
             <p>新凯来 - 软件开发工程师, 一面</p> 
           </div>
 
 <p>珂珂喜欢吃香蕉。这里有 <code>n</code> 堆香蕉，第 <code>i</code> 堆中有 <code>piles[i]</code> 根香蕉。警卫已经离开了，将在 <code>h</code> 小时后回来。珂珂可以决定她吃香蕉的速度 <code>k</code> （单位：根&#x2F;小时）。每个小时，她将会选择一堆香蕉，从中吃掉 <code>k</code> 根。如果这堆香蕉少于 <code>k</code> 根，她将吃掉这堆的所有香蕉，然后这一小时内不会再吃更多的香蕉。  珂珂喜欢慢慢吃，但仍然想在警卫回来前吃掉所有的香蕉。</p>
 <p>返回她可以在 <code>h</code> 小时内吃掉所有香蕉的最小速度 <code>k</code>（<code>k</code> 为整数）。</p>
 <p>每小时至少吃1个香蕉，最大吃最多的一堆香蕉数目，在这两个值之间进行二分。假设吃香蕉的速度是 $v$。当一堆香蕉的个数为 $n$ 时，吃掉这堆香蕉需要 $\lceil \frac{n}{v} \rceil$ 小时，由此可以计算出吃掉所有香蕉的时间。若速度 $v$ 下可以在 $h$ 小时内吃掉香蕉，则最小速度一定大于等于 $v$，否则最小速度一定大于 $v$。</p>
-<p>为简化计算，有 $\displaystyle{\lceil \frac{n}{v} \rceil &#x3D; \lfloor \frac{n + v - 1}{v} \rfloor}$</p>
+<p>为简化计算，有 $\displaystyle{\lceil \frac{n}{v} \rceil = \lfloor \frac{n + v - 1}{v} \rfloor}$</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Solution</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">minEatingSpeed</span><span class="hljs-params">(<span class="hljs-type">int</span>[] piles, <span class="hljs-type">int</span> h)</span> &#123;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">high</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>, low = <span class="hljs-number">1</span>;<br>        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> p : piles) &#123;<br>            high = Math.max(p, high);<br>        &#125;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">k</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;<br>        <span class="hljs-keyword">while</span>(low &lt; high) &#123;<br>            k = (high - low) / <span class="hljs-number">2</span> + low;<br>            <span class="hljs-type">int</span> <span class="hljs-variable">curTime</span> <span class="hljs-operator">=</span> getTime(piles, k);<br>            <span class="hljs-keyword">if</span>(curTime &lt;= h) &#123;<br>                high = k;<br>            &#125; <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (curTime &gt; h) &#123;<br>                low = k + <span class="hljs-number">1</span>;<br>            &#125;<br>        &#125;<br>        <span class="hljs-keyword">return</span> low;<br>    &#125;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> <span class="hljs-title function_">getTime</span><span class="hljs-params">(<span class="hljs-type">int</span>[] piles, <span class="hljs-type">int</span> k)</span> &#123;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">curTime</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;<br>        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> p : piles) &#123;<br>            curTime += p / k + (p % k == <span class="hljs-number">0</span> ? <span class="hljs-number">0</span> : <span class="hljs-number">1</span>);<br>        &#125;<br>        <span class="hljs-keyword">return</span> curTime;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<h2 id="模拟"><a href="#模拟" class="headerlink" title="模拟"></a>模拟</h2><h3 id="leetcode-43-字符串相乘"><a href="#leetcode-43-字符串相乘" class="headerlink" title="leetcode 43: 字符串相乘"></a>leetcode 43: 字符串相乘</h3><div class="note note-danger">
+<h2 id="模拟竖式乘法（LeetCode-43）"><a href="#模拟竖式乘法（LeetCode-43）" class="headerlink" title="模拟竖式乘法（LeetCode 43）"></a>模拟竖式乘法（LeetCode 43）</h2><div class="note note-danger">
             <p>字节跳动, 中国交易与广告 - 实习, 一面</p> 
           </div>
 
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Solution</span> &#123;<br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">multiply</span><span class="hljs-params">(String num1, String num2)</span> &#123;<br>        <span class="hljs-keyword">if</span> (num1.equals(<span class="hljs-string">&quot;0&quot;</span>) || num2.equals(<span class="hljs-string">&quot;0&quot;</span>)) &#123;<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;0&quot;</span>;<br>        &#125;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">ans</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;0&quot;</span>;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">m</span> <span class="hljs-operator">=</span> num1.length(), n = num2.length();<br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> n - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) &#123;<br>            <span class="hljs-type">StringBuffer</span> <span class="hljs-variable">curr</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuffer</span>();<br>            <span class="hljs-type">int</span> <span class="hljs-variable">add</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;<br>            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">j</span> <span class="hljs-operator">=</span> n - <span class="hljs-number">1</span>; j &gt; i; j--) &#123;<br>                curr.append(<span class="hljs-number">0</span>);<br>            &#125;<br>            <span class="hljs-type">int</span> <span class="hljs-variable">y</span> <span class="hljs-operator">=</span> num2.charAt(i) - <span class="hljs-string">&#x27;0&#x27;</span>;<br>            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">j</span> <span class="hljs-operator">=</span> m - <span class="hljs-number">1</span>; j &gt;= <span class="hljs-number">0</span>; j--) &#123;<br>                <span class="hljs-type">int</span> <span class="hljs-variable">x</span> <span class="hljs-operator">=</span> num1.charAt(j) - <span class="hljs-string">&#x27;0&#x27;</span>;<br>                <span class="hljs-type">int</span> <span class="hljs-variable">product</span> <span class="hljs-operator">=</span> x * y + add;<br>                curr.append(product % <span class="hljs-number">10</span>);<br>                add = product / <span class="hljs-number">10</span>;<br>            &#125;<br>            <span class="hljs-keyword">if</span> (add != <span class="hljs-number">0</span>) &#123;<br>                curr.append(add % <span class="hljs-number">10</span>);<br>            &#125;<br>            ans = addStrings(ans, curr.reverse().toString());<br>        &#125;<br>        <span class="hljs-keyword">return</span> ans;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">addStrings</span><span class="hljs-params">(String num1, String num2)</span> &#123;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> num1.length() - <span class="hljs-number">1</span>, j = num2.length() - <span class="hljs-number">1</span>, add = <span class="hljs-number">0</span>;<br>        <span class="hljs-type">StringBuffer</span> <span class="hljs-variable">ans</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuffer</span>();<br>        <span class="hljs-keyword">while</span> (i &gt;= <span class="hljs-number">0</span> || j &gt;= <span class="hljs-number">0</span> || add != <span class="hljs-number">0</span>) &#123;<br>            <span class="hljs-type">int</span> <span class="hljs-variable">x</span> <span class="hljs-operator">=</span> i &gt;= <span class="hljs-number">0</span> ? num1.charAt(i) - <span class="hljs-string">&#x27;0&#x27;</span> : <span class="hljs-number">0</span>;<br>            <span class="hljs-type">int</span> <span class="hljs-variable">y</span> <span class="hljs-operator">=</span> j &gt;= <span class="hljs-number">0</span> ? num2.charAt(j) - <span class="hljs-string">&#x27;0&#x27;</span> : <span class="hljs-number">0</span>;<br>            <span class="hljs-type">int</span> <span class="hljs-variable">result</span> <span class="hljs-operator">=</span> x + y + add;<br>            ans.append(result % <span class="hljs-number">10</span>);<br>            add = result / <span class="hljs-number">10</span>;<br>            i--;<br>            j--;<br>        &#125;<br>        ans.reverse();<br>        <span class="hljs-keyword">return</span> ans.toString();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
                 
               </div>
             
@@ -452,7 +454,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/%E7%AE%97%E6%B3%95/" class="category-chain-item">算法</a>
+  <a href="../../../../categories/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95/" class="category-chain-item">数据结构与算法</a>
   
   
 
@@ -467,7 +469,9 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E7%AE%97%E6%B3%95/" class="print-no-link">#算法</a>
+        <a href="../../../../tags/java/" class="print-no-link">#java</a>
+      
+        <a href="../../../../tags/LeetCode/" class="print-no-link">#LeetCode</a>
       
     </div>
   
@@ -479,7 +483,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>算法专题</div>
+      <div>算法题解 - 二分查找与字符串乘法</div>
       <div>https://tech.ivanclf.com/2026/11/02/algorithm-2/</div>
     </div>
     <div class="license-meta">
@@ -534,8 +538,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../../09/06/algorithm-1/" title="算法专题 - 1">
-                        <span class="hidden-mobile">算法专题 - 1</span>
+                      <a href="../../../../2026/09/06/algorithm-1/" title="算法题解 - 股票交易、表达式求值与华为机试">
+                        <span class="hidden-mobile">算法题解 - 股票交易、表达式求值与华为机试</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

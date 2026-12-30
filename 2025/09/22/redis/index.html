@@ -19,25 +19,24 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="Spring MVC 一般跑在 Tomcat 这类 Servlet 容器上：一个请求占用一个容器线程，从进到出。请求一多，线程都卡在等数据库上，响应自然慢。缓存要做的就是把重复的读请求挡在数据库之前，Redis 就是这一层。 “Redis 单线程工作，单线程指的是命令执行——不用加锁，也就没有线程安全问题。至于同时服务上万个连接，靠的是 IO 多路复用（epoll），一个线程监听多个连接，这不是多">
+    <meta name="description" content="以商品详情页为例。用户每刷新一次页面，应用都要查商品名、价格和库存。把热门商品放进缓存能减少重复查询，但也带来了两个问题：商品改价后什么时候能读到新价格？一批缓存同时失效时，数据库能否接住回源请求？ 为什么需要缓存？前后端分离项目的链路： graph LR frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[">
 <meta property="og:type" content="article">
-<meta property="og:title" content="高并发下的 redis 缓存策略 - 1">
+<meta property="og:title" content="Redis - 缓存策略与数据一致性">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/09/22/redis/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="Spring MVC 一般跑在 Tomcat 这类 Servlet 容器上：一个请求占用一个容器线程，从进到出。请求一多，线程都卡在等数据库上，响应自然慢。缓存要做的就是把重复的读请求挡在数据库之前，Redis 就是这一层。 “Redis 单线程工作，单线程指的是命令执行——不用加锁，也就没有线程安全问题。至于同时服务上万个连接，靠的是 IO 多路复用（epoll），一个线程监听多个连接，这不是多">
+<meta property="og:description" content="以商品详情页为例。用户每刷新一次页面，应用都要查商品名、价格和库存。把热门商品放进缓存能减少重复查询，但也带来了两个问题：商品改价后什么时候能读到新价格？一批缓存同时失效时，数据库能否接住回源请求？ 为什么需要缓存？前后端分离项目的链路： graph LR frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://tech.ivanclf.com/2025/09/22/redis/202401222005436.png">
 <meta property="article:published_time" content="2025-09-22T11:19:32.000Z">
-<meta property="article:modified_time" content="2026-10-20T07:41:10.284Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.937Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="java">
 <meta property="article:tag" content="redis">
+<meta property="article:tag" content="数据一致性">
+<meta property="article:tag" content="缓存">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://tech.ivanclf.com/2025/09/22/redis/202401222005436.png">
   
   
   
-  <title>高并发下的 redis 缓存策略 - 1 - Ivan的技术笔记</title>
+  <title>Redis - 缓存策略与数据一致性 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -332,7 +331,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">高并发下的 redis 缓存策略 - 1</span>
+            <span id="subtitle">Redis - 缓存策略与数据一致性</span>
           
         </div>
 
@@ -355,7 +354,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          5.6k 字
+          3.1k 字
         
       </span>
     
@@ -366,7 +365,7 @@
         
         
         
-          47 分钟
+          27 分钟
         
       </span>
     
@@ -418,44 +417,23 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">高并发下的 redis 缓存策略 - 1</h1>
+            <h1 id="seo-header">Redis - 缓存策略与数据一致性</h1>
             
             
               <div class="markdown-body">
                 
-                <p>Spring MVC 一般跑在 Tomcat 这类 Servlet 容器上：<strong>一个请求占用一个容器线程</strong>，从进到出。请求一多，线程都卡在等数据库上，响应自然慢。缓存要做的就是把重复的读请求挡在数据库之前，Redis 就是这一层。</p>
-<p><strong>“Redis 单线程工作</strong>，单线程指的是<strong>命令执行</strong>——不用加锁，也就没有线程安全问题。至于同时服务上万个连接，靠的是 IO 多路复用（epoll），<strong>一个线程监听多个连接</strong>，这不是多线程。</p>
-<p>后续版本只是把一部分工作挪出了主线程：</p>
-<table>
-<thead>
-<tr>
-<th>版本</th>
-<th>变化</th>
-<th>目的</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>4.0</td>
-<td>增加后台线程做<strong>异步删除</strong>（<code>UNLINK</code>、<code>FLUSHALL ASYNC</code> 等）</td>
-<td>删大 key、清库不再阻塞主线程</td>
-</tr>
-<tr>
-<td>6.0</td>
-<td>网络 IO 与协议解析交给 IO 线程池，<strong>命令执行仍是单线程</strong></td>
-<td>分摊网络开销，提高吞吐</td>
-</tr>
-</tbody></table>
-<p>单机 QPS 通常在 10 万量级。</p>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://www.runoob.com/redis/redis-tutorial.html">点击这里</a>学 redis 基础命令。Java 中一般用客户端库操作 Redis，如 Jedis、Lettuce、Redisson。</p>
-</blockquote>
+                <p>以商品详情页为例。用户每刷新一次页面，应用都要查商品名、价格和库存。把热门商品放进缓存能减少重复查询，但也带来了两个问题：商品改价后什么时候能读到新价格？一批缓存同时失效时，数据库能否接住回源请求？</p>
 <h2 id="为什么需要缓存？"><a href="#为什么需要缓存？" class="headerlink" title="为什么需要缓存？"></a>为什么需要缓存？</h2><p>前后端分离项目的链路：</p>
 <pre><code class=" mermaid">graph LR
 frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
 </code></pre>
 
 <p>多实例部署后，<code>step 1</code> 要加 nginx 做反向代理和负载均衡，但请求最终仍落到同一批数据库上。登录校验、热点数据查询这类<strong>大量重复的读</strong>会把 MySQL 压垮，所以得在 <code>step 2</code> 插一层内存缓存，把重复读挡在数据库前面。Redis 就是这层缓存。</p>
-<p><strong>典型例子：登录状态存在哪？</strong></p>
+<p>在同步处理请求的 Spring MVC 应用里，数据库查询变慢还会让一批容器线程一起等待。给商品详情加缓存后，命中时可以直接返回，未命中时再读库并回填。</p>
+<ul>
+<li><strong>缓存条目的释放</strong>：TTL 到期和内存不足是两种不同的情况。前者由<a href="/2025/09/24/redis-persistence/#%E8%BF%87%E6%9C%9F-key-%E7%9A%84%E5%88%A0%E9%99%A4">过期删除</a>处理，后者取决于<a href="/2025/09/24/redis-persistence/#%E5%86%85%E5%AD%98%E6%B7%98%E6%B1%B0%E7%AD%96%E7%95%A5">内存淘汰策略</a>。要看具体数据如何存放，可以从<a href="/2025/09/22/redis-types/#%E5%B8%B8%E7%94%A8%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B">常用数据类型</a>开始。</li>
+</ul>
+<h3 id="登录状态放在哪里"><a href="#登录状态放在哪里" class="headerlink" title="登录状态放在哪里"></a>登录状态放在哪里</h3><p>登录校验也是高频读取。这里要先分清楚，Redis 里的数据丢失后能不能从数据库重新查回来。</p>
 <table>
 <thead>
 <tr>
@@ -476,151 +454,7 @@ frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
 </tr>
 </tbody></table>
 <p>需要“强制下线”或“活跃即续期”时，后者更合适。</p>
-<h2 id="redis-数据类型指北"><a href="#redis-数据类型指北" class="headerlink" title="redis 数据类型指北"></a>redis 数据类型指北</h2><table>
-<thead>
-<tr>
-<th>类型</th>
-<th>底层实现</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>String</code></td>
-<td>SDS</td>
-<td>最大 512 MB，常用来存序列化后的对象</td>
-</tr>
-<tr>
-<td><code>Hash</code></td>
-<td>元素少用 listpack，超阈值转哈希表</td>
-<td>哈希表是数组 + 拉链（没有红黑树）；适合只改某几个字段，或想省内存</td>
-</tr>
-<tr>
-<td><code>List</code></td>
-<td>quicklist</td>
-<td>多个 listpack（7.0 前是 ziplist）用指针串成双向链表，兼顾内存与两端进出</td>
-</tr>
-<tr>
-<td><code>Set</code></td>
-<td>全整数且量少用 intset，否则哈希表</td>
-<td><code>SRANDMEMBER</code> 随机取元素；<code>SINTER</code>&#x2F;<code>SUNION</code>&#x2F;<code>SDIFF</code> 求交&#x2F;并&#x2F;差，带 <code>STORE</code> 后缀的会把结果存成新 key</td>
-</tr>
-<tr>
-<td><code>ZSet</code></td>
-<td>跳表 + 字典</td>
-<td>跳表管排序和范围查询，字典管 $O(1)$ 由 member 查 score</td>
-</tr>
-</tbody></table>
-<h3 id="SDS"><a href="#SDS" class="headerlink" title="SDS"></a>SDS</h3><p>Redis 没有直接用 C 的 <code>char *</code>，而是自己实现了 SDS（Simple Dynamic String，简单动态字符串）。换来三个好处：</p>
-<ul>
-<li><strong>$O(1)$ 求长度</strong>：<code>len</code> 字段直接记着，不用像 <code>strlen</code> 那样扫到 <code>\0</code>。</li>
-<li><strong>二进制安全</strong>：判断结尾靠 <code>len</code> 而不是 <code>\0</code>，内容里可以有 <code>\0</code>，所以能存图片、序列化对象。</li>
-<li><strong>预分配 + 惰性释放</strong>：<code>free</code> 记录空闲空间，追加时少扩容；缩短时不立刻归还，避免频繁 realloc。</li>
-</ul>
-<p>大致结构如下（Redis 3.2 起按长度分为 <code>sdshdr5/8/16/32/64</code> 五种，区别只是 <code>len</code>、<code>free</code> 用 <code>uint8_t</code>、<code>uint16_t</code>、<code>uint32_t</code> 还是 <code>uint64_t</code>）：</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">sdshdr</span> &#123;</span><br>    <span class="hljs-type">uint32_t</span> len;         <span class="hljs-comment">// 已用长度</span><br>    <span class="hljs-type">uint32_t</span> <span class="hljs-built_in">free</span>;        <span class="hljs-comment">// 剩余可用长度</span><br>    <span class="hljs-type">unsigned</span> <span class="hljs-type">char</span> flags;  <span class="hljs-comment">// 低 3 位记录 header 类型</span><br>    <span class="hljs-type">char</span> buf[];           <span class="hljs-comment">// 柔性数组，真正的内容，末尾补 &#x27;\0&#x27;</span><br>&#125;;<br></code></pre></td></tr></table></figure>
-
-<h3 id="跳表"><a href="#跳表" class="headerlink" title="跳表"></a>跳表</h3><div class="note note-danger">
-            <p>腾讯混元 - 实习, 一面.</p> 
-          </div>
-
-<p>超过任一阈值后，ZSet 就变成<strong>跳表 + 字典</strong>：字典存 <code>member → score</code>，按成员查分数是 $O(1)$；跳表让节点按 score 有序，撑起范围查询。</p>
-<p>跳表就是在有序链表上叠多层索引，像坐电梯：先在高层大步跨，跨过头了就降一层细找。</p>
-<p><img src="202401222005436.png" srcset="/img/loading.gif" lazyload alt="展开来看就很容易看懂了"></p>
-<p>以查 6 为例：</p>
-<ol>
-<li>从最高层出发，在 2 级索引上走到 4；下一个是 8，比 6 大，停。</li>
-<li>降一层，到 4 的 1 级索引，下一个就是 6，命中。</li>
-</ol>
-<p><strong>层级是随机的</strong>：每个节点先定 1 层，之后每轮以概率 $p$ 再加一层（Redis 取 $p&#x3D;0.25$，最高 32 层）。理想情况下每层节点数是下一层的 1&#x2F;4，步数因此是 $O(\log n)$。用随机代替「必须平衡」，就不用旋转、整树调整：插入是「找前驱 → 掷骰子定层 → 接指针」，删除是「找前驱 → 摘指针 → 必要时降最大层数」。</p>
-<p><strong>为什么不用红黑树 &#x2F; B+ 树</strong>：</p>
-<ul>
-<li>范围查询：跳表底层就是有序链表，<code>ZRANGE</code> 从定位点顺着走；红黑树得中序遍历，还要维护遍历栈。</li>
-<li>实现难度：平衡树靠旋转维持严格平衡，跳表靠概率，代码短、易改。</li>
-<li>内存：B+ 树节点要预分配、容易留空洞，跳表每个节点只多几个指针。</li>
-</ul>
-<h3 id="字典与渐进式-rehash"><a href="#字典与渐进式-rehash" class="headerlink" title="字典与渐进式 rehash"></a>字典与渐进式 rehash</h3><p><code>Hash</code>、<code>Set</code> 的哈希表、以及整个 Redis 的键空间，底层都是字典：<code>dict</code> → 两个哈希表 <code>ht[0]</code>、<code>ht[1]</code> → 数组 + 拉链。</p>
-<p>rehash 的触发条件：负载因子 ≥ 1 扩容（若正在做 RDB&#x2F;AOF 子进程则放宽到 ≥ 5，避免写时复制放大内存），&lt; 0.1 缩容。</p>
-<p>做法是先给空闲的 <code>ht[1]</code> 分配空间（扩容两倍、缩容一半），<code>rehashidx</code> 置 0；之后每次读写字典都顺手把 <code>rehashidx</code> 这一槽位的节点搬到 <code>ht[1]</code>，搬完 <code>rehashidx++</code>。期间查找要查两张表，新增只写 <code>ht[1]</code>；全搬完后交换两张表，<code>rehashidx</code> 复位为 -1。这样把一次大搬迁摊到多次操作上，不会卡住主线程。</p>
-<h3 id="过期-key-的删除"><a href="#过期-key-的删除" class="headerlink" title="过期 key 的删除"></a>过期 key 的删除</h3><p>四种思路，Redis 只用了后两种：</p>
-<table>
-<thead>
-<tr>
-<th>策略</th>
-<th>做法</th>
-<th>代价</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>定时删除</td>
-<td>每个 key 挂定时器，到点立刻删</td>
-<td>CPU 压力最大，Redis 不用</td>
-</tr>
-<tr>
-<td>延迟队列</td>
-<td>按到期时间入队，由队列触发删除</td>
-<td>要额外维护队列，Redis 不用</td>
-</tr>
-<tr>
-<td>定期删除</td>
-<td>每秒若干次随机抽查一批，删掉过期的</td>
-<td>CPU 可控，内存可能滞留</td>
-</tr>
-<tr>
-<td>惰性删除</td>
-<td>访问时顺手判断，过期就删并返回 nil</td>
-<td>省 CPU，但没人访问的 key 会一直占内存</td>
-</tr>
-</tbody></table>
-<p>实际是<strong>定期 + 惰性</strong>：定期负责兜底清理，惰性兜住漏网的。</p>
-<p>定期删除每轮的约束（默认 <code>hz = 10</code>，即每秒 10 轮）：</p>
-<ul>
-<li>每轮随机抽 20 个带过期时间的 key；</li>
-<li>过期比例超过阈值就接着抽下一批，低于阈值就结束这一轮；</li>
-<li>整轮耗时不超过周期的 25%（<code>hz=10</code> 时约 25ms），超了立刻中断，避免拖慢主线程。</li>
-</ul>
-<p><code>dynamic-hz yes</code>（默认开）会在连接数变多时自动调高 <code>hz</code>，过期检查和事件处理也会跟着变频繁。</p>
-<h3 id="内存淘汰策略"><a href="#内存淘汰策略" class="headerlink" title="内存淘汰策略"></a>内存淘汰策略</h3><p>过期删除管“到期”，淘汰管“放不下”。<code>maxmemory</code> 是内存上限，只管数据本身，不含写时复制的副本、主从缓冲区、内存碎片，所以一般按物理内存的 60%~75% 设。</p>
-<p>打满后不再报错或宕机，而是按 <code>maxmemory-policy</code> 删 key：</p>
-<table>
-<thead>
-<tr>
-<th>策略</th>
-<th>候选范围</th>
-<th>淘汰谁</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>noeviction</code></td>
-<td>—</td>
-<td>不淘汰，写命令直接报 OOM（<strong>默认值</strong>）</td>
-</tr>
-<tr>
-<td><code>allkeys-lru</code></td>
-<td>所有 key</td>
-<td>最久没被访问的</td>
-</tr>
-<tr>
-<td><code>allkeys-lfu</code></td>
-<td>所有 key</td>
-<td>访问频率最低的</td>
-</tr>
-<tr>
-<td><code>allkeys-random</code></td>
-<td>所有 key</td>
-<td>随机</td>
-</tr>
-<tr>
-<td><code>volatile-lru</code> &#x2F; <code>-lfu</code> &#x2F; <code>-ttl</code> &#x2F; <code>-random</code></td>
-<td>设了 TTL 的 key</td>
-<td>同上；<code>-ttl</code> 是剩余时间最短的</td>
-</tr>
-</tbody></table>
-<p>两个坑：</p>
-<ul>
-<li><code>volatile-*</code> 只动设了 TTL 的 key，若这些 key 都无可淘汰，行为退化成 <code>noeviction</code>，照样 OOM。</li>
-<li>LRU &#x2F; LFU 都是<strong>近似</strong>的：随机采样 <code>maxmemory-samples</code>（默认 5）个 key 挑一个淘汰，不维护全局链表。采样越多越准，CPU 开销也越大。</li>
-</ul>
-<p>纯缓存用 <code>allkeys-lru</code>；热点长期集中、怕热门被误删用 <code>allkeys-lfu</code>；持久数据和缓存混在同一实例，用 <code>volatile-lru</code> 让缓存先走。</p>
+<p>商品缓存丢了可以回源，会话记录丢了却可能让用户重新登录。两者对过期和淘汰的要求不同。凭证怎样在浏览器和服务端之间传递，见 <a href="/2025/11/17/internet-2/#Cookie-%E4%B8%8E-Session">Cookie 与 Session</a>。</p>
 <h2 id="缓存更新"><a href="#缓存更新" class="headerlink" title="缓存更新"></a>缓存更新</h2><p>同一份数据存了两份，就有一致性问题：数据库改了，缓存什么时候跟着改？这里有两个决策——<strong>改缓存还是删缓存</strong>，<strong>先动库还是先动缓存</strong>。</p>
 <h3 id="改缓存还是删缓存"><a href="#改缓存还是删缓存" class="headerlink" title="改缓存还是删缓存"></a>改缓存还是删缓存</h3><table>
 <thead>
@@ -650,15 +484,10 @@ frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
 <p>代价是<strong>短暂不一致</strong>：删缓存到下一次回填之间，读请求可能仍拿到旧值。大多数业务能接受；若要“读到自己刚写的”，可由写方在本地打标记，随后短时间直读数据库。</p>
 <h3 id="追求更强一致性"><a href="#追求更强一致性" class="headerlink" title="追求更强一致性"></a>追求更强一致性</h3><ul>
 <li><strong>延迟双删</strong>：改库前删一次，改库后再延迟几百毫秒删一次，把晚到的回填脏值清掉。延迟靠估算、不严谨，胜在简单。</li>
-<li><strong>订阅 binlog</strong>：用 Canal 订阅 MySQL binlog，数据真正落盘后再删缓存。删除动作与业务代码解耦，失败可重试，是生产上最常见的做法。</li>
-<li><strong>本地消息表 + MQ</strong>：改库事务里顺带插一条消息记录，提交后发 MQ，消费者负责删缓存；删失败靠 MQ 重试最终成功。</li>
+<li><strong>订阅 binlog</strong>：由 Canal 订阅数据库变更，再触发缓存失效。重点是处理消费延迟和删除失败。</li>
+<li><strong>本地消息表与 MQ</strong>：在改库的事务中记录待发送的失效消息，提交后由后台任务发送。消费者删除缓存，失败时重试。具体流程见<a href="/2025/11/08/distributed/#%E6%9C%AC%E5%9C%B0%E6%B6%88%E6%81%AF%E8%A1%A8">本地消息表</a>。</li>
 </ul>
-<p>前两条解决“删早了”，最后一条解决“删除请求本身丢了”。</p>
-<p>改库和删缓存是两个动作，没法真正做到原子，只能靠事务或补偿：</p>
-<ul>
-<li>单体应用：库操作放进本地事务，<strong>删缓存放到提交之后</strong>——事务回滚了就不该删。</li>
-<li>分布式：本地事务管不到跨服务，用 TCC 一类补偿事务。</li>
-</ul>
+<p>延迟双删试图清理并发读请求回填的旧值。订阅变更和本地消息表则让失效动作可以追踪和重试。数据库提交与缓存更新之间仍有时间差，扣库存等决定交易结果的操作还要在写入时校验。</p>
 <h2 id="缓存穿透"><a href="#缓存穿透" class="headerlink" title="缓存穿透"></a>缓存穿透</h2><p><strong>查的数据根本不存在</strong>，缓存永远 miss，每次都穿到库里。正常业务里少见，但一旦有人拿不存在的 id 扫，流量会全部落到数据库上。</p>
 <table>
 <thead>
@@ -765,7 +594,7 @@ frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
 <td>可用性优先：商品详情、榜单、文章</td>
 </tr>
 </tbody></table>
-<p>互斥锁<strong>不让请求穿透</strong>，逻辑过期<strong>不让请求等待</strong>。选哪个，看这份数据能否容忍几十毫秒的旧值。</p>
+<p>互斥重建让其他请求等待，逻辑过期允许暂时读到旧值。这里的锁用于减少重复回源。库存能不能扣，见<a href="/2025/09/24/redis-2/#%E8%B6%85%E5%8D%96%E9%97%AE%E9%A2%98%E4%B8%8E%E4%B8%80%E4%BA%BA%E4%B8%80%E5%8D%95">超卖问题与一人一单</a>。</p>
 
                 
               </div>
@@ -784,7 +613,7 @@ frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8E%E7%BC%93%E5%AD%98/" class="category-chain-item">数据库与缓存</a>
   
   
 
@@ -799,9 +628,11 @@ frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/java/" class="print-no-link">#java</a>
-      
         <a href="../../../../tags/redis/" class="print-no-link">#redis</a>
+      
+        <a href="../../../../tags/%E6%95%B0%E6%8D%AE%E4%B8%80%E8%87%B4%E6%80%A7/" class="print-no-link">#数据一致性</a>
+      
+        <a href="../../../../tags/%E7%BC%93%E5%AD%98/" class="print-no-link">#缓存</a>
       
     </div>
   
@@ -813,7 +644,7 @@ frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>高并发下的 redis 缓存策略 - 1</div>
+      <div>Redis - 缓存策略与数据一致性</div>
       <div>https://tech.ivanclf.com/2025/09/22/redis/</div>
     </div>
     <div class="license-meta">
@@ -858,9 +689,9 @@ frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../24/redis-2/" title="高并发下的 redis 缓存策略 - 2">
+                      <a href="../../24/redis-persistence/" title="Redis - 持久化与内存管理">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">高并发下的 redis 缓存策略 - 2</span>
+                        <span class="hidden-mobile">Redis - 持久化与内存管理</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -868,8 +699,8 @@ frontend[frontend]--&gt;|step 1|backend[backend]--&gt;|step 2|database[database]
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../../08/01/scraping/" title="爬虫与数据分析">
-                        <span class="hidden-mobile">爬虫与数据分析</span>
+                      <a href="../redis-types/" title="Redis - 数据类型与底层结构">
+                        <span class="hidden-mobile">Redis - 数据类型与底层结构</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

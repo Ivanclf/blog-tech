@@ -27,10 +27,10 @@
 <meta property="og:description" content="服务打包好后，需要将其在公司内部环境、公有云、私有云等地方进行部署。而不同的公司对这些云服务都有不同的安全策略，需要分别处理。 公有云和私有云公有云是放在阿里云&#x2F;腾讯云&#x2F;华为云&#x2F;AWS上的云服务。代码和数据都放在托管的服务中，使用的也是服务提供商的物理机。而私有云是公司自己的云服务，所有的云服务均跑在公司本地的机房上。一般而言，公有云更方便，私有云更安全。 公有云的">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-02-10T06:26:05.000Z">
-<meta property="article:modified_time" content="2026-02-10T07:16:40.205Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.877Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="java">
-<meta property="article:tag" content="碎片知识">
+<meta property="article:tag" content="部署">
+<meta property="article:tag" content="访问控制">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -353,7 +353,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          978 字
+          722 字
         
       </span>
     
@@ -364,7 +364,7 @@
         
         
         
-          9 分钟
+          7 分钟
         
       </span>
     
@@ -424,12 +424,13 @@
                 <p>服务打包好后，需要将其在公司内部环境、公有云、私有云等地方进行部署。而不同的公司对这些云服务都有不同的安全策略，需要分别处理。</p>
 <h2 id="公有云和私有云"><a href="#公有云和私有云" class="headerlink" title="公有云和私有云"></a>公有云和私有云</h2><p><strong>公有云</strong>是放在阿里云&#x2F;腾讯云&#x2F;华为云&#x2F;AWS上的云服务。代码和数据都放在托管的服务中，使用的也是服务提供商的物理机。而<strong>私有云</strong>是公司自己的云服务，所有的云服务均跑在公司本地的机房上。一般而言，公有云更方便，私有云更安全。</p>
 <p>公有云的 IP 地址由云服务提供商直接给，而私有云则需要移动&#x2F;联通&#x2F;电信等运营商分配 IP 地址。获得 IP 地址后，可以到域名解析商（阿里云&#x2F;cloudflare&#x2F;电信&#x2F;谷歌）购买域名并进行域名解析。</p>
-<h2 id="安全措施"><a href="#安全措施" class="headerlink" title="安全措施"></a>安全措施</h2><p>无论是公有云还是私有云，都不能让外部人员随便 ssh 进去，因此需要进行各种限制措施。</p>
-<h3 id="IP-白名单"><a href="#IP-白名单" class="headerlink" title="IP 白名单"></a>IP 白名单</h3><p>只有特定 IP 的机子才能进入里面。该方法适合作为最外层的防护，也是后续很多防护措施的基础。一般的 ECS 的 IP 白名单都是通过控制面板的安全组策略来实现放行的。</p>
-<h3 id="VPN"><a href="#VPN" class="headerlink" title="VPN"></a>VPN</h3><p>通过 IP 白名单限制后，只有内网和指定 IP 的外网地址才能 ssh 进入。不是内网的用户想要进入内网中 ssh 相应的机器，就需要 VPN 进行链接。这是除了翻墙之外，VPN 最广泛的用途。</p>
-<h3 id="跳板机与堡垒机"><a href="#跳板机与堡垒机" class="headerlink" title="跳板机与堡垒机"></a>跳板机与堡垒机</h3><p>除了 VPN，为了访问内网的资源，还可以部署一台可以链接内外网的<strong>跳板机</strong>。外网的人员只有进入到这台跳板机当中，才能进入到指定的内网环境中。这台机子的构造可以很简单，简单到没有权限控制、没有操作记录与审计，只要拿到账号密码 ssh 进去，就能进入到内网之中。</p>
-<p>而复杂到一定程度后，就称为<strong>堡垒机</strong>了。堡垒机拥有强大的记录功能，并且统一入口，统一权限，支持各种赋权操作，允许不同权限的用户访问不同数量的服务器。</p>
-<p>这些机子起到了网关的作用，以防止外网的用户 ssh 或通过其他途径进入到公司内部环境中。一般生产环境下几种手段往往相互配合，比如，只有连上 VPN 的机子才能进堡垒机。</p>
+<h2 id="安全措施"><a href="#安全措施" class="headerlink" title="安全措施"></a>安全措施</h2><p>访问云服务器时，可以从来源地址、网络接入和登录权限三个方面限制 SSH 访问。</p>
+<ul>
+<li><strong>IP 白名单</strong>：只放行指定的来源 IP。ECS 实例一般通过控制面板中的安全组配置这条规则。</li>
+<li><strong>VPN</strong>：如果目标机器只允许内网访问，外网用户可以先连接 VPN，再通过 SSH 登录目标机器。</li>
+<li><strong>跳板机与堡垒机</strong>：跳板机连接内外网，用户先登录跳板机，再访问目标服务器。堡垒机还可以按用户分配服务器访问权限，记录操作并提供审计。</li>
+</ul>
+<p>生产环境中经常把几种手段组合起来。例如，员工先连上 VPN 才能访问堡垒机，再从堡垒机登录获准访问的服务器。</p>
 <h2 id="开发流水线"><a href="#开发流水线" class="headerlink" title="开发流水线"></a>开发流水线</h2><p>一般的服务从开发到生产，往往需要经历以下几次部署</p>
 <ol>
 <li>开发环境<br> 在自己的 web 接入区上部署，用于自己测试以及前后端，不同服务间联调。</li>
@@ -445,13 +446,34 @@
             <div>
               <div class="post-metas my-3">
   
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="../../../../categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5%E4%B8%8E%E5%B7%A5%E5%85%B7/" class="category-chain-item">工程实践与工具</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
   
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/java/" class="print-no-link">#java</a>
+        <a href="../../../../tags/%E9%83%A8%E7%BD%B2/" class="print-no-link">#部署</a>
       
-        <a href="../../../../tags/%E7%A2%8E%E7%89%87%E7%9F%A5%E8%AF%86/" class="print-no-link">#碎片知识</a>
+        <a href="../../../../tags/%E8%AE%BF%E9%97%AE%E6%8E%A7%E5%88%B6/" class="print-no-link">#访问控制</a>
       
     </div>
   
@@ -508,9 +530,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../../03/13/os-ex1/" title="操作系统额外内容 - IPC">
+                      <a href="../../../../2026/03/13/os-ex1/" title="操作系统实践 - 进程间通信与 I/O 模型">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">操作系统额外内容 - IPC</span>
+                        <span class="hidden-mobile">操作系统实践 - 进程间通信与 I/O 模型</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -518,8 +540,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../09/common-business-model-4/" title="常见业务模型 - 文字识别">
-                        <span class="hidden-mobile">常见业务模型 - 文字识别</span>
+                      <a href="../../../../2026/02/09/common-business-model-4/" title="文字识别 - OCR 与 ICR 的接入">
+                        <span class="hidden-mobile">文字识别 - OCR 与 ICR 的接入</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

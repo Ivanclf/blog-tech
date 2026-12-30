@@ -19,17 +19,20 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="和 RabbitMQ 一样，Kafka 也是常用的消息队列组件，以吞吐量高、读写速度快闻名。此处主要研究它的持久化机制。 本文主要是阅读 Kafka 官方文档时做的翻译，主要节选自 Design、Log、Distribution 和 Message Format。 持久化“硬盘速度慢”这一常见印象，可能会让人怀疑，依赖硬盘做持久化还能有不错的性能吗？事实上，硬盘可以比人们想象中快得多，甚至能跟上网">
+    <meta name="description" content="和 RabbitMQ 一样，Kafka 也是常用的消息队列组件，以吞吐量高、读写速度快闻名。此处主要研究它的持久化机制。 分区分配和客户端参数见 消息队列中的 Kafka。 持久化“硬盘速度慢”这一常见印象，可能会让人怀疑，依赖硬盘做持久化还能有不错的性能吗？事实上，硬盘可以比人们想象中快得多，甚至能跟上网络传输的速度。 以一组由 6 块 7200 转的 SATA 硬盘组成的磁盘阵列为例，顺序写的">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Kafka 的落盘机制">
 <meta property="og:url" content="https://tech.ivanclf.com/2026/12/19/kafka/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="和 RabbitMQ 一样，Kafka 也是常用的消息队列组件，以吞吐量高、读写速度快闻名。此处主要研究它的持久化机制。 本文主要是阅读 Kafka 官方文档时做的翻译，主要节选自 Design、Log、Distribution 和 Message Format。 持久化“硬盘速度慢”这一常见印象，可能会让人怀疑，依赖硬盘做持久化还能有不错的性能吗？事实上，硬盘可以比人们想象中快得多，甚至能跟上网">
+<meta property="og:description" content="和 RabbitMQ 一样，Kafka 也是常用的消息队列组件，以吞吐量高、读写速度快闻名。此处主要研究它的持久化机制。 分区分配和客户端参数见 消息队列中的 Kafka。 持久化“硬盘速度慢”这一常见印象，可能会让人怀疑，依赖硬盘做持久化还能有不错的性能吗？事实上，硬盘可以比人们想象中快得多，甚至能跟上网络传输的速度。 以一组由 6 块 7200 转的 SATA 硬盘组成的磁盘阵列为例，顺序写的">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-19T06:14:50.000Z">
-<meta property="article:modified_time" content="2026-12-29T11:10:08.316Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.898Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="作业">
+<meta property="article:tag" content="IO">
+<meta property="article:tag" content="持久化">
+<meta property="article:tag" content="Kafka">
+<meta property="article:tag" content="性能优化">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -352,7 +355,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          5.2k 字
+          5.1k 字
         
       </span>
     
@@ -421,7 +424,7 @@
               <div class="markdown-body">
                 
                 <p>和 RabbitMQ 一样，Kafka 也是常用的消息队列组件，以吞吐量高、读写速度快闻名。此处主要研究它的持久化机制。</p>
-<p>本文主要是阅读 Kafka 官方文档时做的翻译，主要节选自 <code>Design</code>、<code>Log</code>、<code>Distribution</code> 和 <code>Message Format</code>。</p>
+<p>分区分配和客户端参数见 <a href="/2025/11/19/mq/#Kafka">消息队列中的 Kafka</a>。</p>
 <h2 id="持久化"><a href="#持久化" class="headerlink" title="持久化"></a>持久化</h2><p>“硬盘速度慢”这一常见印象，可能会让人怀疑，依赖硬盘做持久化还能有不错的性能吗？事实上，硬盘可以比人们想象中快得多，甚至能跟上网络传输的速度。</p>
 <p>以一组由 6 块 7200 转的 SATA 硬盘组成的磁盘阵列为例，顺序写的速度约为 600 MB&#x2F;s，而随机写只有约 100 kB&#x2F;s，二者相差约 6000 倍。顺序读写的行为最容易预测，因此操作系统对它做了大量优化。现代操作系统提供了预读和写回机制，可以一次预取一大片数据，也可以把多次小块的逻辑写入合并成一次大块的物理写入。甚至在某些情况下，顺序读磁盘会比随机读内存更快。</p>
 <p>为了弥补磁盘和内存之间的读写速度差距，现代操作系统会积极利用空闲的主存来缓存文件数据，也就是我们常说的页缓存（page cache）。除非使用直接 I&#x2F;O 等方式绕过页缓存，否则，即使进程自己维护了一份缓存，同一份数据仍可能留在页缓存中。这样一来，数据就在内存里存了两份。</p>
@@ -450,21 +453,39 @@
 <p>很明显，数据在内核空间和用户空间之间绕了一圈。利用 Linux 的 <a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man2/sendfile.2.html"><code>sendfile</code></a> 系统调用，操作系统就能直接把文件数据发送到套接字，省去中间两次复制。</p>
 <p>把页缓存和 <code>sendfile</code> 结合起来，如果消费者一直跟得上生产者，所需的消息又都还在页缓存里，那么为消费者发送这些消息时，就完全不需要读盘了。</p>
 <p>有时候，效率瓶颈在于网络带宽。这种现象常见于需要通过广域网在数据中心之间传输消息的场景。为此，Kafka 支持按批次压缩消息，可用的压缩算法有 gzip、Snappy、LZ4 和 Zstandard。</p>
-<h3 id="消息投递语义"><a href="#消息投递语义" class="headerlink" title="消息投递语义"></a>消息投递语义</h3><p>消息投递通常有三种语义。</p>
+<h3 id="消息投递语义"><a href="#消息投递语义" class="headerlink" title="消息投递语义"></a>消息投递语义</h3><p>看一条消息的投递语义，先区分两个位置。消费者读完一批记录后，内存中的读取位置已经向前移动。故障恢复时，接管分区的消费者通常从该组上一次提交的位点继续读。假设读到了 offset 为 42 的记录，提交 43 就表示下次从 43 开始。</p>
 <ul>
 <li><strong>至多一次</strong>（at most once）：消息可能丢失，但不会重复投递。</li>
 <li><strong>至少一次</strong>（at least once）：保证消息至少投递一次，但可能重复投递。</li>
 <li><strong>恰好一次</strong>（exactly once）：即使发生重试，每条消息的处理结果也只生效一次。</li>
 </ul>
-<p>先从发布消息说起。这里要引入一个概念，即消息已经“提交”到日志中。只有当分区的同步副本集合（ISR）中的所有副本都已将消息写入各自的日志后，这条消息才被视为已提交。在 Kafka 的正常副本选举机制下，只要始终有至少一个同步副本存活，已提交的消息就不会丢失。这里的“写入日志”也不要求每个副本都已经把消息刷到硬盘上。</p>
-<p>现在从消费者的角度来看。如果消费者一直正常运行，那么在内存里记住自己读到了哪里就行了。可如果消费者崩溃了，需要另一个进程来接管它所负责的分区，接管者该从哪里读起呢？</p>
-<p>这就要看消费者在什么时候保存消费位点了。位点表示下次应从哪里开始读取。</p>
-<ol>
-<li>读取消息，保存位点，最后处理消息。若消费者在保存位点后、处理消息前崩溃，接管者就会从已保存的位点开始消费，跳过那些还没来得及处理的消息。这就对应“至多一次”语义。</li>
-<li>读取消息，处理消息，最后保存位点。若消费者处理完消息却没来得及保存位点就崩溃了，接管者便会重复处理一部分消息。这就对应“至少一次”语义。在许多场景中，更新操作是幂等的。比如，按主键用消息中的值覆盖原记录，收到两次相同的消息，也只是把相同的值再写一遍。</li>
-</ol>
+<p>这里还要区分<strong>记录提交</strong>和<strong>消费位点提交</strong>。前者描述一条记录在分区副本间的复制进度，后者描述某个消费者组读到了哪里。同步副本都已写入日志，并不要求它们都已把记录刷到硬盘上，也不能据此判断消费者是否处理完了这条记录。</p>
+<p>假设消费者上一次提交的位点是 42，随后读到了 offset 为 42 的记录。只改变提交位点与处理业务的先后顺序，故障恢复的结果就不同。</p>
+<table>
+<thead>
+<tr>
+<th>操作顺序</th>
+<th>故障发生在何时</th>
+<th>接管者从哪里读</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读取 → 提交 43 → 处理</td>
+<td>提交后，还没处理</td>
+<td>43</td>
+<td>跳过 42，至多一次</td>
+</tr>
+<tr>
+<td>读取 → 处理 → 提交 43</td>
+<td>处理完，还没提交</td>
+<td>42</td>
+<td>再处理一次 42，至少一次</td>
+</tr>
+</tbody></table>
+<p>第二种情况下，按主键用同一个值覆盖原记录，重复执行通常不改变结果。若操作是给计数器加一，就得额外去重。</p>
 <p>那么，“恰好一次”又是怎么实现的呢？</p>
-<p>假设我们从 Kafka 的一个主题读取消息，处理后再把结果写到另一个主题。由于消费者组提交的位点本身也以消息的形式存储在内部主题 <code>__consumer_offsets</code> 中，我们就可以把处理结果和消费位点放在同一个事务里写入。</p>
+<p>假设从 Kafka 的输入主题读取订单，处理后把结果写到输出主题。先关闭自动提交位点，在同一个 Kafka 事务中写入处理结果，并通过 <code>sendOffsetsToTransaction</code> 提交下一条要读的位点。事务提交时，两项更新一起生效。仅开启生产者幂等性，只能解决生产者重试写入的问题。外部数据库更新和发短信等副作用不在这个事务里。</p>
 <p>如果事务中止，已提交的位点仍是原来的值。不过，消费者在内存中的读取位置不会自动回退，还需要重新获取已提交的位点，并把读取位置重置到那里。</p>
 <p>至于输出主题中那些属于已中止事务的消息，其他消费者能不能读到，就取决于它们的隔离级别了。默认的“读未提交”（<code>read_uncommitted</code>）允许消费者读到这些消息。使用“读已提交”（<code>read_committed</code>）时，对于事务消息，消费者只能读到事务已经提交的那部分。非事务消息在这两种隔离级别下都可以读取。</p>
 <h2 id="日志存储格式"><a href="#日志存储格式" class="headerlink" title="日志存储格式"></a>日志存储格式</h2><p>假设名为 <code>my-topic</code> 的主题有两个分区，那么在同时保存这两个分区副本的 broker 上，就能看到两个目录，即 <code>my-topic-0</code> 和 <code>my-topic-1</code>。目录中存放着相应分区的日志文件。</p>
@@ -498,7 +519,11 @@
 <p>每个记录头（Header）的格式如下。</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">headerKeyLength: varint<br>headerKey: String<br>headerValueLength: varint<br>Value: byte[]<br></code></pre></td></tr></table></figure>
 
-<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>以 $y &#x3D; a + b \cdot x^n$ 为例，假设 $x &gt; 0$ 且 $b &gt; 0$，当 $0 &lt; n &lt; 1$ 时为亚线性增长，$n &#x3D; 1$ 时为线性增长，$n &gt; 1$ 时为超线性增长。
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://kafka.apache.org/41/design/design/">Apache Kafka · Design、Log、Distribution 与 Message Format</a></li>
+<li><a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man2/sendfile.2.html">Linux 手册 · sendfile(2)</a></li>
+</ul>
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>以 $y = a + b \cdot x^n$ 为例，假设 $x &gt; 0$ 且 $b &gt; 0$，当 $0 &lt; n &lt; 1$ 时为亚线性增长，$n = 1$ 时为线性增长，$n &gt; 1$ 时为超线性增长。
 <a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
@@ -532,7 +557,13 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E4%BD%9C%E4%B8%9A/" class="print-no-link">#作业</a>
+        <a href="../../../../tags/IO/" class="print-no-link">#IO</a>
+      
+        <a href="../../../../tags/%E6%8C%81%E4%B9%85%E5%8C%96/" class="print-no-link">#持久化</a>
+      
+        <a href="../../../../tags/Kafka/" class="print-no-link">#Kafka</a>
+      
+        <a href="../../../../tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" class="print-no-link">#性能优化</a>
       
     </div>
   
@@ -589,12 +620,18 @@
                   <article class="post-prev col-6">
                     
                     
+                      <a href="../../30/linearRegression/" title="梯度下降和线性回归">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">梯度下降和线性回归</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
                   </article>
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../02/rabbitMQ/" title="AMQP 0-9-1 在 Rabbit MQ 中的实际应用">
-                        <span class="hidden-mobile">AMQP 0-9-1 在 Rabbit MQ 中的实际应用</span>
+                      <a href="../../02/rabbitMQ/" title="RabbitMQ 中的 AMQP 0-9-1 帧处理">
+                        <span class="hidden-mobile">RabbitMQ 中的 AMQP 0-9-1 帧处理</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

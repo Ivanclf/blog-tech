@@ -21,7 +21,7 @@
   
     <meta name="description" content="JVM 是 Java 实现跨平台的基石。Java 源代码（或者 Groovy、Kotlin 等等）经编译后变成字节码文件 .class，最后在运行时 JVM 会以解释执行 + 即时编译混合的方式运行：解释器可直接执行字节码，JIT 编译器则会将热点代码编译为机器码并缓存，由此实现一次编译，处处运行的特性。同时，JVM 还提供内存管理和垃圾回收能力。 JVM 并非只有一种，不过平时接触到的都是 Ho">
 <meta property="og:type" content="article">
-<meta property="og:title" content="JVM的底层实现">
+<meta property="og:title" content="JVM 的内存管理、垃圾回收与类加载">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/10/06/jvm/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
 <meta property="og:description" content="JVM 是 Java 实现跨平台的基石。Java 源代码（或者 Groovy、Kotlin 等等）经编译后变成字节码文件 .class，最后在运行时 JVM 会以解释执行 + 即时编译混合的方式运行：解释器可直接执行字节码，JIT 编译器则会将热点代码编译为机器码并缓存，由此实现一次编译，处处运行的特性。同时，JVM 还提供内存管理和垃圾回收能力。 JVM 并非只有一种，不过平时接触到的都是 Ho">
@@ -30,15 +30,17 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/10/06/jvm/structure.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/10/06/jvm/cms.png">
 <meta property="article:published_time" content="2025-10-05T16:39:06.000Z">
-<meta property="article:modified_time" content="2026-10-19T02:25:05.732Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.896Z">
 <meta property="article:author" content="Ivan Chan">
 <meta property="article:tag" content="java">
+<meta property="article:tag" content="内存管理">
+<meta property="article:tag" content="JVM">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/10/06/jvm/compile.png">
   
   
   
-  <title>JVM的底层实现 - Ivan的技术笔记</title>
+  <title>JVM 的内存管理、垃圾回收与类加载 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -333,7 +335,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">JVM的底层实现</span>
+            <span id="subtitle">JVM 的内存管理、垃圾回收与类加载</span>
           
         </div>
 
@@ -367,7 +369,7 @@
         
         
         
-          104 分钟
+          103 分钟
         
       </span>
     
@@ -419,7 +421,7 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">JVM的底层实现</h1>
+            <h1 id="seo-header">JVM 的内存管理、垃圾回收与类加载</h1>
             
             
               <div class="markdown-body">
@@ -459,23 +461,20 @@
 <li><p>虚拟机栈<br>  即方法执行时创建的<strong>栈帧</strong>，栈帧中存储局部变量表、操作数栈、动态链接、方法返回地址等信息。我们平时所说的Java的“栈”就是Java虚拟机栈。</p>
 <p>  在空方法中，静态方法由于不需要访问实例对象，因此在局部变量表中不会有额外变量。但非静态方法中即使是空方法也会隐式包含一个<code>this</code>引用。该引用指向当前实例对象，在方法调用时由 JVM 隐式传入。</p>
 </li>
-<li><p>本地方法栈<br>  这个栈与虚拟机栈的不同之处在于，本地方法栈为虚拟机用到的本地<code>native</code>方法服务，如在Java中调用用C&#x2F;C++等语言编写的底层库方法。常用于需要与操作系统底层或硬件交互的时候。如获取系统时间或<code>Object</code>类中的<code>hashCode()</code>和<code>clone()</code>方法等。</p>
-  <div class="note note-info">
-            <p><code>native</code>作为一个关键字来声明方法，表示一个在Java代码中声明，但具体实现是由C或C++来编写，并在JVM外部实现的方法。其实际实现不在<code>.class</code>文件中，而在<code>.dll</code>(Windows)或<code>.so</code>(Linux)中。这个库需要被JVM加载。</p> <p>Java代码中调用<code>native</code>方法后，JVM接收到这个调用，并通过JNI（Java 本地接口）找到已加载的本地库中对应的C&#x2F;C++函数。执行完成后将返回值通过JNI返回给JVM。</p> 
-          </div>
+<li><p>本地方法栈<br>  这个栈与虚拟机栈的不同之处在于，本地方法栈为虚拟机用到的本地<code>native</code><sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="`native` 声明的方法由本地代码实现。JVM 加载本地库（Windows 下为 `.dll`，Linux 下为 `.so`）后，通过 JNI（Java 本地接口）调用相应的 C 或 C++ 函数并取得返回值。">[1]</span></a></sup>方法服务，如在Java中调用用C&#x2F;C++等语言编写的底层库方法。常用于需要与操作系统底层或硬件交互的时候。如获取系统时间或<code>Object</code>类中的<code>hashCode()</code>和<code>clone()</code>方法等。</p>
 </li>
 <li><p>堆<br>  JVM所管理的最大一块内存区域，也是垃圾收集器管理的主要区域，因此很多时候也被称为<code>GC堆</code>。几乎所有的对象实例以及数组都应当在堆上分配内存。存放在这里的对象数据都是线程不安全的，进行并发操作时需要同步机制。</p>
 <p>  从 JDK 7 开始，JVM 默认开启了逃逸分析，意味着如果某些方法中的对象引用没有被返回或者没有在方法体外使用，也就是未逃逸出去，那么对象可以直接在栈上分配内存。</p>
 </li>
 <li><p>方法区<br>  存储已被虚拟机加载的类信息、常量、静态变量、代码缓存等数据。</p>
-  <div class="note note-info">
-            <p>在JDK 7之前，该区域常被称为“永久代”。但在JDK 8及以后，JVM使用元空间作为方法区的实现。元空间不再使用JVM内存，而是使用本地内存，因此受到本地内存大小的限制。</p> 
-          </div></li>
+<blockquote>
+<p>在JDK 7之前，该区域常被称为“永久代”。但在JDK 8及以后，JVM使用元空间作为方法区的实现。元空间不再使用JVM内存，而是使用本地内存，因此受到本地内存大小的限制。</p>
+</blockquote>
+</li>
 </ul>
-<div class="note note-success">
-            <p>堆和栈的区别是什么？<br>堆属于线程共享的内存区域，几乎所有 <code>new</code> 出来的对象都会在堆上分配，在不再被任何变量引用时被垃圾收集器回收。<br>栈属于线程的私有区域，主要存储局部变量等数据，通常随着方法调用的结束而自动释放，不需要垃圾收集器参与。</p> 
-          </div>
-
+<blockquote>
+<p>堆和栈的区别是什么？<br>堆属于线程共享的内存区域，几乎所有 <code>new</code> 出来的对象都会在堆上分配，在不再被任何变量引用时被垃圾收集器回收。<br>栈属于线程的私有区域，主要存储局部变量等数据，通常随着方法调用的结束而自动释放，不需要垃圾收集器参与。</p>
+</blockquote>
 <h3 id="对象的生命周期"><a href="#对象的生命周期" class="headerlink" title="对象的生命周期"></a>对象的生命周期</h3><h4 id="创建"><a href="#创建" class="headerlink" title="创建"></a>创建</h4><pre><code class=" mermaid">graph LR
 A(new一个对象)
 B&#123;类加载检查&#125;
@@ -495,16 +494,15 @@ B--&gt;|否|C--&gt;D
 <li><p>类加载检查通过后，JVM将为新生对象分配内存。JVM在堆中划分出一块确定大小的内存有两种方式：</p>
 <ol>
 <li><strong>指针碰撞</strong>，在堆内存规整的情况下，所有用过的内存在一边，空闲的内存在另一边，中间放着一个指针作为分界点的指示器。分配内存就是把这个指针向空闲方向移动合适的距离。</li>
-<li><strong>空闲列表</strong>，在堆内存不规整的情况下，JVM维护一个记录可用内存块的列表。在分配时，从列表中找出一块足够大的空间划分给对象，并更新列表记录。</li>
+<li><strong>空闲列表</strong>，在堆内存不规整的情况下，JVM维护一个记录可用内存块的列表。在分配时，从列表中找出一块足够大的空间划分给对象，并更新列表记录。<blockquote>
+<p>这不就是操作系统里的<strong>first fit</strong>嘛</p>
+</blockquote>
+</li>
 </ol>
- <div class="note note-info">
-            <p>这不就是操作系统里的<strong>first fit</strong>嘛</p> 
-          </div>
-
-<p> 其线程安全问题主要通过CAS和重试和 TLAB 本地分配缓冲区两种方法解决。</p>
- <div class="note note-info">
-            <p>每个线程在Java堆中分配一小块称为 <code>TLAB</code> 的内存空间。线程需要分配对象时，直接从 <code>TLAB</code> 中分配。只有当 <code>TLAB</code> 用完并分配新的 <code>TLAB</code> 时，才需要同步锁定，使用全局分配指针。</p> <p>如果关闭 <code>TLAB</code>，对象直接在共享堆上分配，会导致同步竞争增加，且 Eden 区占用更快，容易触发频繁 Young GC，甚至让部分对象过早晋升到老年代，间接加剧 Full GC。</p> 
-          </div>
+<p> 其线程安全问题主要通过CAS和重试和 TLAB 本地分配缓冲区<sup id="fnref:2" class="footnote-ref"><a href="#fn:2" rel="footnote"><span class="hint--top hint--rounded" aria-label="每个线程在Java堆中分配一小块称为 `TLAB` 的内存空间。线程需要分配对象时，直接从 `TLAB` 中分配。只有当 `TLAB` 用完并分配新的 `TLAB` 时，才需要同步锁定，使用全局分配指针。">[2]</span></a></sup>两种方法解决。</p>
+<blockquote>
+<p>如果关闭 <code>TLAB</code>，对象直接在共享堆上分配，会导致同步竞争增加，且 Eden 区占用更快，容易触发频繁 Young GC，甚至让部分对象过早晋升到老年代，间接加剧 Full GC。</p>
+</blockquote>
 </li>
 <li><p>JVM将分配到的空间都初始化为零值（<code>0</code>、<code>0.0</code>、<code>false</code>、<code>null</code>等）。</p>
 </li>
@@ -550,7 +548,11 @@ B--&gt;|否|C--&gt;D
 <li>可能造成伪共享，即两个无关的变量在同一个缓存中，当一个线程修改其中的一个变量时，会导致整个缓存行失效。</li>
 </ul>
 <p>一个<code>new Object()</code>对象在64位的JVM上的大小是16字节（8字节的 Mark Word + 4字节的类型指针 + 4字节的对齐填充）。而一般而言，一个对象的引用占4个字节（在压缩指针的情况下）。</p>
-<h4 id="对象访问"><a href="#对象访问" class="headerlink" title="对象访问"></a>对象访问</h4><p>JVM一般通过两种方式访问对象：句柄和直接指针。<br><strong>句柄访问</strong>中，<code>reference</code> 中存储的是对象的句柄地址，而句柄中则包含了对象实例数据和类型数据各自的具体地址信息。优点是在对象移动时较为稳定，只需要更新句柄池中“实例数据指针”的值就行。这对垃圾收集算法非常友好。但缺点是访问速度较慢。<br><strong>直接指针访问</strong>则引用直接存储对象的地址，通过对象实例内部的“类型数据指针”再找到方法区中的类信息。优点是访问速度快，缺点是在垃圾收集器移动对象时，需要更新所有指向该对象的 <code>reference</code>，开销较大。这是 <code>HotSpot VM</code> 等主流虚拟机默认采用的方式。</p>
+<h4 id="对象访问"><a href="#对象访问" class="headerlink" title="对象访问"></a>对象访问</h4><p>JVM一般通过两种方式访问对象：句柄和直接指针。</p>
+<ul>
+<li><strong>句柄访问</strong>中，<code>reference</code> 中存储的是对象的句柄地址，而句柄中则包含了对象实例数据和类型数据各自的具体地址信息。优点是在对象移动时较为稳定，只需要更新句柄池中“实例数据指针”的值就行。这对垃圾收集算法非常友好。但缺点是访问速度较慢。</li>
+<li><strong>直接指针访问</strong>则引用直接存储对象的地址，通过对象实例内部的“类型数据指针”再找到方法区中的类信息。优点是访问速度快，缺点是在垃圾收集器移动对象时，需要更新所有指向该对象的 <code>reference</code>，开销较大。这是 <code>HotSpot VM</code> 等主流虚拟机默认采用的方式。</li>
+</ul>
 <h4 id="对象引用"><a href="#对象引用" class="headerlink" title="对象引用"></a>对象引用</h4><p>对象的引用有4种：强引用、软引用、弱引用和虚引用。</p>
 <ul>
 <li><strong>强引用</strong>：最普遍的引用类型。只有在该对象不可达时垃圾收集器才会回收。一般 <code>new</code> 出来的对象就是强引用。</li>
@@ -649,7 +651,7 @@ B--&gt;|否|C--&gt;D
 <td>并行</td>
 <td>复制</td>
 <td>与<code>Parallel Old</code>搭配</td>
-<td>JDK 8的默认配置<br>$吞吐量&#x3D;\frac{运行用户代码时间}{运行用户代码时间\ +\ 垃圾收集时间}$<br>该收集器的目标是达到一个可控制的吞吐量。高吞吐量意味着高效率利用CPU时间，适合在后台进行运算而不需要太多交互的任务</td>
+<td>JDK 8的默认配置<br>$吞吐量=\frac{运行用户代码时间}{运行用户代码时间\ +\ 垃圾收集时间}$<br>该收集器的目标是达到一个可控制的吞吐量。高吞吐量意味着高效率利用CPU时间，适合在后台进行运算而不需要太多交互的任务</td>
 </tr>
 <tr>
 <td><code>Serial Old</code></td>
@@ -760,10 +762,8 @@ B--&gt;|否|C--&gt;D
 </li>
 <li><p><strong>准备</strong><br>  正式为类变量分配内存并设置变量初始值，此时为静态变量进行内存分配并设置默认零值。</p>
 </li>
-<li><p><strong>解析</strong><br>  虚拟机将常量池内符号引用替换为直接引用的过程。</p>
-  <div class="note note-info">
-            <p><strong>符号引用</strong>用一组符号来描述引用的目标，如<code>com/example/MyClass</code>等。<br><strong>直接引用</strong>则是直接指向内存的指针。</p> 
-          </div></li>
+<li><p><strong>解析</strong><br>  虚拟机把常量池中的符号引用<sup id="fnref:3" class="footnote-ref"><a href="#fn:3" rel="footnote"><span class="hint--top hint--rounded" aria-label="**符号引用**用一组符号来描述引用的目标，如`com/example/MyClass`等。">[3]</span></a></sup>转换为直接引用<sup id="fnref:4" class="footnote-ref"><a href="#fn:4" rel="footnote"><span class="hint--top hint--rounded" aria-label="直接引用可以是指向目标的指针、相对偏移量或能够间接定位目标的句柄。">[4]</span></a></sup>。</p>
+</li>
 <li><p><strong>初始化</strong><br>  开始执行初始化方法<code>&lt;clinit&gt;()</code>的过程。准备阶段中对一些静态变量赋过零值了，此时会赋值为期望值。</p>
 </li>
 </ul>
@@ -819,6 +819,17 @@ webapp--&gt;shared--&gt;common--&gt;app
 catalina--&gt;common
 </code></pre>
 
+
+
+
+
+
+
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span><code>native</code> 声明的方法由本地代码实现。JVM 加载本地库（Windows 下为 <code>.dll</code>，Linux 下为 <code>.so</code>）后，通过 JNI（Java 本地接口）调用相应的 C 或 C++ 函数并取得返回值。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li><li><span id="fn:2" class="footnote-text"><span>每个线程在Java堆中分配一小块称为 <code>TLAB</code> 的内存空间。线程需要分配对象时，直接从 <code>TLAB</code> 中分配。只有当 <code>TLAB</code> 用完并分配新的 <code>TLAB</code> 时，才需要同步锁定，使用全局分配指针。
+<a href="#fnref:2" rev="footnote" class="footnote-backref"> ↩</a></span></span></li><li><span id="fn:3" class="footnote-text"><span><strong>符号引用</strong>用一组符号来描述引用的目标，如<code>com/example/MyClass</code>等。
+<a href="#fnref:3" rev="footnote" class="footnote-backref"> ↩</a></span></span></li><li><span id="fn:4" class="footnote-text"><span>直接引用可以是指向目标的指针、相对偏移量或能够间接定位目标的句柄。
+<a href="#fnref:4" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -836,7 +847,7 @@ catalina--&gt;common
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" class="category-chain-item">编程基础</a>
   
   
 
@@ -853,6 +864,10 @@ catalina--&gt;common
       
         <a href="../../../../tags/java/" class="print-no-link">#java</a>
       
+        <a href="../../../../tags/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/" class="print-no-link">#内存管理</a>
+      
+        <a href="../../../../tags/JVM/" class="print-no-link">#JVM</a>
+      
     </div>
   
 </div>
@@ -863,7 +878,7 @@ catalina--&gt;common
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>JVM的底层实现</div>
+      <div>JVM 的内存管理、垃圾回收与类加载</div>
       <div>https://tech.ivanclf.com/2025/10/06/jvm/</div>
     </div>
     <div class="license-meta">
@@ -908,9 +923,9 @@ catalina--&gt;common
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../10/sql/" title="SQL基础">
+                      <a href="../../../../2025/10/10/sql/" title="数据库基础 - 关系模型、范式与 SQL 查询">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">SQL基础</span>
+                        <span class="hidden-mobile">数据库基础 - 关系模型、范式与 SQL 查询</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -918,8 +933,8 @@ catalina--&gt;common
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../../09/30/concurrent-2/" title="并发基础 - 2">
-                        <span class="hidden-mobile">并发基础 - 2</span>
+                      <a href="../../../../2025/09/30/concurrent-2/" title="Java 并发 - 内存模型、锁与虚拟线程">
+                        <span class="hidden-mobile">Java 并发 - 内存模型、锁与虚拟线程</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

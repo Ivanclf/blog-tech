@@ -19,20 +19,20 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="责任链模式这是一种行为设计模式，允许你将请求沿着处理器链进行传递。收到请求后，每个处理器均可以对请求进行处理，或将其传递给链上的下一个处理者。 工作流程 客户端 client 发送一个请求到处理链的第一个节点，请求包含要处理的数据和上下文信息 处理者 handler 接收到请求后，进行判断 如果自己能处理，就处理请求（并决定是否能传递） 如果自己不能处理，就直接传递给下一个处理者   过程重复，直">
+    <meta name="description" content="面向对象的设计原则继承与多态让多个实现可以通过同一个接口调用。接下来以订单通知为例，看怎样划分职责，才能在增加通知渠道时少改已有代码。    原则 在通知服务里怎样应用    单一职责 订单服务决定何时通知，发送器负责把消息送出去   开闭原则 新增邮件渠道时增加一种发送器，尽量保留原来的下单流程   里氏替换 每种发送器都遵守接口对成功、失败和异常的约定   接口隔离 只需要发送通知的调用方不必">
 <meta property="og:type" content="article">
 <meta property="og:title" content="设计模式">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/11/08/design-mode/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="责任链模式这是一种行为设计模式，允许你将请求沿着处理器链进行传递。收到请求后，每个处理器均可以对请求进行处理，或将其传递给链上的下一个处理者。 工作流程 客户端 client 发送一个请求到处理链的第一个节点，请求包含要处理的数据和上下文信息 处理者 handler 接收到请求后，进行判断 如果自己能处理，就处理请求（并决定是否能传递） 如果自己不能处理，就直接传递给下一个处理者   过程重复，直">
+<meta property="og:description" content="面向对象的设计原则继承与多态让多个实现可以通过同一个接口调用。接下来以订单通知为例，看怎样划分职责，才能在增加通知渠道时少改已有代码。    原则 在通知服务里怎样应用    单一职责 订单服务决定何时通知，发送器负责把消息送出去   开闭原则 新增邮件渠道时增加一种发送器，尽量保留原来的下单流程   里氏替换 每种发送器都遵守接口对成功、失败和异常的约定   接口隔离 只需要发送通知的调用方不必">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2025-11-07T16:04:07.000Z">
-<meta property="article:modified_time" content="2026-10-10T05:40:45.973Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.883Z">
 <meta property="article:author" content="Ivan Chan">
 <meta property="article:tag" content="java">
 <meta property="article:tag" content="spring">
-<meta property="article:tag" content="spring-boot">
 <meta property="article:tag" content="设计模式">
+<meta property="article:tag" content="多态">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -355,7 +355,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          3.8k 字
+          3.7k 字
         
       </span>
     
@@ -366,7 +366,7 @@
         
         
         
-          32 分钟
+          31 分钟
         
       </span>
     
@@ -423,80 +423,83 @@
             
               <div class="markdown-body">
                 
-                <h2 id="责任链模式"><a href="#责任链模式" class="headerlink" title="责任链模式"></a>责任链模式</h2><p>这是一种行为设计模式，允许你将请求沿着处理器链进行传递。收到请求后，每个处理器均可以对请求进行处理，或将其传递给链上的下一个处理者。</p>
-<h3 id="工作流程"><a href="#工作流程" class="headerlink" title="工作流程"></a>工作流程</h3><ol>
-<li>客户端 client 发送一个请求到处理链的第一个节点，请求包含要处理的数据和上下文信息</li>
-<li>处理者 handler 接收到请求后，进行判断<ul>
-<li>如果自己能处理，就处理请求（并决定是否能传递）</li>
-<li>如果自己不能处理，就直接传递给下一个处理者</li>
-</ul>
-</li>
-<li>过程重复，直到链上某个处理器能处理该请求或链上没有更多的处理者</li>
-</ol>
-<h3 id="优缺点"><a href="#优缺点" class="headerlink" title="优缺点"></a>优缺点</h3><p><strong>优点</strong></p>
-<ul>
-<li>降低耦合度，将请求的发送者和接收者解耦</li>
-<li>增加灵活性，可以将处理者动态添加、删除或重排，在不影响现有代码的情况下扩展功能</li>
-<li>责任分离，避免了庞大的判断语句</li>
-</ul>
-<p><strong>缺点</strong></p>
-<ul>
-<li>性能问题，请求可能经过多个处理者才能被处理</li>
-<li>调试困难，请求在链中传递，调试比较麻烦</li>
-<li>请求可能不会被处理</li>
-</ul>
-<h3 id="应用"><a href="#应用" class="headerlink" title="应用"></a>应用</h3><p>web 过滤器链（如网关，安全相关等）、审批流程、游戏开发、权限验证等</p>
-<h2 id="工厂模式"><a href="#工厂模式" class="headerlink" title="工厂模式"></a>工厂模式</h2><div class="note note-danger">
+                <h2 id="面向对象的设计原则"><a href="#面向对象的设计原则" class="headerlink" title="面向对象的设计原则"></a>面向对象的设计原则</h2><p><a href="/2024/04/24/oo-2/#%E5%A4%9A%E6%80%81">继承与多态</a>让多个实现可以通过同一个接口调用。接下来以订单通知为例，看怎样划分职责，才能在增加通知渠道时少改已有代码。</p>
+<table>
+<thead>
+<tr>
+<th>原则</th>
+<th>在通知服务里怎样应用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单一职责</td>
+<td>订单服务决定何时通知，发送器负责把消息送出去</td>
+</tr>
+<tr>
+<td>开闭原则</td>
+<td>新增邮件渠道时增加一种发送器，尽量保留原来的下单流程</td>
+</tr>
+<tr>
+<td>里氏替换</td>
+<td>每种发送器都遵守接口对成功、失败和异常的约定</td>
+</tr>
+<tr>
+<td>接口隔离</td>
+<td>只需要发送通知的调用方不必实现模板管理、统计查询等接口</td>
+</tr>
+<tr>
+<td>依赖倒置</td>
+<td>订单流程依赖发送接口，具体厂商的 SDK 留给实现类处理</td>
+</tr>
+</tbody></table>
+<h2 id="创建型模式"><a href="#创建型模式" class="headerlink" title="创建型模式"></a>创建型模式</h2><h3 id="工厂模式"><a href="#工厂模式" class="headerlink" title="工厂模式"></a>工厂模式</h3><div class="note note-danger">
             <p>腾讯混元 - 实习, 一面.</p> 
           </div>
 
-<p>这是一种创建型设计模式，提供了一种创建对象的最佳方式。</p>
-<h3 id="工作流程-1"><a href="#工作流程-1" class="headerlink" title="工作流程"></a>工作流程</h3><ol>
+<p>假设业务代码要发一条通知，发短信和发邮件需要的客户端、配置、初始化步骤都不一样。如果每个调用方都写一遍判断，增加一种通知方式就得改很多地方。把取得发送器的逻辑集中到一个工厂，调用方只需要知道自己要用哪个渠道。</p>
+<p>下面以简单工厂为例。</p>
+<h4 id="工作流程"><a href="#工作流程" class="headerlink" title="工作流程"></a>工作流程</h4><ol>
 <li>定义产品接口，创建一个抽象的产品接口，定义产品应该具备的基本方法和属性</li>
 <li>实现具体的产品，根据接口实现多个具体产品类</li>
 <li>建立一个工厂类，负责根据输入条件（即参数）创建具体产品</li>
 <li>客户端不直接使用 new 关键字创建对象，而是调用工厂方法，传入相应参数，工厂返回适当的产品实例给客户端使用</li>
 </ol>
-<h3 id="优缺点-1"><a href="#优缺点-1" class="headerlink" title="优缺点"></a>优缺点</h3><p><strong>优点</strong></p>
-<ul>
-<li>封装了创建逻辑，将复杂的对象创建隐藏在工厂内部</li>
-<li>降低了耦合度，将客户端代码和具体产品类解耦</li>
-<li>易于扩展，添加新产品时只需新增具体产品类和修改工厂，实现开闭原则</li>
-<li>统一管理，可以在工厂中统一管理对象的创建过程，实现对象的复用、缓存等优化</li>
+<h4 id="优点和局限"><a href="#优点和局限" class="headerlink" title="优点和局限"></a>优点和局限</h4><ul>
+<li>调用方只依赖产品接口，测试时可以替换实现。</li>
+<li>创建逻辑集中在一处，方便统一配置对象、管理缓存和复用实例。</li>
 </ul>
-<h3 id="应用场景"><a href="#应用场景" class="headerlink" title="应用场景"></a>应用场景</h3><ul>
-<li>数据库的链接，如不同数据库间的链接和动态切换，连接池的管理等</li>
-<li>日志系统、支付系统、游戏对象创建等的实现</li>
-<li>在 spring boot 中，常见于 Bean 工厂的实现，还有 RestTemplate 工厂、数据源工厂、mq 工厂等工厂实现</li>
+<p>如果工厂内部写了一个很长的 <code>switch</code>，每加一种渠道仍要修改这个工厂。实现较多时，可以在启动时注册各个发送器，使用时按渠道查找。</p>
+<h4 id="应用场景"><a href="#应用场景" class="headerlink" title="应用场景"></a>应用场景</h4><ul>
+<li>创建数据库连接时，集中管理数据源的选择和连接池配置。</li>
+<li>日志系统、支付系统可以按配置选择不同的实现。</li>
+<li>Spring 的 <code>BeanFactory</code> 负责按名称或类型取得 Bean。</li>
+<li>创建线程时，可以通过 <code>ThreadFactory</code> 统一设置线程名前缀。</li>
 </ul>
-<h3 id="其它"><a href="#其它" class="headerlink" title="其它"></a>其它</h3><ul>
-<li>可以通过工厂模式来创建线程，并在工厂方法中设置其前缀名</li>
-</ul>
-<h2 id="单例模式"><a href="#单例模式" class="headerlink" title="单例模式"></a>单例模式</h2><div class="note note-danger">
+<h3 id="单例模式"><a href="#单例模式" class="headerlink" title="单例模式"></a>单例模式</h3><div class="note note-danger">
             <p>腾讯混元 - 实习, 一面.</p> 
           </div>
 
 <p>这是一种创建型设计模式，确保一个类只有一个实例，并提供一个全局访问点来访问这个唯一实例</p>
-<h3 id="单例实现"><a href="#单例实现" class="headerlink" title="单例实现"></a>单例实现</h3><div class="note note-danger">
+<h4 id="单例实现"><a href="#单例实现" class="headerlink" title="单例实现"></a>单例实现</h4><div class="note note-danger">
             <p>字节跳动 - 番茄小说&#x2F;红果短句&#x2F;番茄畅听，一面</p> 
           </div>
 
-<h4 id="饿汉式"><a href="#饿汉式" class="headerlink" title="饿汉式"></a>饿汉式</h4><p>这种在类加载时就创建一个实例, 天然线程安全, 但若未使用则会浪费内存</p>
+<h5 id="饿汉式"><a href="#饿汉式" class="headerlink" title="饿汉式"></a>饿汉式</h5><p>这种在类加载时就创建一个实例, 天然线程安全, 但若未使用则会浪费内存</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Singleton</span> &#123;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Singleton</span> <span class="hljs-variable">INSTANCE</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Singleton</span>();<br>    <span class="hljs-keyword">private</span> <span class="hljs-title function_">Singleton</span><span class="hljs-params">()</span> &#123;&#125;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> Singleton <span class="hljs-title function_">getInstance</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> INSTANCE; &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<h4 id="懒汉式"><a href="#懒汉式" class="headerlink" title="懒汉式"></a>懒汉式</h4><p>在首次使用时创建实例, 通过 <code>synchronized</code> 保证线程安全, 但每次获取时都要同步, 性能较低</p>
+<h5 id="懒汉式"><a href="#懒汉式" class="headerlink" title="懒汉式"></a>懒汉式</h5><p>在首次使用时创建实例, 通过 <code>synchronized</code> 保证线程安全, 但每次获取时都要同步, 性能较低</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Singleton</span> &#123;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> Singleton instance;<br>    <span class="hljs-keyword">private</span> <span class="hljs-title function_">Singleton</span><span class="hljs-params">()</span> &#123;&#125;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">synchronized</span> Singleton <span class="hljs-title function_">getInstance</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">if</span> (instance == <span class="hljs-literal">null</span>) instance = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Singleton</span>();<br>        <span class="hljs-keyword">return</span> instance;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<h4 id="双重检查锁"><a href="#双重检查锁" class="headerlink" title="双重检查锁"></a>双重检查锁</h4><p>懒加载 + 高效同步, 仅在第一次创建时加锁, 后续直接返回实例即可. 需要 <code>volatile</code> 关键字防止指令重排.</p>
+<h5 id="双重检查锁"><a href="#双重检查锁" class="headerlink" title="双重检查锁"></a>双重检查锁</h5><p>懒加载 + 高效同步, 仅在第一次创建时加锁, 后续直接返回实例即可. 需要 <code>volatile</code> 关键字防止指令重排.</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Singleton</span> &#123;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">volatile</span> Singleton instance;<br>    <span class="hljs-keyword">private</span> <span class="hljs-title function_">Singleton</span><span class="hljs-params">()</span> &#123;&#125;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> Singleton <span class="hljs-title function_">getInstance</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">if</span> (instance == <span class="hljs-literal">null</span>) &#123;<br>            <span class="hljs-keyword">synchronized</span> (Singleton.class) &#123;<br>                <span class="hljs-keyword">if</span> (instance == <span class="hljs-literal">null</span>) instance = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Singleton</span>();<br>            &#125;<br>        &#125;<br>        <span class="hljs-keyword">return</span> instance;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<h4 id="静态内部类"><a href="#静态内部类" class="headerlink" title="静态内部类"></a>静态内部类</h4><p>利用类加载机制实现懒加载, 且线程安全。其本质上还是饿汉式加载。</p>
+<h5 id="静态内部类"><a href="#静态内部类" class="headerlink" title="静态内部类"></a>静态内部类</h5><p>利用类加载机制实现懒加载, 且线程安全。其本质上还是饿汉式加载。</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Singleton</span> &#123;<br>    <span class="hljs-keyword">private</span> <span class="hljs-title function_">Singleton</span><span class="hljs-params">()</span> &#123;&#125;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Holder</span> &#123;<br>        <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Singleton</span> <span class="hljs-variable">INSTANCE</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Singleton</span>();<br>    &#125;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> Singleton <span class="hljs-title function_">getInstance</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> Holder.INSTANCE;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<h4 id="枚举"><a href="#枚举" class="headerlink" title="枚举"></a>枚举</h4><p>由 JVM 保证线程安全, 能天然防止反射攻击和反序列化破坏</p>
+<h5 id="枚举"><a href="#枚举" class="headerlink" title="枚举"></a>枚举</h5><p>由 JVM 保证线程安全, 能天然防止反射攻击和反序列化破坏</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-title class_">Singleton</span> &#123;<br>    INSTANCE;<br>    <span class="hljs-comment">// 可添加业务方法</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">doSomething</span><span class="hljs-params">()</span> &#123;&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<h3 id="优缺点-2"><a href="#优缺点-2" class="headerlink" title="优缺点"></a>优缺点</h3><p><strong>优点</strong></p>
+<h4 id="优缺点"><a href="#优缺点" class="headerlink" title="优缺点"></a>优缺点</h4><p><strong>优点</strong></p>
 <ul>
 <li>严格控制实例数量，避免因多个实例导致的资源冲突或状态不一致</li>
 <li>通过提供统一的访问入口简化管理和控制</li>
@@ -509,35 +512,68 @@
 <li>单例的全局状态会影响单元测试的独立性</li>
 <li>可能会导致线程安全问题</li>
 </ul>
-<h3 id="应用场景-1"><a href="#应用场景-1" class="headerlink" title="应用场景"></a>应用场景</h3><ul>
+<p><strong>应用场景</strong></p>
+<ul>
 <li>配置管理</li>
 <li>日志系统、数据库连接池、缓存系统等</li>
 <li>spring boot 中默认的 Bean 都是单例模式</li>
 </ul>
-<h2 id="SOA"><a href="#SOA" class="headerlink" title="SOA"></a>SOA</h2><p>SOA (<strong>Service-Oriented Architecture</strong> 面向服务架构) 是一种软件架构设计原则。它强调将应用程序拆分成相互独立的服务，通过标准化的接口进行通信。SOA 关注于服务的重用性和组合性，但并没有具体规定服务的大小。微服务则是 SOA 思想的一种具体实践方式。</p>
-<h2 id="SPI"><a href="#SPI" class="headerlink" title="SPI"></a>SPI</h2><p>我们一般用到的都是 API（Application Programming Interface），即他人已经实现好的功能。而 SPI（Service Provider Interface）是服务提供者接口，主要用于框架扩展。SPI 的核心思想是面向接口编程 + 策略模式 + 配置文件，框架定义接口，由第三方服务提供者来实现这些接口，从而实现框架的扩展性。</p>
-<p>一般 SPI 需要实现以下要素</p>
-<p><strong>服务接口</strong>：由框架或调用方去定义。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">MessageService</span> &#123;<br>    String <span class="hljs-title function_">getMessage</span><span class="hljs-params">()</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
-
-<p><strong>服务实现类</strong>：由第三方或插件方提供，必须提供无参构造</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HelloService</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">MessageService</span> &#123;<br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">getMessage</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hello SPI&quot;</span>; &#125;<br>&#125;<br><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HiService</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">MessageService</span> &#123;<br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">getMessage</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hi SPI&quot;</span>; &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
-
-<p><strong>配置文件</strong>：在 <code>META-INF/services/</code> 目录下创建以服务接口全限定名命名的文件，每行写一个实现类全限定名</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">com.example.spi.impl.HelloService<br>com.example.spi.impl.HiService<br></code></pre></td></tr></table></figure>
-
-<p><strong><code>ServiceLoader</code></strong>：JDK 提供的加载器，运行时解析配置并反射实例化</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs java">ServiceLoader&lt;MessageService&gt; loader = ServiceLoader.load(MessageService.class);<br><span class="hljs-keyword">for</span> (MessageService service : loader) &#123;   <span class="hljs-comment">// 懒加载，迭代到才实例化</span><br>    System.out.println(service.getMessage());<br>&#125;<br></code></pre></td></tr></table></figure>
-
-<p>其实现过程如下</p>
-<ol>
-<li>发现阶段，ServiceLoader 根据服务接口的全限定名，在类路径的 <code>META-INF/services/</code> 目录下查找对应的文件，并读取其中的实现类全限定名列表。</li>
-<li>加载阶段，使用指定的类加载器或按双亲委派模型去加载每个实现类（通过 <code>Class.forName(className, false, loader)</code>），如果类加载失败（如类未找到或不是接口的实现，会抛出异常）。</li>
-<li>实例化和缓存阶段，通过反射调用无参构造函数实例化每个实现类，并将实例缓存到 <code>LinkedHashMap</code> 中，确保每个实力类只实例化一次。</li>
-<li>迭代使用阶段，通过 <code>ServiceLoader.iterator()</code> 获取迭代器，按需懒加载下一个实现类实例，并基于缓存机制避免重复返回同一实现类。</li>
+<h2 id="结构型模式"><a href="#结构型模式" class="headerlink" title="结构型模式"></a>结构型模式</h2><h3 id="装饰器模式"><a href="#装饰器模式" class="headerlink" title="装饰器模式"></a>装饰器模式</h3><p>如果要给发送器加一层日志，可以让一个新对象也实现 <code>Sender</code>，内部保存原来的发送器。调用 <code>send</code> 时先记录日志，再把消息交给它。这样短信和邮件都能复用同一层日志逻辑。</p>
+<p>Java IO 里也有类似的组合方式，例如把 <code>InputStreamReader</code> 包进 <code>BufferedReader</code>，就能在原有读字符的能力上增加缓冲和按行读取。见 <a href="/2025/09/26/java-io/#TCP-%E5%9B%9E%E5%B0%84%E7%A4%BA%E4%BE%8B">Java IO 的回射示例</a>。</p>
+<h2 id="行为型模式"><a href="#行为型模式" class="headerlink" title="行为型模式"></a>行为型模式</h2><h3 id="责任链模式"><a href="#责任链模式" class="headerlink" title="责任链模式"></a>责任链模式</h3><p>这是一种行为设计模式，允许你将请求沿着处理器链进行传递。收到请求后，每个处理器均可以对请求进行处理，或将其传递给链上的下一个处理者。</p>
+<ul>
+<li><strong>责任链的应用</strong>：web 过滤器链（如网关，安全相关等）、审批流程、游戏开发、权限验证等</li>
+</ul>
+<h4 id="工作流程-1"><a href="#工作流程-1" class="headerlink" title="工作流程"></a>工作流程</h4><ol>
+<li>客户端 client 发送一个请求到处理链的第一个节点，请求包含要处理的数据和上下文信息</li>
+<li>处理者 handler 接收到请求后，进行判断<ul>
+<li>如果自己能处理，就处理请求（并决定是否能传递）</li>
+<li>如果自己不能处理，就直接传递给下一个处理者</li>
+</ul>
+</li>
+<li>过程重复，直到链上某个处理器能处理该请求或链上没有更多的处理者</li>
 </ol>
-<p>常见的 SPI 有 JDBC 的 <code>java.sql.Driver</code>、 SLF4J 的 Binding 等。</p>
-<h2 id="装饰器模式"><a href="#装饰器模式" class="headerlink" title="装饰器模式"></a>装饰器模式</h2><p>通过组合替代继承来扩展原始类的功能。适合处理继承关系比较复杂的场景，如 IO 流等。</p>
+<h4 id="优缺点-1"><a href="#优缺点-1" class="headerlink" title="优缺点"></a>优缺点</h4><p><strong>优点</strong></p>
+<ul>
+<li>降低耦合度，将请求的发送者和接收者解耦</li>
+<li>增加灵活性，可以将处理者动态添加、删除或重排，在不影响现有代码的情况下扩展功能</li>
+<li>责任分离，避免了庞大的判断语句</li>
+</ul>
+<p><strong>缺点</strong></p>
+<ul>
+<li>性能问题，请求可能经过多个处理者才能被处理</li>
+<li>调试困难，请求在链中传递，调试比较麻烦</li>
+<li>请求可能不会被处理</li>
+</ul>
+<h3 id="策略模式"><a href="#策略模式" class="headerlink" title="策略模式"></a>策略模式</h3><p>通知渠道确定以后，业务代码只做一件事：把消息交给发送器。短信要填模板参数，邮件要设置主题和正文。把这些差异封装在实现同一接口的对象里，调用方就能用同一套流程执行不同的发送策略。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Sender</span> &#123;<br>    <span class="hljs-keyword">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String message)</span>;<br>&#125;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">NotificationService</span> &#123;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Sender sender;<br><br>    NotificationService(Sender sender) &#123;<br>        <span class="hljs-built_in">this</span>.sender = sender;<br>    &#125;<br><br>    <span class="hljs-keyword">void</span> <span class="hljs-title function_">notifyPaid</span><span class="hljs-params">(String orderId)</span> &#123;<br>        sender.send(<span class="hljs-string">&quot;订单 &quot;</span> + orderId + <span class="hljs-string">&quot; 已支付&quot;</span>);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>创建 <code>NotificationService</code> 时传入短信发送器，就发短信。测试时传入 <code>System.out::println</code>，就能在控制台看到通知内容。这里没有工厂，策略仍然可以替换。</p>
+<h4 id="工厂与策略怎样配合"><a href="#工厂与策略怎样配合" class="headerlink" title="工厂与策略怎样配合"></a>工厂与策略怎样配合</h4><p>如果通知渠道要等请求进来才能确定，可以把选择推迟到调用时。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">Sender</span> <span class="hljs-variable">sender</span> <span class="hljs-operator">=</span> senderFactory.getSender(channel);<br><span class="hljs-keyword">new</span> <span class="hljs-title class_">NotificationService</span>(sender).notifyPaid(orderId);<br></code></pre></td></tr></table></figure>
+
+<p>第一行负责<strong>取得哪个对象</strong>，第二行通过统一接口执行<strong>这个对象怎样发送</strong>。工厂可以按需构造对象，也可以返回已有实例。如果所有实例都由 Spring 创建好了，按名字从 Map 里取 Bean 的部分更接近注册表查找。</p>
+<p>实际项目里，选择条件不一定是一个名字。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>怎样选择</th>
+<th>选中后执行什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="/2026/01/27/common-business-model-2/#%E6%8C%89%E6%A8%A1%E5%9E%8B%E5%90%8D%E7%A7%B0%E9%80%89%E6%8B%A9%E6%9C%8D%E5%8A%A1">多厂商模型调用</a></td>
+<td>用请求中的模型名查找已启用的服务</td>
+<td>组装厂商请求，调用模型</td>
+</tr>
+<tr>
+<td><a href="/2026/03/18/rag/#%E9%80%89%E6%8B%A9%E8%A7%A3%E6%9E%90%E5%99%A8">RAG 文档提取</a></td>
+<td>依次询问解析器能否处理这份文件</td>
+<td>从输入流提取正文</td>
+</tr>
+</tbody></table>
+<p>如果实现类由其他模块提供，还要解决怎样发现它们的问题，可以接着看 <a href="/2025/09/26/java/#SPI">Java SPI</a>。</p>
 
                 
               </div>
@@ -556,7 +592,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" class="category-chain-item">编程基础</a>
   
   
 
@@ -575,9 +611,9 @@
       
         <a href="../../../../tags/spring/" class="print-no-link">#spring</a>
       
-        <a href="../../../../tags/spring-boot/" class="print-no-link">#spring-boot</a>
-      
         <a href="../../../../tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="print-no-link">#设计模式</a>
+      
+        <a href="../../../../tags/%E5%A4%9A%E6%80%81/" class="print-no-link">#多态</a>
       
     </div>
   

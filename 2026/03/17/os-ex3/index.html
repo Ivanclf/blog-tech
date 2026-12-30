@@ -19,25 +19,26 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="上一篇说到，对于客户端卡在 fgets，感知不到服务器断开的问题，可以使用某些函数来解决。以下将讲清楚这些函数的使用方式。这些函数的核心作用是，让进程同时监听多个 FD，仅当任意一个 FD 有事件时才唤醒线程，这样，既不会漏了键盘输入，也不会漏了断开事件。 以 select 为例。当服务器被 kill -9 后，内核会主动给客户端发 FIN，客户端内核将该 sockfd 标记为“可读”，然后 se">
+    <meta name="description" content="TCP 回射程序有个问题：当客户端卡在 fgets 等键盘输入时，即使套接字已经收到了对端的关闭通知，程序也要等用户再敲一次回车才去读它。怎样让程序先处理就绪的那一端？ 以 select 为例，把标准输入和套接字放到同一个读集合里。对端正常关闭连接时，套接字也会被标记为可读。收完已有数据后，read 返回 0，客户端就知道不会再有新数据了。 select该函数的核心作用是，让程序同时监听多个文件的">
 <meta property="og:type" content="article">
-<meta property="og:title" content="操作系统额外内容 - IO 复用常用函数">
+<meta property="og:title" content="操作系统实践 - I&#x2F;O 多路复用与协程">
 <meta property="og:url" content="https://tech.ivanclf.com/2026/03/17/os-ex3/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="上一篇说到，对于客户端卡在 fgets，感知不到服务器断开的问题，可以使用某些函数来解决。以下将讲清楚这些函数的使用方式。这些函数的核心作用是，让进程同时监听多个 FD，仅当任意一个 FD 有事件时才唤醒线程，这样，既不会漏了键盘输入，也不会漏了断开事件。 以 select 为例。当服务器被 kill -9 后，内核会主动给客户端发 FIN，客户端内核将该 sockfd 标记为“可读”，然后 se">
+<meta property="og:description" content="TCP 回射程序有个问题：当客户端卡在 fgets 等键盘输入时，即使套接字已经收到了对端的关闭通知，程序也要等用户再敲一次回车才去读它。怎样让程序先处理就绪的那一端？ 以 select 为例，把标准输入和套接字放到同一个读集合里。对端正常关闭连接时，套接字也会被标记为可读。收完已有数据后，read 返回 0，客户端就知道不会再有新数据了。 select该函数的核心作用是，让程序同时监听多个文件的">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2026/03/17/os-ex3/pollevents.png">
 <meta property="article:published_time" content="2026-03-17T03:00:31.000Z">
-<meta property="article:modified_time" content="2026-03-30T13:23:39.453Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.925Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="碎片知识">
-<meta property="article:tag" content="日常">
+<meta property="article:tag" content="IO">
+<meta property="article:tag" content="虚拟线程">
+<meta property="article:tag" content="多线程">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2026/03/17/os-ex3/pollevents.png">
   
   
   
-  <title>操作系统额外内容 - IO 复用常用函数 - Ivan的技术笔记</title>
+  <title>操作系统实践 - I/O 多路复用与协程 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -332,7 +333,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">操作系统额外内容 - IO 复用常用函数</span>
+            <span id="subtitle">操作系统实践 - I/O 多路复用与协程</span>
           
         </div>
 
@@ -355,7 +356,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          4.7k 字
+          4.5k 字
         
       </span>
     
@@ -366,7 +367,7 @@
         
         
         
-          39 分钟
+          38 分钟
         
       </span>
     
@@ -418,13 +419,13 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">操作系统额外内容 - IO 复用常用函数</h1>
+            <h1 id="seo-header">操作系统实践 - I/O 多路复用与协程</h1>
             
             
               <div class="markdown-body">
                 
-                <p>上一篇说到，对于客户端卡在 <code>fgets</code>，感知不到服务器断开的问题，可以使用某些函数来解决。以下将讲清楚这些函数的使用方式。这些函数的核心作用是，让进程同时监听多个 FD，仅当任意一个 FD 有事件时才唤醒线程，这样，既不会漏了键盘输入，也不会漏了断开事件。</p>
-<p>以 <code>select</code> 为例。当服务器被 <code>kill -9</code> 后，内核会主动给客户端发 FIN，客户端内核将该 <code>sockfd</code> 标记为“可读”，然后 <code>select</code> 检测到 <code>sockfd</code> 有读事件，唤醒进程，于是进程不再卡在 <code>fgets</code> 而是优先处理套接字事件。</p>
+                <p><a href="/2026/03/16/os-ex2/#%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%BF%9B%E7%A8%8B%E7%9B%B4%E6%8E%A5%E7%BB%88%E6%AD%A2">TCP 回射程序</a>有个问题：当客户端卡在 <code>fgets</code> 等键盘输入时，即使套接字已经收到了对端的关闭通知，程序也要等用户再敲一次回车才去读它。怎样让程序先处理就绪的那一端？</p>
+<p>以 <code>select</code> 为例，把标准输入和套接字放到同一个读集合里。对端正常关闭连接时，套接字也会被标记为可读。收完已有数据后，<code>read</code> 返回 0，客户端就知道不会再有新数据了。</p>
 <h2 id="select"><a href="#select" class="headerlink" title="select"></a><code>select</code></h2><p>该函数的核心作用是，让程序同时监听多个文件的描述符（File Descriptor <strong>FD</strong>）的可读&#x2F;可写&#x2F;异常事件，当其中任意一个 FD 满足条件时，函数返回并通知程序处理事件。</p>
 <h3 id="原型"><a href="#原型" class="headerlink" title="原型"></a>原型</h3><p>Linux 中 <code>select</code> 函数的原型为</p>
 <figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;sys/select.h&gt;</span></span><br><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;sys/time.h&gt;</span></span><br><br><span class="hljs-type">int</span> <span class="hljs-title function_">select</span><span class="hljs-params">(</span><br><span class="hljs-params">    <span class="hljs-type">int</span> nfds,                  <span class="hljs-comment">// 监听的最大 FD 编号 + 1</span></span><br><span class="hljs-params">    fd_set *readfds,           <span class="hljs-comment">// 监听“可读”事件的FD集合</span></span><br><span class="hljs-params">    fd_set *writefds,          <span class="hljs-comment">// 监听“可写”事件的FD集合</span></span><br><span class="hljs-params">    fd_set *exceptfds,         <span class="hljs-comment">// 监听“异常”事件的FD集合</span></span><br><span class="hljs-params">    <span class="hljs-keyword">struct</span> timeval *timeout    <span class="hljs-comment">// 超时时间（阻塞/非阻塞/定时）</span></span><br><span class="hljs-params">)</span>;<br></code></pre></td></tr></table></figure>
@@ -448,11 +449,7 @@
 <li><code>connect</code> 的已建立链接或连接失败。</li>
 <li>套接字错误待处理。</li>
 </ol>
-<p>若一个套接字存在带外数据或仍处于带外标记，那么它有异常条件待处理。</p>
-<div class="note note-info">
-            <p><strong>带外数据</strong> 的核心是 TCP 紧急数据，特点是只有1字节，优先传输。<br><strong>带外标记</strong> 的作用是标记仅仅数据在正常数据流中的位置，方便定位处理。</p> 
-          </div>
-
+<p>若一个套接字存在带外数据或仍处于带外标记<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="这里的带外数据指 TCP 的紧急数据。带外标记指示紧急数据在正常数据流中的位置，供接收方定位。">[1]</span></a></sup>，那么它有异常条件待处理。</p>
 <p>由上可以看出，当某个套接字发生错误时，它会被标记为既可读又可写。接收低水位标记合发送低水位标记的目的在于，允许应用进程控制在 <code>select</code> 返回可读或可写前，至少有多少数据可读，或有多大空间可写。</p>
 <h3 id="核心宏"><a href="#核心宏" class="headerlink" title="核心宏"></a>核心宏</h3><p>该函数需要通过如下宏操作 FD 集合：</p>
 <figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">FD_ZERO</span><span class="hljs-params">(fd_set *<span class="hljs-built_in">set</span>)</span>;        <span class="hljs-comment">// 清空 FD 集合</span><br><span class="hljs-type">void</span> <span class="hljs-title function_">FD_SET</span><span class="hljs-params">(<span class="hljs-type">int</span> fd, fd_set *<span class="hljs-built_in">set</span>)</span>; <span class="hljs-comment">// 将 FD 加入集合</span><br><span class="hljs-type">void</span> <span class="hljs-title function_">FD_CLR</span><span class="hljs-params">(<span class="hljs-type">int</span> fd, fd_set *<span class="hljs-built_in">set</span>)</span>; <span class="hljs-comment">// 将 FD 移出集合</span><br><span class="hljs-type">int</span> <span class="hljs-title function_">FD_ISSET</span><span class="hljs-params">(<span class="hljs-type">int</span> fd, fd_set *<span class="hljs-built_in">set</span>)</span>;<span class="hljs-comment">// 检查 FD 是否在就绪集合中</span><br></code></pre></td></tr></table></figure>
@@ -474,7 +471,7 @@
 <p><code>timeout</code> 是一个指定应等待毫秒数的正值。若指定为永远等待，则应该使用常数 <code>INFTIM</code>，即 -1。但该宏已被废弃，直接用 -1 就好。</p>
 <p>返回值表示的含义与 <code>select</code> 一致。</p>
 <h3 id="成员描述符"><a href="#成员描述符" class="headerlink" title="成员描述符"></a>成员描述符</h3><p>以下是指定 <code>events</code> 表示以及测试 <code>revents</code> 标志的一些常值。</p>
-<p><img src="pollevents.png" srcset="/img/loading.gif" lazyload alt="poll 函数输入的 events 合返回的 revents"></p>
+<p><img src="pollevents.png" srcset="/img/loading.gif" lazyload alt="poll 函数输入的 events 和返回的 revents"></p>
 <p>其中，第一部分为处理输入的三个常值，第二部分为处理输出的三个常值，第三部分为处理错误的三个常值。</p>
 <h3 id="特点-1"><a href="#特点-1" class="headerlink" title="特点"></a>特点</h3><p><code>select</code> 会直接修改传入的 <code>readfds/writefds</code> 集合，因此每次调用 <code>select</code> 前都必须重新初始化集合（因为既然是监听那肯定是放在 <code>while(1)</code> 里面的）。在 <code>select</code> 的基础上，<code>poll</code> 用结构体单独描述每个 FD 的监听需求和改进状态，避免了 <code>select</code> 中修改集合的问题。</p>
 <p><code>poll</code> 识别三类数据，普通(normal)、优先级带(priority band)和高优先级(high priority)。但仅高优先级对 TCP&#x2F;UDP有意义，优先级带仅适用于 STREAMS 套接字。</p>
@@ -522,26 +519,16 @@
 <p>如果并发数只有几个或十几个，那么其实 <code>poll</code> 更有优势。但在高并发场景下一般用 <code>epoll</code>。<code>epoll</code> 是 Linux 特有接口，无跨平台性。</p>
 <h3 id="LT-ET"><a href="#LT-ET" class="headerlink" title="LT&#x2F;ET"></a><code>LT</code>&#x2F;<code>ET</code></h3><ul>
 <li>水平触发 LT 时，只要 FD 处于就绪状态，每次调用 <code>epoll_wait</code> 都会触发事件。</li>
-<li>边缘触发 ET 时，仅当 FD 从非就绪变为就绪时触发一次事件，后续不再触发。</li>
+<li>边缘触发 ET 时，若只读了一部分就再次等待，缓冲区里剩余的数据可能等不到新的通知。常用做法是配合非阻塞描述符，持续读到 <code>EAGAIN</code>，同时处理 EOF 和其他错误。</li>
 </ul>
-<h2 id="协程"><a href="#协程" class="headerlink" title="协程"></a>协程</h2><p>有了线程这个概念为什么要需要协程？先看看线程的痛点。</p>
-<h2 id="线程的核心痛点"><a href="#线程的核心痛点" class="headerlink" title="线程的核心痛点"></a>线程的核心痛点</h2><p>线程虽然实现了并发，但它是内核态的调度单位，因此也就导致了以下几个问题</p>
-<ol>
-<li>切换&#x2F;调度开销极大。在调度时需要做上下文切换，每次切换时耗时大，在高并发场景下会被无限放大。</li>
-<li>内存开销高。每个线程会默认分配几 MB 的空间（Linux 下默认为 8MB），在多个线程时占用空间巨大。</li>
-<li>线程是抢占式调度，操作系统随时可能打断线程。多个线程操作共享数据时容易产生死锁等问题。</li>
-<li>实际业务中，大部分并发场景都是 IO 密集型。线程在执行这些任务时，绝大部分时间都在等待，但线程在等待时，仍然会占用资源而不会主动释放。</li>
-</ol>
-<h2 id="协程的概念"><a href="#协程的概念" class="headerlink" title="协程的概念"></a>协程的概念</h2><p>协程是用户态的轻量级的线程，可以通俗理解为“可以暂停和恢复的函数”。</p>
-<ol>
-<li>其切换开销极小，仅需要保存函数暂停点。</li>
-<li>内存开销低，由于其可以看作是一种函数，因此它占用的是栈空间，初始仅几 KB。</li>
-<li>协程是非抢占式，协作式调度。</li>
-<li>对于 IO 密集型任务，协程在遇到等待时会主动让出 CPU，让其他协程执行。</li>
-</ol>
-<p>协程的作用，实在执行函数 A 时，可以随时中断，去执行另一个函数 B，然后再次中断继续执行函数 A。但这一过程并不是函数调用，因为没有调用语句，这一整个过程看似像多线程，然而协程只有一个线程执行。</p>
-<h2 id="虚拟线程"><a href="#虚拟线程" class="headerlink" title="虚拟线程"></a>虚拟线程</h2><p>在 Java 中，协程的概念也叫做虚拟线程。详情看<a target="_blank" rel="noopener" href="https://ivanclf.github.io/2025/09/30/concurrent-2/#%E8%99%9A%E6%8B%9F%E7%BA%BF%E7%A8%8B">并发的文章</a></p>
-
+<h2 id="协程"><a href="#协程" class="headerlink" title="协程"></a>协程</h2><p>多路复用解决了怎样等待大量连接的问题。接下来考虑另一个问题：某个请求等数据库响应时，怎样先去处理其他请求，等数据就绪再从原来的位置继续？</p>
+<ul>
+<li><strong>线程的等待成本</strong>：如果每个连接都占用一个平台线程，许多线程可能同时阻塞在 IO 上。它们等待时通常不消耗 CPU 时间，但仍需要各自的栈和调度资源。大量线程频繁唤醒、切换，也会产生额外开销。</li>
+<li><strong>暂停与恢复</strong>：协程可以在等待操作完成时保存执行位置，主动让出执行机会。以事件循环为例，一个协程等待读取套接字时，运行时可以先执行其他就绪的协程。等多路复用器报告数据可读，再恢复前面的协程。协程和线程没有固定的一一对应关系。一个线程可以交替执行多个协程，运行时也可以用多个线程调度它们。若在事件循环里直接调用阻塞函数，同一线程上的其他协程也可能一起等待。</li>
+<li><strong>虚拟线程</strong>：Java 中由 JVM 调度的轻量级线程称为虚拟线程。它与平台线程如何配合，见 <a href="/2025/09/30/concurrent-2/#%E8%99%9A%E6%8B%9F%E7%BA%BF%E7%A8%8B">Java 虚拟线程</a>。</li>
+</ul>
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>这里的带外数据指 TCP 的紧急数据。带外标记指示紧急数据在正常数据流中的位置，供接收方定位。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -559,7 +546,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/OS/" class="category-chain-item">OS</a>
+  <a href="../../../../categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" class="category-chain-item">操作系统</a>
   
   
 
@@ -574,9 +561,11 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E7%A2%8E%E7%89%87%E7%9F%A5%E8%AF%86/" class="print-no-link">#碎片知识</a>
+        <a href="../../../../tags/IO/" class="print-no-link">#IO</a>
       
-        <a href="../../../../tags/%E6%97%A5%E5%B8%B8/" class="print-no-link">#日常</a>
+        <a href="../../../../tags/%E8%99%9A%E6%8B%9F%E7%BA%BF%E7%A8%8B/" class="print-no-link">#虚拟线程</a>
+      
+        <a href="../../../../tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" class="print-no-link">#多线程</a>
       
     </div>
   
@@ -588,7 +577,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>操作系统额外内容 - IO 复用常用函数</div>
+      <div>操作系统实践 - I/O 多路复用与协程</div>
       <div>https://tech.ivanclf.com/2026/03/17/os-ex3/</div>
     </div>
     <div class="license-meta">
@@ -643,8 +632,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../16/os-ex2/" title="操作系统额外内容 - 基本 TCP 套接字编程">
-                        <span class="hidden-mobile">操作系统额外内容 - 基本 TCP 套接字编程</span>
+                      <a href="../../../../2026/03/16/os-ex2/" title="操作系统实践 - TCP 套接字与回射服务器">
+                        <span class="hidden-mobile">操作系统实践 - TCP 套接字与回射服务器</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

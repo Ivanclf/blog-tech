@@ -19,23 +19,27 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="超卖问题与一人一单             美团后台开发 - 暑期实习, 一面.                           美的后端开发工程师-JAVA&#x2F;中国区域 - 秋招, 一面.              以优惠券抢购为例。规则：一共 N 张，限时开抢，一人一张，抢完为止。 为什么会超卖最直观的实现：  查这个用户是否已有订单，有就报错； 查库存，为 0 就报错； 扣库存、">
+    <meta name="description" content="一张优惠券只剩最后一个名额，两个请求同时到达。即便 Redis 依次执行每条命令，两个客户端仍可能先后读到同一个库存值。下面先看怎样避免多扣，再看请求太多时如何排队、合批。 单条命令与一组操作Redis 常规命令在主线程上依次执行。客户端把读取和扣减分成两条命令时，中间可能插入其他请求。网络层可以通过 IO 多路复用 同时服务许多连接。 后续版本只是把一部分工作挪出了主线程：    版本 变化 目">
 <meta property="og:type" content="article">
-<meta property="og:title" content="高并发下的 redis 缓存策略 - 2">
+<meta property="og:title" content="Redis - 高并发业务实践">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/09/24/redis-2/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="超卖问题与一人一单             美团后台开发 - 暑期实习, 一面.                           美的后端开发工程师-JAVA&#x2F;中国区域 - 秋招, 一面.              以优惠券抢购为例。规则：一共 N 张，限时开抢，一人一张，抢完为止。 为什么会超卖最直观的实现：  查这个用户是否已有订单，有就报错； 查库存，为 0 就报错； 扣库存、">
+<meta property="og:description" content="一张优惠券只剩最后一个名额，两个请求同时到达。即便 Redis 依次执行每条命令，两个客户端仍可能先后读到同一个库存值。下面先看怎样避免多扣，再看请求太多时如何排队、合批。 单条命令与一组操作Redis 常规命令在主线程上依次执行。客户端把读取和扣减分成两条命令时，中间可能插入其他请求。网络层可以通过 IO 多路复用 同时服务许多连接。 后续版本只是把一部分工作挪出了主线程：    版本 变化 目">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://tech.ivanclf.com/2025/09/24/redis-2/redis-pipeline-vs-transaction.png">
 <meta property="article:published_time" content="2025-09-24T03:14:34.000Z">
-<meta property="article:modified_time" content="2026-10-20T07:41:21.925Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.933Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="java">
+<meta property="article:tag" content="并发控制">
 <meta property="article:tag" content="redis">
+<meta property="article:tag" content="性能优化">
+<meta property="article:tag" content="库存管理">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tech.ivanclf.com/2025/09/24/redis-2/redis-pipeline-vs-transaction.png">
   
   
   
-  <title>高并发下的 redis 缓存策略 - 2 - Ivan的技术笔记</title>
+  <title>Redis - 高并发业务实践 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -330,7 +334,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">高并发下的 redis 缓存策略 - 2</span>
+            <span id="subtitle">Redis - 高并发业务实践</span>
           
         </div>
 
@@ -353,7 +357,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          3.6k 字
+          4k 字
         
       </span>
     
@@ -364,7 +368,7 @@
         
         
         
-          30 分钟
+          34 分钟
         
       </span>
     
@@ -416,12 +420,34 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">高并发下的 redis 缓存策略 - 2</h1>
+            <h1 id="seo-header">Redis - 高并发业务实践</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="超卖问题与一人一单"><a href="#超卖问题与一人一单" class="headerlink" title="超卖问题与一人一单"></a>超卖问题与一人一单</h2><div class="note note-danger">
+                <p>一张优惠券只剩最后一个名额，两个请求同时到达。即便 Redis 依次执行每条命令，两个客户端仍可能先后读到同一个库存值。下面先看怎样避免多扣，再看请求太多时如何排队、合批。</p>
+<h2 id="单条命令与一组操作"><a href="#单条命令与一组操作" class="headerlink" title="单条命令与一组操作"></a>单条命令与一组操作</h2><p>Redis 常规命令在主线程上依次执行。客户端把读取和扣减分成两条命令时，中间可能插入其他请求。网络层可以通过 <a href="/2026/03/17/os-ex3/">IO 多路复用</a> 同时服务许多连接。</p>
+<p>后续版本只是把一部分工作挪出了主线程：</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>变化</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4.0</td>
+<td>增加后台线程做<strong>异步删除</strong>（<code>UNLINK</code>、<code>FLUSHALL ASYNC</code> 等）</td>
+<td>删大 key、清库不再阻塞主线程</td>
+</tr>
+<tr>
+<td>6.0</td>
+<td>可配置 IO 线程分担网络读写与解析，<strong>命令执行仍是单线程</strong></td>
+<td>分摊网络开销，提高吞吐</td>
+</tr>
+</tbody></table>
+<h2 id="超卖问题与一人一单"><a href="#超卖问题与一人一单" class="headerlink" title="超卖问题与一人一单"></a>超卖问题与一人一单</h2><div class="note note-danger">
             <p>美团后台开发 - 暑期实习, 一面.</p> 
           </div>
 
@@ -497,158 +523,144 @@
 </tbody></table>
 <p>前者是性能优化，后者才是正确性保证。只做前者，锁失效或 Redis 抖动时照样会出双单。</p>
 <div class="note note-info">
-            <p><strong>再往前一步：库存也预扣在 Redis</strong>。真正的秒杀不会让几万请求打到 MySQL，而是在 Redis 里把库存减成负数就直接挡掉：</p> <figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- KEYS[1] = coupon:stock:5</span><br><span class="hljs-keyword">local</span> stock = <span class="hljs-built_in">tonumber</span>(redis.call(<span class="hljs-string">&#x27;GET&#x27;</span>, KEYS[<span class="hljs-number">1</span>]))<br><span class="hljs-keyword">if</span> stock == <span class="hljs-literal">nil</span> <span class="hljs-keyword">or</span> stock &lt;= <span class="hljs-number">0</span> <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-number">0</span> <span class="hljs-keyword">end</span><br>redis.call(<span class="hljs-string">&#x27;DECR&#x27;</span>, KEYS[<span class="hljs-number">1</span>])<br><span class="hljs-keyword">return</span> <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>  <p><code>GET</code> 和 <code>DECR</code> 放在同一段 Lua 里，Redis 执行脚本期间不插别的命令，扣减不会被打断。返回 1 才去同步数据库下的单，数据库那边再用 <code>stock &gt; 0</code> 与唯一索引做最终确认。</p> <p>另一种思路是<strong>双写 + 对账</strong>：请求同时落到 Redis 和数据库，两边都做原子扣减；数据库作为唯一真相源，后台线程或定时任务比对两边的库存，不一致就以库为准修复。一致性更强，但可用性更差——任一边故障都会让扣减卡住。只有数据库本身做了分库分表、写入能力足够时才值得这么做。</p> 
+            <p><strong>再往前一步：库存也预扣在 Redis</strong>。真正的秒杀不会让几万请求打到 MySQL，可以先在 Redis 中检查剩余库存，库存不足就直接返回：</p> <figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- KEYS[1] = coupon:stock:5</span><br><span class="hljs-keyword">local</span> stock = <span class="hljs-built_in">tonumber</span>(redis.call(<span class="hljs-string">&#x27;GET&#x27;</span>, KEYS[<span class="hljs-number">1</span>]))<br><span class="hljs-keyword">if</span> stock == <span class="hljs-literal">nil</span> <span class="hljs-keyword">or</span> stock &lt;= <span class="hljs-number">0</span> <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-number">0</span> <span class="hljs-keyword">end</span><br>redis.call(<span class="hljs-string">&#x27;DECR&#x27;</span>, KEYS[<span class="hljs-number">1</span>])<br><span class="hljs-keyword">return</span> <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>  <p><code>GET</code> 和 <code>DECR</code> 放在同一段 Lua 里，Redis 执行脚本期间不插别的命令，扣减不会被打断。返回 1 才去同步数据库下的单，数据库那边再用 <code>stock &gt; 0</code> 与唯一索引做最终确认。</p> <p>另一种思路是<strong>双写 + 对账</strong>：请求同时落到 Redis 和数据库，两边都做原子扣减；数据库作为唯一真相源，后台线程或定时任务比对两边的库存，不一致就以库为准修复。一致性更强，但可用性更差——任一边故障都会让扣减卡住。只有数据库本身做了分库分表、写入能力足够时才值得这么做。</p> 
           </div>
 
 <p>请求量再往上，入口还得限流——计数器、令牌桶、漏桶都行，把绝大多数请求挡在 Redis 之前。</p>
-<h2 id="持久化"><a href="#持久化" class="headerlink" title="持久化"></a>持久化</h2><div class="note note-danger">
-            <p>腾讯混元 - 实习, 一面.</p> 
-          </div>
+<h2 id="队列削峰与信息流"><a href="#队列削峰与信息流" class="headerlink" title="队列削峰与信息流"></a>队列削峰与信息流</h2><h3 id="阻塞队列"><a href="#阻塞队列" class="headerlink" title="阻塞队列"></a>阻塞队列</h3><p>抢单、秒杀这类场景，瞬时请求远超数据库的写入能力。<strong>读写分离解决不了</strong>——它只分摊读，写还是全压在主库上。要挡的是写，靠的是<strong>队列削峰</strong>：请求先入队、立刻返回，后台按数据库扛得住的速率慢慢消费。</p>
+<p>阻塞队列就是“空时取会等、满时放会等”的队列：</p>
+<ul>
+<li><strong>空时取</strong>：<code>BLPOP key timeout</code> 挂着等，有元素立刻返回，超时则返回 nil；</li>
+<li><strong>满时放</strong>：Redis 的 List 没有容量上限，得业务层自己查 <code>LLEN</code>。</li>
+</ul>
+<p>Java 侧对应 <code>BlockingQueue</code>（<code>ArrayBlockingQueue</code>、<code>LinkedBlockingQueue</code>）。</p>
+<p>局限也明显：不持久化、没有 ack，消费者崩溃消息就没了，多个实例争抢消费也不好做。它能削峰，但保证不了可靠投递。</p>
+<h3 id="消息队列"><a href="#消息队列" class="headerlink" title="消息队列"></a>消息队列</h3><p>消息队列 &#x3D; 阻塞队列 + 持久化 + 消费确认 + 消费组。Redis 自己有三代方案：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>版本</th>
+<th>做法</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>List</td>
+<td>早期</td>
+<td><code>LPUSH</code> 写、<code>BRPOP</code> 取</td>
+<td>弹出即删，消费者崩溃就丢消息；无消费组、无广播</td>
+</tr>
+<tr>
+<td>Pub&#x2F;Sub</td>
+<td>2.0</td>
+<td><code>PUBLISH</code> &#x2F; <code>SUBSCRIBE</code></td>
+<td>不持久化，没有订阅者时消息直接丢</td>
+</tr>
+<tr>
+<td>Stream</td>
+<td>5.0</td>
+<td><code>XADD</code> 追加，<code>XREADGROUP</code> 按组读，<code>XACK</code> 确认</td>
+<td>功能齐全，但内存占用高，集群下同一 key 只能落一个 slot，大流量不如专业 MQ</td>
+</tr>
+</tbody></table>
+<p>生产上主流仍是 RocketMQ &#x2F; Kafka &#x2F; RabbitMQ：天然持久化、有消费组与重试、支持堆积。Redis 的 Stream 适合轻量场景，不适合当核心消息总线。</p>
+<h3 id="Feed-流"><a href="#Feed-流" class="headerlink" title="Feed 流"></a>Feed 流</h3><p>Feed 流是“持续下拉就能刷到新内容”的信息流，分两类：<strong>按时间排序</strong>（关注、朋友圈）和<strong>按算法推荐</strong>（抖音、小红书）。这里只谈前者。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>做法</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>拉（读扩散）</td>
+<td>发布者只写自己的发件箱；用户打开时，把所有关注者的发件箱拉过来归并排序</td>
+<td>发布零额外开销，省内存</td>
+<td>关注多时要遍历很多发件箱，读慢</td>
+</tr>
+<tr>
+<td>推（写扩散）</td>
+<td>发布时直接写进每个粉丝的收件箱</td>
+<td>读只需打开自己的收件箱，快</td>
+<td>一条内容写 N 份，大 V 有千万粉就要写千万次</td>
+</tr>
+<tr>
+<td>推拉结合</td>
+<td>普通用户推、大 V 拉；或活跃粉丝推、僵尸粉拉</td>
+<td>兼顾存储与速度</td>
+<td>实现复杂</td>
+</tr>
+</tbody></table>
+<p>本质就是<strong>写时多干活还是读时多干活</strong>。粉丝量小用推，大 V 云集用推拉结合。</p>
+<p>存储上收件箱用 ZSet，<code>score</code> 存时间戳，<code>ZREVRANGE</code> 直接取最新 N 条。</p>
+<h2 id="批量操作"><a href="#批量操作" class="headerlink" title="批量操作"></a>批量操作</h2><p>一条命令的耗时由四段组成：<strong>发指令 → 服务端排队 → 执行 → 回结果</strong>。其中第 2、3 段是 Redis 本身在干活，快；第 1、4 段是<strong>网络往返（RTT）</strong>，才是耗时大头。批量操作做的就是把这 N 次往返压成 1 次。</p>
+<ul>
+<li><strong>原生批量命令</strong>：一次取多个用户，可以用 <code>MGET</code>。读一个 Hash 的多个字段，可以用 <code>HMGET</code>。它们把同一类操作合成一条命令。Redis Cluster 中涉及多个 key 的命令通常要求这些 key 在同一个槽，详见<a href="/2025/09/25/redis-3/#%E9%9B%86%E7%BE%A4">集群分片</a>。客户端如果把请求拆到多个节点执行，就不能再把这些操作当成一个整体。</li>
+</ul>
+<h3 id="Pipeline"><a href="#Pipeline" class="headerlink" title="Pipeline"></a>Pipeline</h3><p>命令类型不同时也能减少等待时间。客户端连续发出多条命令，再按顺序读取回复，省掉逐条等待网络往返的时间。它们不一定装在同一个 TCP 包里。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs java">redisTemplate.executePipelined((RedisCallback&lt;Object&gt;) connection -&gt; &#123;<br>    <span class="hljs-keyword">for</span> (User user : users) &#123;<br>        <span class="hljs-type">byte</span>[] key = (<span class="hljs-string">&quot;user:&quot;</span> + user.getId()).getBytes();<br>        connection.set(key, serialize(user));<br>    &#125;<br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;   <span class="hljs-comment">// 提交后才能拿到返回值</span><br>&#125;);<br></code></pre></td></tr></table></figure>
 
-<p>持久化有两种方式：<strong>RDB（Redis Database）存某一刻的全量数据，AOF（Append Only File）记执行过的每一条写命令</strong>。两者可以同时开。</p>
+<p>它不是越大越好：一批太大会<strong>阻塞</strong>这条连接、占用服务端输出缓冲（<code>client-output-buffer-limit</code>），还可能一次积压几十 MB 结果。一般每批 <strong>1000~5000</strong> 条。</p>
+<h3 id="Pipeline-与事务的区别"><a href="#Pipeline-与事务的区别" class="headerlink" title="Pipeline 与事务的区别"></a>Pipeline 与事务的区别</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>Pipeline</th>
+<th>MULTI &#x2F; EXEC 事务</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主要用途</td>
+<td>减少逐条等待回复的开销</td>
+<td>让排队成功的命令在 EXEC 时连续执行</td>
+</tr>
+<tr>
+<td>其他客户端能否插入命令</td>
+<td>可能</td>
+<td>EXEC 执行期间不能插入</td>
+</tr>
+<tr>
+<td>出错怎么办</td>
+<td>逐条检查返回结果</td>
+<td>入队错误可能使事务中止，执行时某条命令出错不会回滚已经执行的命令</td>
+</tr>
+</tbody></table>
+<p>如果扣库存必须先读后判断，可以用 <code>WATCH</code> 检测并发修改并在冲突时重试，或者像前面的例子一样用 Lua 在服务端完成。</p>
+<p><img src="redis-pipeline-vs-transaction.png" srcset="/img/loading.gif" lazyload alt="二者对比"></p>
+<h2 id="搜索与筛选"><a href="#搜索与筛选" class="headerlink" title="搜索与筛选"></a>搜索与筛选</h2><p>Redis 自己不做搜索，靠模块：<strong>RediSearch</strong> 提供二级索引与全文检索，<strong>RedisJSON</strong> 存 JSON 并按路径查。Redis 8 已把这两个模块并入发行版。</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>RDB</th>
-<th>AOF</th>
+<th>RediSearch</th>
+<th>Elasticsearch</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>存什么</td>
-<td>全量快照，二进制</td>
-<td>写命令日志，文本</td>
+<td>定位</td>
+<td>给已在 Redis 里的数据加查询能力</td>
+<td>专门的搜索引擎</td>
 </tr>
 <tr>
-<td>文件大小</td>
-<td>小</td>
-<td>大，且持续增长，需要重写</td>
+<td>能力</td>
+<td>条件、前缀、全文、基础聚合</td>
+<td>相关度排序、复杂聚合、分析、可视化</td>
 </tr>
 <tr>
-<td>恢复速度</td>
-<td>快，直接读回</td>
-<td>慢，要把命令重放一遍</td>
-</tr>
-<tr>
-<td>会丢多少</td>
-<td>两次快照之间的全部写入</td>
-<td>最多 1 秒（<code>everysec</code>）</td>
-</tr>
-<tr>
-<td>写盘方式</td>
-<td>fork 子进程，主进程基本不受影响</td>
-<td>刷盘在主线程，重写时 fork 子进程</td>
+<td>运维</td>
+<td>复用 Redis，成本低</td>
+<td>独立集群，成本高</td>
 </tr>
 </tbody></table>
-<h3 id="RDB"><a href="#RDB" class="headerlink" title="RDB"></a>RDB</h3><p>把某一时刻的全部数据序列化进 <code>dump.rdb</code>，重启时直接读回内存。</p>
-<table>
-<thead>
-<tr>
-<th>触发方式</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>SAVE</code></td>
-<td>主线程同步写盘，<strong>期间拒绝所有请求</strong>，只在运维手动操作时用</td>
-</tr>
-<tr>
-<td><code>BGSAVE</code></td>
-<td>fork 子进程写盘，主线程继续服务</td>
-</tr>
-<tr>
-<td>配置 <code>save &lt;秒&gt; &lt;次数&gt;</code></td>
-<td>例如 <code>save 900 1</code>：900 秒内至少 1 次写就自动 BGSAVE</td>
-</tr>
-<tr>
-<td>主从全量同步</td>
-<td>从节点首次连上主节点，主节点自动 BGSAVE 生成 RDB 再发过去</td>
-</tr>
-<tr>
-<td><code>SHUTDOWN</code></td>
-<td>未开 AOF 时，关闭前会保存一次</td>
-</tr>
-</tbody></table>
-<p>fork 时子进程和父进程<strong>共享内存页</strong>（写时复制），所以 BGSAVE 不会立刻让内存翻倍。但写操作多时，被改过的页要复制，内存占用仍可能接近翻倍——这也是 <code>maxmemory</code> 要留余量的原因。</p>
-<h3 id="AOF"><a href="#AOF" class="headerlink" title="AOF"></a>AOF</h3><p><code>appendonly yes</code> 开启。一条写命令不是一步落盘的，要过三步：</p>
-<ol>
-<li><strong>append</strong>：命令追加到 AOF 缓冲区 <code>server.aof_buf</code>；</li>
-<li><strong>write</strong>：调用 <code>write()</code> 交给内核页缓存，此时断电仍会丢；</li>
-<li><strong>fsync</strong>：调用 <code>fsync()</code> 真正刷到磁盘，这一步最慢。</li>
-</ol>
-<p><code>appendfsync</code> 决定第 3 步的时机：</p>
-<table>
-<thead>
-<tr>
-<th>策略</th>
-<th>刷盘时机</th>
-<th>最多丢</th>
-<th>代价</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>always</code></td>
-<td>每条命令都 fsync</td>
-<td>0</td>
-<td>吞吐骤降</td>
-</tr>
-<tr>
-<td><code>everysec</code></td>
-<td>每秒一次，后台线程做</td>
-<td>约 1 秒</td>
-<td>默认值，够用</td>
-</tr>
-<tr>
-<td><code>no</code></td>
-<td>交给操作系统</td>
-<td>最多约 30 秒</td>
-<td>最快，不可控</td>
-</tr>
-</tbody></table>
-<p><strong>重写</strong></p>
-<p>触发方式：手动 <code>BGREWRITEAOF</code>，或自动触发，需<strong>同时</strong>满足：</p>
-<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs shell">auto-aof-rewrite-percentage 100   # 体积比上次重写后翻倍<br>auto-aof-rewrite-min-size 64mb    # 且总量至少 64MB<br></code></pre></td></tr></table></figure>
-
-<p><code>percentage</code> 设为 0 则关闭自动重写。</p>
-<p>为什么需要重写：日志只追不改，<code>SET k 1</code> 之后 <code>SET k 2</code> 两条都在，但只有后一条有用。重写就是按<strong>当前内存状态</strong>重新生成最精简的命令集。</p>
-<p>重写期间发生了什么：</p>
-<ol>
-<li>主进程 fork 子进程，子进程按 fork 那一刻的内存快照写新文件，<strong>完全不读旧 AOF</strong>；</li>
-<li>子进程写盘期间，新来的写命令既要追加到旧 AOF 缓冲，还要额外追加一份到 <strong>AOF 重写缓冲区</strong> <code>aof_rewrite_buf</code>；</li>
-<li>子进程写完，主进程把 <code>aof_rewrite_buf</code> 的内容补到新文件末尾；</li>
-<li><code>rename()</code> 原子替换旧文件。</li>
-</ol>
-<p>所以不会重复：旧文件里的命令一条都不会搬进新文件，新文件只多出“快照之后新产生的命令”。第 3 步追加缓冲时主进程要阻塞，这是重写的主要开销。</p>
-<h3 id="混合持久化"><a href="#混合持久化" class="headerlink" title="混合持久化"></a>混合持久化</h3><p><code>aof-use-rdb-preamble yes</code>（Redis 7.0 起默认开启）。</p>
-<p>AOF 文件变成<strong>前半段 RDB 快照 + 后半段增量 AOF 命令</strong>。重写时子进程直接按 RDB 格式写快照，比逐条生成命令快得多，文件也小。</p>
-<p>加载时先读 RDB 头恢复全量，再重放后面的 AOF 命令，所以<strong>恢复速度接近纯 RDB，丢数据风险又和 AOF 一样低</strong>。代价是文件不再是纯文本，<code>cat</code> 不出来了。</p>
-<p>断电导致 AOF 末尾只有半条命令时，<code>aof-load-truncated yes</code>（默认）会<strong>截断、告警，然后正常启动</strong>；设为 <code>no</code> 则直接拒绝启动。要保数据就设 <code>no</code>，要保可用性就保持默认。</p>
-<table>
-<thead>
-<tr>
-<th>数据能丢吗</th>
-<th>建议</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>缓存、会话这类丢了能重建</td>
-<td>只开 RDB，省 CPU 也省磁盘</td>
-</tr>
-<tr>
-<td>有一定价值</td>
-<td>RDB + AOF 都开，或开混合持久化</td>
-</tr>
-<tr>
-<td>不能丢</td>
-<td>AOF <code>appendfsync always</code> + 主从 + 定期 RDB 备份</td>
-</tr>
-</tbody></table>
-<p>生产上至少开 RDB：它既能当备份，重启也比纯 AOF 快。只开 AOF 的话，AOF 本身损坏时没有第二份数据可回退。</p>
-<h2 id="内存管理"><a href="#内存管理" class="headerlink" title="内存管理"></a>内存管理</h2><h3 id="先确认占了多少"><a href="#先确认占了多少" class="headerlink" title="先确认占了多少"></a>先确认占了多少</h3><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs shell">INFO memory          # 整体情况<br>MEMORY USAGE key     # 单个 key 占多少字节<br></code></pre></td></tr></table></figure>
-
-<p>重点看两个值：<code>used_memory</code> 是分配器看到的已用内存，<code>used_memory_rss</code> 是操作系统看到的实际驻留内存。两者比值 <code>mem_fragmentation_ratio</code> 明显大于 1 说明碎片多；小于 1 说明部分内存被换到了 swap——这会让 Redis 变得极慢，要警惕。</p>
-<h3 id="设置上限"><a href="#设置上限" class="headerlink" title="设置上限"></a>设置上限</h3><p><code>maxmemory 4gb</code>。不设的话 Redis 会一直吃内存，直到被 OOM Killer 杀掉。</p>
-<p>注意 <code>maxmemory</code> 只管<strong>数据</strong>，不含 fork 时的写时复制、主从复制缓冲区、内存碎片。所以一般按物理内存的 60%~75% 设；同机部署其他服务时要留更多。打满且策略为 <code>noeviction</code> 时，写命令直接返回 OOM 错误。</p>
+<p>商品数据已经在 Redis 里时，可以先评估现有部署的搜索能力。需要独立维护全文索引、调整相关度或做日志分析时，可以参考 <a href="/2025/11/11/elasticsearch/">Elasticsearch 的索引、查询与聚合</a>。</p>
+<p>如果关心 Redis 重启后怎样恢复已扣减的库存，接着看<a href="/2025/09/24/redis-persistence/">持久化与内存管理</a>。</p>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://redis.io/docs/latest/develop/using-commands/pipelining/">Redis Pipeline</a></li>
+<li><a target="_blank" rel="noopener" href="https://redis.io/docs/latest/develop/using-commands/transactions/">Redis 事务</a></li>
+</ul>
 
                 
               </div>
@@ -667,7 +679,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8E%E7%BC%93%E5%AD%98/" class="category-chain-item">数据库与缓存</a>
   
   
 
@@ -682,9 +694,13 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/java/" class="print-no-link">#java</a>
+        <a href="../../../../tags/%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6/" class="print-no-link">#并发控制</a>
       
         <a href="../../../../tags/redis/" class="print-no-link">#redis</a>
+      
+        <a href="../../../../tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" class="print-no-link">#性能优化</a>
+      
+        <a href="../../../../tags/%E5%BA%93%E5%AD%98%E7%AE%A1%E7%90%86/" class="print-no-link">#库存管理</a>
       
     </div>
   
@@ -696,7 +712,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>高并发下的 redis 缓存策略 - 2</div>
+      <div>Redis - 高并发业务实践</div>
       <div>https://tech.ivanclf.com/2025/09/24/redis-2/</div>
     </div>
     <div class="license-meta">
@@ -741,9 +757,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../25/redis-3/" title="高并发下的 redis 缓存策略 - 3">
+                      <a href="../../../../2025/09/25/redis-3/" title="Redis - 主从复制、哨兵与集群">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">高并发下的 redis 缓存策略 - 3</span>
+                        <span class="hidden-mobile">Redis - 主从复制、哨兵与集群</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -751,8 +767,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../22/redis/" title="高并发下的 redis 缓存策略 - 1">
-                        <span class="hidden-mobile">高并发下的 redis 缓存策略 - 1</span>
+                      <a href="../redis-persistence/" title="Redis - 持久化与内存管理">
+                        <span class="hidden-mobile">Redis - 持久化与内存管理</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

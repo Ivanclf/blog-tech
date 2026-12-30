@@ -19,25 +19,28 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="latex的碎片化使用希腊字母需要大写的希腊字母时，首字母大写即可    显示 命令 显示 命令 显示 命令    $\alpha$ \alpha $\beta$ \beta $\gamma$ \gamma   $\delta$ \delta $\epsilon$ \epsilon $\zeta$ \zeta   $\eta$ \eta $\theta$ \theta $\iota$ \iota">
+    <meta name="description" content="LaTeX 公式希腊字母需要大写的希腊字母时，首字母大写即可    显示 命令 显示 命令 显示 命令    $\alpha$ \alpha $\beta$ \beta $\gamma$ \gamma   $\delta$ \delta $\epsilon$ \epsilon $\zeta$ \zeta   $\eta$ \eta $\theta$ \theta $\iota$ \iota   $">
 <meta property="og:type" content="article">
-<meta property="og:title" content="指令集">
+<meta property="og:title" content="LaTeX、Vim、Linux、Docker 与 FFmpeg 速查">
 <meta property="og:url" content="https://tech.ivanclf.com/2024/11/16/order-set/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="latex的碎片化使用希腊字母需要大写的希腊字母时，首字母大写即可    显示 命令 显示 命令 显示 命令    $\alpha$ \alpha $\beta$ \beta $\gamma$ \gamma   $\delta$ \delta $\epsilon$ \epsilon $\zeta$ \zeta   $\eta$ \eta $\theta$ \theta $\iota$ \iota">
+<meta property="og:description" content="LaTeX 公式希腊字母需要大写的希腊字母时，首字母大写即可    显示 命令 显示 命令 显示 命令    $\alpha$ \alpha $\beta$ \beta $\gamma$ \gamma   $\delta$ \delta $\epsilon$ \epsilon $\zeta$ \zeta   $\eta$ \eta $\theta$ \theta $\iota$ \iota   $">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2024/11/16/order-set/vi-vim-cheat-sheet-sch.gif">
 <meta property="og:image" content="https://tech.ivanclf.com/2024/11/16/order-set/Linux%E6%9D%83%E9%99%90%E8%A7%A3%E8%AF%BB-BGnXOuG0.png">
 <meta property="article:published_time" content="2024-11-16T11:51:38.000Z">
-<meta property="article:modified_time" content="2026-10-10T05:48:33.118Z">
+<meta property="article:modified_time" content="2026-12-30T13:41:35.370Z">
 <meta property="article:author" content="Ivan Chan">
+<meta property="article:tag" content="命令行">
 <meta property="article:tag" content="速查">
+<meta property="article:tag" content="FFmpeg">
+<meta property="article:tag" content="部署">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2024/11/16/order-set/vi-vim-cheat-sheet-sch.gif">
   
   
   
-  <title>指令集 - Ivan的技术笔记</title>
+  <title>LaTeX、Vim、Linux、Docker 与 FFmpeg 速查 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -332,7 +335,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">指令集</span>
+            <span id="subtitle">LaTeX、Vim、Linux、Docker 与 FFmpeg 速查</span>
           
         </div>
 
@@ -355,7 +358,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          6.8k 字
+          6.7k 字
         
       </span>
     
@@ -366,7 +369,7 @@
         
         
         
-          57 分钟
+          56 分钟
         
       </span>
     
@@ -418,12 +421,12 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">指令集</h1>
+            <h1 id="seo-header">LaTeX、Vim、Linux、Docker 与 FFmpeg 速查</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="latex的碎片化使用"><a href="#latex的碎片化使用" class="headerlink" title="latex的碎片化使用"></a>latex的碎片化使用</h2><h3 id="希腊字母"><a href="#希腊字母" class="headerlink" title="希腊字母"></a>希腊字母</h3><p>需要大写的希腊字母时，首字母大写即可</p>
+                <h2 id="LaTeX-公式"><a href="#LaTeX-公式" class="headerlink" title="LaTeX 公式"></a>LaTeX 公式</h2><h3 id="希腊字母"><a href="#希腊字母" class="headerlink" title="希腊字母"></a>希腊字母</h3><p>需要大写的希腊字母时，首字母大写即可</p>
 <table>
 <thead>
 <tr>
@@ -750,22 +753,22 @@
 <td>显示模式，适合于式子太小需要换行显示或加大的情况</td>
 </tr>
 <tr>
-<td>$\boxed{E&#x3D;mc^2}$</td>
+<td>$\boxed{E=mc^2}$</td>
 <td><code>\boxed&#123;&#125;</code></td>
 <td>在指定位置加方框</td>
 </tr>
 <tr>
-<td>$\text{p&#x3D;mv}$</td>
+<td>$\text{p=mv}$</td>
 <td><code>\text&#123;&#125;</code></td>
 <td>插入文本</td>
 </tr>
 <tr>
-<td>$\overbrace{E&#x3D;mc^2}^{\text{质量能量转换}}$</td>
+<td>$\overbrace{E=mc^2}^{\text{质量能量转换}}$</td>
 <td><code>\overbrace&#123;&#125;^&#123;\text&#125;</code></td>
 <td>指定上括号</td>
 </tr>
 <tr>
-<td>$\underbrace{E&#x3D;mc^2}_{\text{质量能量转换}}$</td>
+<td>$\underbrace{E=mc^2}_{\text{质量能量转换}}$</td>
 <td><code>\underbrace&#123;&#125;_&#123;\text&#125;</code></td>
 <td>指定下括号</td>
 </tr>
@@ -796,7 +799,7 @@
 <p>$$\begin{Bmatrix} 1 &amp; 5 \\ 4 &amp; 6 \end{Bmatrix}$$</p>
 <p><code>vmatrix</code></p>
 <p>$$\begin{vmatrix} 1 &amp; 5 \\ 4 &amp; 6 \end{vmatrix}$$</p>
-<h2 id="vim指令"><a href="#vim指令" class="headerlink" title="vim指令"></a>vim指令</h2><h3 id="底线模式"><a href="#底线模式" class="headerlink" title="底线模式"></a>底线模式</h3><p>在命令模式下输入 <code>:</code> 即可进入底线命令模式，用于执行文件相关操作。</p>
+<h2 id="Vim-命令"><a href="#Vim-命令" class="headerlink" title="Vim 命令"></a>Vim 命令</h2><h3 id="底线模式"><a href="#底线模式" class="headerlink" title="底线模式"></a>底线模式</h3><p>在命令模式下输入 <code>:</code> 即可进入底线命令模式，用于执行文件相关操作。</p>
 <table>
 <thead>
 <tr>
@@ -821,8 +824,7 @@
 <td>强制退出</td>
 </tr>
 </tbody></table>
-<h3 id="命令模式"><a href="#命令模式" class="headerlink" title="命令模式"></a>命令模式</h3><p><a target="_blank" rel="noopener" href="https://www.runoob.com/linux/linux-vim.html">参考来源</a></p>
-<p>刚启动Vim时，进入的就是命令模式</p>
+<h3 id="命令模式"><a href="#命令模式" class="headerlink" title="命令模式"></a>命令模式</h3><p>刚启动Vim时，进入的就是命令模式</p>
 <table>
 <thead>
 <tr>
@@ -868,12 +870,11 @@
 </tr>
 </tbody></table>
 <p><img src="vi-vim-cheat-sheet-sch.gif" srcset="/img/loading.gif" lazyload alt="更详细的指令"></p>
-<h2 id="Linux上的bash指令"><a href="#Linux上的bash指令" class="headerlink" title="Linux上的bash指令"></a>Linux上的bash指令</h2><p>学习 OS 和服务器维护需要，现列出部分指令</p>
+<h2 id="Linux-常用命令和文件"><a href="#Linux-常用命令和文件" class="headerlink" title="Linux 常用命令和文件"></a>Linux 常用命令和文件</h2><p>在 Bash 中可以用 <code>man 命令名</code> 查看命令的参数和用法。</p>
 <h3 id="基础操作"><a href="#基础操作" class="headerlink" title="基础操作"></a>基础操作</h3><div class="note note-danger">
             <p>JDY 测试开发, 二面.</p> 
           </div>
 
-<p>即使不清楚命令，也可以使用 <code>man</code> 指令查看操作。此处仅了解有这个命令和对应的参数即可。</p>
 <table>
 <thead>
 <tr>
@@ -1021,11 +1022,12 @@
 <td><code>groupmod &lt;user group&gt;</code></td>
 <td>修改一个用户组的属性</td>
 </tr>
+<tr>
+<td><code>gcc example.c -o example</code></td>
+<td>编译C语言文件<code>example.c</code>，生成可执行文件<code>example</code></td>
+</tr>
 </tbody></table>
-<div class="note note-success">
-            <p>Linux 中打包文件一般是以 <code>.tar</code> 结尾的，压缩的命令一般是以 <code>.gz</code> 结尾的。而一般情况下打包和压缩是一起进行的。</p> 
-          </div>
-
+<p>常见的 <code>.tar.gz</code> 文件经过了打包和压缩两步。<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="`tar` 把多个文件归档为一个 `.tar` 文件，`gzip` 再压缩这个归档，生成 `.tar.gz` 文件。">[1]</span></a></sup></p>
 <div class="note note-success">
             <p>使用 <code>ll</code> 指令能看到文件的权限。文件的权限如下</p> <p><img src="Linux%E6%9D%83%E9%99%90%E8%A7%A3%E8%AF%BB-BGnXOuG0.png" srcset="/img/loading.gif" lazyload alt="示意图"></p> <p>文件的类型栏中，<code>d</code> 代表目录，<code>-</code> 代表文件，<code>l</code> 代表软链接</p> <p>属主指文件的创建者，属组指用户创建文件后该文件所在的组</p> 
           </div>
@@ -1034,19 +1036,7 @@
             <p>以下为一些具体应用</p> <ul> <li><code>ps aux --sort=-%cpu | head -5</code> 查看 CPU 使用率最高的5个进程</li> <li><code>watch -n 1 &quot;netstat -an | grep &#39;:8080&#39; | grep ESTABLISHED | wc -l&quot;</code> 统计 8080 端口每秒的请求数</li> </ul> 
           </div>
 
-<h3 id="gcc"><a href="#gcc" class="headerlink" title="gcc"></a>gcc</h3><table>
-<thead>
-<tr>
-<th>命令</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>gcc example.c -o example</code></td>
-<td>编译C语言文件<code>example.c</code>，生成可执行文件<code>example</code></td>
-</tr>
-</tbody></table>
-<h2 id="Linux-文件"><a href="#Linux-文件" class="headerlink" title="Linux 文件"></a>Linux 文件</h2><p>用户级别的环境变量存储在 <code>~/.bashrc</code> <code>~/.bash_profile</code>；系统级别的环境变量存储在<code>/etc/environment</code> <code>/etc/profile</code> <code>/etc/profile.d</code> <code>/etc/bashrc</code> 。可以通过<code>export</code> 或 <code>env</code> 命令输出当前系统定义的所有环境变量。</p>
+<h3 id="配置、日志与用户信息"><a href="#配置、日志与用户信息" class="headerlink" title="配置、日志与用户信息"></a>配置、日志与用户信息</h3><p>用户级别的环境变量存储在 <code>~/.bashrc</code> <code>~/.bash_profile</code>；系统级别的环境变量存储在<code>/etc/environment</code> <code>/etc/profile</code> <code>/etc/profile.d</code> <code>/etc/bashrc</code> 。可以通过<code>export</code> 或 <code>env</code> 命令输出当前系统定义的所有环境变量。</p>
 <p>系统的日志文件存在 <code>/var/log/syslog</code> <code>/var/log/messages</code> 中。</p>
 <p>使用 <code>useradd</code> 命令建立的账号存在 <code>/etc/passwd</code> 文件中。对用户组的增删改查就是在 <code>/etc/group</code> 文件的更新。</p>
 <h2 id="Docker"><a href="#Docker" class="headerlink" title="Docker"></a>Docker</h2><table>
@@ -1141,9 +1131,7 @@
 <td>删除指定的数据卷</td>
 </tr>
 </tbody></table>
-<h2 id="FFmpeg"><a href="#FFmpeg" class="headerlink" title="FFmpeg"></a>FFmpeg</h2><p><a target="_blank" rel="noopener" href="https://segmentfault.com/a/1190000042391748">https://segmentfault.com/a/1190000042391748</a></p>
-<h3 id="ffplay"><a href="#ffplay" class="headerlink" title="ffplay"></a>ffplay</h3><p><a target="_blank" rel="noopener" href="https://www.cnblogs.com/renhui/p/8458802.html">https://www.cnblogs.com/renhui/p/8458802.html</a></p>
-<p>通用格式为</p>
+<h2 id="FFmpeg"><a href="#FFmpeg" class="headerlink" title="FFmpeg"></a>FFmpeg</h2><h3 id="ffplay"><a href="#ffplay" class="headerlink" title="ffplay"></a>ffplay</h3><p>通用格式为</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">ffplay [option] &lt;file&gt;<br></code></pre></td></tr></table></figure>
 
 <p>选项有</p>
@@ -1291,6 +1279,10 @@
 <td>去除音频流</td>
 </tr>
 <tr>
+<td><code>-c:a</code></td>
+<td>指定音频编码器</td>
+</tr>
+<tr>
 <td><code>-y</code></td>
 <td>输出时覆盖同名文件</td>
 </tr>
@@ -1368,19 +1360,13 @@
 <td>表示有3个输入文件。输出1条视频流，1条音频流</td>
 </tr>
 </tbody></table>
-<h3 id="音频"><a href="#音频" class="headerlink" title="音频"></a>音频</h3><table>
-<thead>
-<tr>
-<th>参数</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>-c:a</code></td>
-<td>指定音频编码器</td>
-</tr>
-</tbody></table>
-
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://www.runoob.com/linux/linux-vim.html">菜鸟教程 · Linux vi 和 Vim</a></li>
+<li><a target="_blank" rel="noopener" href="https://segmentfault.com/a/1190000042391748">SegmentFault · FFmpeg 命令</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.cnblogs.com/renhui/p/8458802.html">博客园 · ffplay 命令</a></li>
+</ul>
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span><code>tar</code> 把多个文件归档为一个 <code>.tar</code> 文件，<code>gzip</code> 再压缩这个归档，生成 <code>.tar.gz</code> 文件。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -1388,11 +1374,38 @@
             <div>
               <div class="post-metas my-3">
   
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="../../../../categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5%E4%B8%8E%E5%B7%A5%E5%85%B7/" class="category-chain-item">工程实践与工具</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
   
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
+        <a href="../../../../tags/%E5%91%BD%E4%BB%A4%E8%A1%8C/" class="print-no-link">#命令行</a>
+      
         <a href="../../../../tags/%E9%80%9F%E6%9F%A5/" class="print-no-link">#速查</a>
+      
+        <a href="../../../../tags/FFmpeg/" class="print-no-link">#FFmpeg</a>
+      
+        <a href="../../../../tags/%E9%83%A8%E7%BD%B2/" class="print-no-link">#部署</a>
       
     </div>
   
@@ -1404,7 +1417,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>指令集</div>
+      <div>LaTeX、Vim、Linux、Docker 与 FFmpeg 速查</div>
       <div>https://tech.ivanclf.com/2024/11/16/order-set/</div>
     </div>
     <div class="license-meta">
@@ -1449,9 +1462,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../../12/30/data-structure-1/" title="数据结构复习">
+                      <a href="../../../../2024/12/30/data-structure-1/" title="数据结构与算法 - 模式匹配、查找、排序与图遍历">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">数据结构复习</span>
+                        <span class="hidden-mobile">数据结构与算法 - 模式匹配、查找、排序与图遍历</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -1459,8 +1472,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../../08/01/internet-1/" title="计网协议杂记">
-                        <span class="hidden-mobile">计网协议杂记</span>
+                      <a href="../../../../2024/08/01/internet-1/" title="URL、MIME、RESTful API 与 WebSocket">
+                        <span class="hidden-mobile">URL、MIME、RESTful API 与 WebSocket</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

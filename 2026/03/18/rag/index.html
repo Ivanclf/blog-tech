@@ -19,18 +19,20 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="参考文献  https:&#x2F;&#x2F;developer.aliyun.com&#x2F;article&#x2F;1662485 https:&#x2F;&#x2F;www.zhihu.com&#x2F;tardis&#x2F;zm&#x2F;art&#x2F;675509396  RAG 解决了什么问题 知识更新滞后。LLM 是离线训练的，一旦训练完成后，它们无法获取新信息，因此，它们无法回答训练数据时间点后发生的事件。 幻觉现象。LLM 的回答是根据已有的训练数据和概率预测得来的">
+    <meta name="description" content="RAG 解决了什么问题 知识更新滞后。LLM 是离线训练的，一旦训练完成后，它们无法获取新信息，因此，它们无法回答训练数据时间点后发生的事件。 幻觉现象。LLM 的回答是根据已有的训练数据和概率预测得来的，当面对没有在训练中见过的问题时，模型很可能会胡编。  RAG 架构             腾讯混元 - 实习, 一面                           OPPO 后端工程师">
 <meta property="og:type" content="article">
 <meta property="og:title" content="RAG 的设计与实现">
 <meta property="og:url" content="https://tech.ivanclf.com/2026/03/18/rag/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="参考文献  https:&#x2F;&#x2F;developer.aliyun.com&#x2F;article&#x2F;1662485 https:&#x2F;&#x2F;www.zhihu.com&#x2F;tardis&#x2F;zm&#x2F;art&#x2F;675509396  RAG 解决了什么问题 知识更新滞后。LLM 是离线训练的，一旦训练完成后，它们无法获取新信息，因此，它们无法回答训练数据时间点后发生的事件。 幻觉现象。LLM 的回答是根据已有的训练数据和概率预测得来的">
+<meta property="og:description" content="RAG 解决了什么问题 知识更新滞后。LLM 是离线训练的，一旦训练完成后，它们无法获取新信息，因此，它们无法回答训练数据时间点后发生的事件。 幻觉现象。LLM 的回答是根据已有的训练数据和概率预测得来的，当面对没有在训练中见过的问题时，模型很可能会胡编。  RAG 架构             腾讯混元 - 实习, 一面                           OPPO 后端工程师">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-03-18T08:17:16.000Z">
-<meta property="article:modified_time" content="2026-09-18T13:20:16.142Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.932Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="java">
-<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="设计模式">
+<meta property="article:tag" content="索引与检索">
+<meta property="article:tag" content="向量运算">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -353,7 +355,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          8.7k 字
+          8.8k 字
         
       </span>
     
@@ -364,7 +366,7 @@
         
         
         
-          73 分钟
+          74 分钟
         
       </span>
     
@@ -421,12 +423,7 @@
             
               <div class="markdown-body">
                 
-                <p>参考文献</p>
-<ul>
-<li><a target="_blank" rel="noopener" href="https://developer.aliyun.com/article/1662485">https://developer.aliyun.com/article/1662485</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.zhihu.com/tardis/zm/art/675509396">https://www.zhihu.com/tardis/zm/art/675509396</a></li>
-</ul>
-<h2 id="RAG-解决了什么问题"><a href="#RAG-解决了什么问题" class="headerlink" title="RAG 解决了什么问题"></a>RAG 解决了什么问题</h2><ol>
+                <h2 id="RAG-解决了什么问题"><a href="#RAG-解决了什么问题" class="headerlink" title="RAG 解决了什么问题"></a>RAG 解决了什么问题</h2><ol>
 <li>知识更新滞后。LLM 是离线训练的，一旦训练完成后，它们无法获取新信息，因此，它们无法回答训练数据时间点后发生的事件。</li>
 <li>幻觉现象。LLM 的回答是根据已有的训练数据和概率预测得来的，当面对没有在训练中见过的问题时，模型很可能会胡编。</li>
 </ol>
@@ -456,23 +453,22 @@ user--&gt;|原来的问题|prompt--&gt;|发送构建好的prompt|llm[大语言�
 
 <p>完整的 RAG 应用流程主要包括以下阶段</p>
 <p><a href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87%E9%98%B6%E6%AE%B5">数据准备阶段</a>：<a href="#%E6%95%B0%E6%8D%AE%E6%8F%90%E5%8F%96">数据提取</a> $\rightarrow$ <a href="#%E6%96%87%E6%9C%AC%E5%88%86%E5%89%B2">文本分割</a> $\rightarrow$ <a href="#%E5%90%91%E9%87%8F%E5%8C%96">向量化</a> $\rightarrow$ <a href="#%E5%85%A5%E5%BA%93">入库</a><br><a href="#%E5%BA%94%E7%94%A8%E9%98%B6%E6%AE%B5">应用阶段</a>：<a href="#%E7%94%A8%E6%88%B7%E6%8F%90%E9%97%AE">用户提问</a> $\rightarrow$ <a href="#%E6%95%B0%E6%8D%AE%E6%A3%80%E7%B4%A2">数据检索</a> $\rightarrow$ <a href="#%E6%B3%A8%E5%85%A5-prompt">注入 prompt</a> $\rightarrow$ 生成答案</p>
-<h2 id="数据准备阶段"><a href="#数据准备阶段" class="headerlink" title="数据准备阶段"></a>数据准备阶段</h2><h3 id="数据提取"><a href="#数据提取" class="headerlink" title="数据提取"></a>数据提取</h3><p>在我个人搭建的简单 RAG 中，对数据提取一般仅限于固定的文档格式。对于这种情形，工厂模式 + 策略模式提供多种解析器就成为解析文件的最佳实践。</p>
-<h4 id="工厂模式"><a href="#工厂模式" class="headerlink" title="工厂模式"></a>工厂模式</h4><p>该设计模式用于快速从众多已实现的解析器 Bean 里找到一个适合的出来。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@Slf4j</span><br><span class="hljs-meta">@Component</span><br><span class="hljs-meta">@RequiredArgsConstructor</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">DocumentParserFactory</span> &#123;<br><br>	<span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;DocumentParser&gt; parsers;<br><br>	<span class="hljs-keyword">public</span> String <span class="hljs-title function_">parse</span><span class="hljs-params">(InputStream inputStream, String filename)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>		<span class="hljs-keyword">for</span> (DocumentParser parser : parsers) &#123;<br>			<span class="hljs-keyword">if</span> (parser.supports(filename)) &#123;<br>				log.info(<span class="hljs-string">&quot;使用 &#123;&#125; 解析文件: &#123;&#125;&quot;</span>, parser.getClass().getSimpleName(), filename);<br>				<span class="hljs-keyword">return</span> parser.parse(inputStream, filename);<br>			&#125;<br>		&#125;<br>		<br>		<span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;不支持的文件类型: &quot;</span> + filename);<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
-
-<p><code>supports</code> 方法在目前的实现类中均为后缀校验，那能不能舍弃呢？一般来说还是不建议的。该方法还可以实现以下功能</p>
-<ul>
-<li><code>.txt</code> 的 UTF8 和 GBK 编码，可以使用两个解析器分别解析，并通过该方法去校验。</li>
-<li>校验 <code>.log</code> 是 json 格式还是 Java 程序的调式信息格式，还是纯文本。</li>
-<li>舍弃后需要每次新增解析器时在工厂类中新增一项判定条件，违背开闭原则。</li>
-</ul>
-<h4 id="策略模式"><a href="#策略模式" class="headerlink" title="策略模式"></a>策略模式</h4><p>策略模式简单来说就是“我只提供规范，其他你们看着办”，适合有很多种实现的情况。首先我们定义一组接口</p>
+<h2 id="数据准备阶段"><a href="#数据准备阶段" class="headerlink" title="数据准备阶段"></a>数据准备阶段</h2><h3 id="数据提取"><a href="#数据提取" class="headerlink" title="数据提取"></a>数据提取</h3><p>从上传的文件到可分割的文本，中间先要解决一个问题：谁能读这个文件？在 <a href="/2026/01/27/common-business-model-2/#%E6%8C%89%E6%A8%A1%E5%9E%8B%E5%90%8D%E7%A7%B0%E9%80%89%E6%8B%A9%E6%9C%8D%E5%8A%A1">模型接口</a> 中，请求会直接指定模型名。这里用户只上传文件，服务端得自己选择解析器。</p>
+<h4 id="定义解析器接口"><a href="#定义解析器接口" class="headerlink" title="定义解析器接口"></a>定义解析器接口</h4><p>每个解析器回答两个问题。<code>supports</code> 判断是否支持这个文件，<code>parse</code> 负责从输入流中读出文本。调用方拿到字符串后，就可以按同一套流程做分块和向量化。</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 文档解析器接口</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">DocumentParser</span> &#123;<br>	<br>	<span class="hljs-comment">/**</span><br><span class="hljs-comment">	 * 解析文档内容</span><br><span class="hljs-comment">	 * <span class="hljs-doctag">@param</span> inputStream 文件输入流</span><br><span class="hljs-comment">	 * <span class="hljs-doctag">@param</span> filename 文件名</span><br><span class="hljs-comment">	 * <span class="hljs-doctag">@return</span> 解析后的文本内容</span><br><span class="hljs-comment">	 * <span class="hljs-doctag">@throws</span> Exception 解析异常</span><br><span class="hljs-comment">	 */</span><br>	String <span class="hljs-title function_">parse</span><span class="hljs-params">(InputStream inputStream, String filename)</span> <span class="hljs-keyword">throws</span> Exception;<br>	<br>	<span class="hljs-comment">/**</span><br><span class="hljs-comment">	 * 判断是否支持该文件类型</span><br><span class="hljs-comment">	 * <span class="hljs-doctag">@param</span> filename 文件名</span><br><span class="hljs-comment">	 * <span class="hljs-doctag">@return</span> 是否支持</span><br><span class="hljs-comment">	 */</span><br>	<span class="hljs-type">boolean</span> <span class="hljs-title function_">supports</span><span class="hljs-params">(String filename)</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<p>以 <code>.txt</code> 等文本文件为例，以下是一种解析器实现示例</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@Slf4j</span><br><span class="hljs-meta">@Component</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TextParser</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">DocumentParser</span> &#123;<br><br>	<span class="hljs-meta">@Override</span><br>	<span class="hljs-keyword">public</span> String <span class="hljs-title function_">parse</span><span class="hljs-params">(InputStream inputStream, String filename)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>		<span class="hljs-keyword">try</span> (<span class="hljs-type">BufferedReader</span> <span class="hljs-variable">reader</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BufferedReader</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">InputStreamReader</span>(inputStream, StandardCharsets.UTF_8))) &#123;<br>			<span class="hljs-keyword">return</span> reader.lines().collect(Collectors.joining(<span class="hljs-string">&quot;\n&quot;</span>));<br>		&#125;<br>	&#125;<br><br>	<span class="hljs-meta">@Override</span><br>	<span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">supports</span><span class="hljs-params">(String filename)</span> &#123;<br>		<span class="hljs-type">String</span> <span class="hljs-variable">lower</span> <span class="hljs-operator">=</span> filename.toLowerCase();<br>		<span class="hljs-keyword">return</span> lower.endsWith(<span class="hljs-string">&quot;.txt&quot;</span>) || lower.endsWith(<span class="hljs-string">&quot;.md&quot;</span>) || lower.endsWith(<span class="hljs-string">&quot;.log&quot;</span>);<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<h4 id="解析文本文件"><a href="#解析文本文件" class="headerlink" title="解析文本文件"></a>解析文本文件</h4><p>下面的 <code>TextParser</code> 接受 <code>.txt</code>、<code>.md</code> 和 <code>.log</code> 文件，假设输入使用 UTF-8 编码。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@Slf4j</span><br><span class="hljs-meta">@Component</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TextParser</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">DocumentParser</span> &#123;<br><br>	<span class="hljs-meta">@Override</span><br>	<span class="hljs-keyword">public</span> String <span class="hljs-title function_">parse</span><span class="hljs-params">(InputStream inputStream, String filename)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>		<span class="hljs-keyword">try</span> (<span class="hljs-type">BufferedReader</span> <span class="hljs-variable">reader</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BufferedReader</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">InputStreamReader</span>(inputStream, StandardCharsets.UTF_8))) &#123;<br>			<span class="hljs-keyword">return</span> reader.lines().collect(Collectors.joining(<span class="hljs-string">&quot;\n&quot;</span>));<br>		&#125;<br>	&#125;<br><br>	<span class="hljs-meta">@Override</span><br>	<span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">supports</span><span class="hljs-params">(String filename)</span> &#123;<br>		<span class="hljs-type">String</span> <span class="hljs-variable">lower</span> <span class="hljs-operator">=</span> filename.toLowerCase(java.util.Locale.ROOT);<br>		<span class="hljs-keyword">return</span> lower.endsWith(<span class="hljs-string">&quot;.txt&quot;</span>) || lower.endsWith(<span class="hljs-string">&quot;.md&quot;</span>) || lower.endsWith(<span class="hljs-string">&quot;.log&quot;</span>);<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<p>常见的文件解析需求有 PDF、Word、Excel、CSV、图片、音频等，技术选型有 PDFBox、POI、OCR、ASR 等。如果需要解析 URL 中的文件，一般还是建议先本地下载好再放到解析器里，不应该让解析器分担太多功能。</p>
+<h4 id="选择解析器"><a href="#选择解析器" class="headerlink" title="选择解析器"></a>选择解析器</h4><p>Spring 把各个解析器注入 <code>List&lt;DocumentParser&gt;</code>。收到 <code>notes.md</code> 时，<code>DocumentParserFactory</code> 按列表顺序调用 <code>supports</code>，找到第一个能处理它的解析器，再把输入流交给它。选择和执行各自负责什么，见 <a href="/2025/11/08/design-mode/#%E5%B7%A5%E5%8E%82%E4%B8%8E%E7%AD%96%E7%95%A5%E6%80%8E%E6%A0%B7%E9%85%8D%E5%90%88">工厂与策略的分工</a>。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@Slf4j</span><br><span class="hljs-meta">@Component</span><br><span class="hljs-meta">@RequiredArgsConstructor</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">DocumentParserFactory</span> &#123;<br><br>	<span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;DocumentParser&gt; parsers;<br><br>	<span class="hljs-keyword">public</span> String <span class="hljs-title function_">parse</span><span class="hljs-params">(InputStream inputStream, String filename)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>		<span class="hljs-keyword">for</span> (DocumentParser parser : parsers) &#123;<br>			<span class="hljs-keyword">if</span> (parser.supports(filename)) &#123;<br>				log.info(<span class="hljs-string">&quot;使用 &#123;&#125; 解析文件: &#123;&#125;&quot;</span>, parser.getClass().getSimpleName(), filename);<br>				<span class="hljs-keyword">return</span> parser.parse(inputStream, filename);<br>			&#125;<br>		&#125;<br>		<br>		<span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;不支持的文件类型: &quot;</span> + filename);<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>这里有两个容易忽略的边界。</p>
+<ul>
+<li><strong>多个解析器都支持同一个文件</strong>。例如通用文本解析器和日志解析器都接受 <code>.log</code>，先匹配到的就会接手。可以给专用解析器更高的优先级，或缩小通用解析器的匹配范围。</li>
+<li><strong>文件名不足以判断格式</strong>。<code>supports(String filename)</code> 只能看到名字，区分不了同名文件是 UTF-8 还是 GBK，也看不出日志内容是不是 JSON。需要这类判断时，可以在读取阶段检查内容，或先提取样本供选择时使用，注意保留完整输入流给最终解析器。</li>
+</ul>
+<p>后续接入 PDF、Word、Excel 时，可以分别用 PDFBox、POI 等实现同一接口。图片和音频也可以通过 OCR、ASR 提取文字。远程文件由上游负责下载，解析器只处理拿到的输入流。</p>
 <h3 id="文本分割"><a href="#文本分割" class="headerlink" title="文本分割"></a>文本分割</h3><p>文本分割好了 embedding 模型才能搜得快。文本分割主要考虑两个因素，一个是 embedding 模型的 token 限制情况，另一个是语义完整性对整体的检索效果的影响。一般文本分割有两种方式</p>
 <ul>
 <li>句分割：以“句”为粒度进行分割，保留一条句子的完整语义。常见分割符为句号、感叹号、问号等。</li>
@@ -492,10 +488,7 @@ user--&gt;|原来的问题|prompt--&gt;|发送构建好的prompt|llm[大语言�
 <h3 id="向量化"><a href="#向量化" class="headerlink" title="向量化"></a>向量化</h3><p>向量化是一个将文本数据转化为向量矩阵的过程。该过程会直接影响到后续搜索的结果。向量化需要专门的 embedding 大模型解决。这些模型的目标是使得具有相似语义的文字序列对应的向量尽可能靠近，而语义不同的文字序列对应的向量尽可能远离，从而通过数学计算向量之间的距离，快速检索处相似度最高的文字序列。</p>
 <p>目前常用的 embedding 模型有 ChatGPT-Embedding (OpenAi)、Qwen-Embedding (Alibaba)、ERNIE-Embedding (百度)，等等。</p>
 <p>通过对编码器微调，可以提升特定场景下的 embedding 质量。但其收益有限，一般在后期优化。</p>
-<div class="note note-info">
-            <p>有时候需要指定 embedding 大模型的<strong>向量维度</strong>，也就是模型把一段文本转换成的<strong>浮点数数组的长度</strong>。</p> <p>维度越高，模型能表达的语义细节，概念区分，上下文关系越丰富。但同时，维度越大，每个文本块占用的存储空间就越大，且检索速度就越慢。且对于 ANN 索引来说，维度越大，构建索引的速度也就越慢。</p> <p>一般我们使用 512 &#x2F; 768 维构建内部知识库，1024 维构建通用 RAG 或企业级知识库，2048 维及以上构建学术等专业知识库。一般不同的 embedding 允许的维度不一样，直接用官方默认的最省事。</p> 
-          </div>
-
+<p>有些 embedding 模型允许指定向量维度<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="向量维度是模型将一段文本转换为浮点数数组后，这个数组的长度。">[1]</span></a></sup>。<br>维度越高，模型能表达的语义细节，概念区分，上下文关系越丰富。但同时，维度越大，每个文本块占用的存储空间就越大，且检索速度就越慢。且对于 ANN 索引来说，维度越大，构建索引的速度也就越慢。<br>一般我们使用 512 &#x2F; 768 维构建内部知识库，1024 维构建通用 RAG 或企业级知识库，2048 维及以上构建学术等专业知识库。一般不同的 embedding 允许的维度不一样，直接用官方默认的最省事。</p>
 <h3 id="入库"><a href="#入库" class="headerlink" title="入库"></a>入库</h3><p>入库指将文本向量化后，把向量及关联元数据写入存储载体的过程。这里的 “存储载体” 并非传统关系型数据库，而是向量存储。可以使用纯内存、redis、关系型数据库（需支持向量类型）、ES来存储向量库。一般而言，小体量知识库用 redis 较多，大体量知识库用 ES 较多。</p>
 <p>以 redis 为例，向量库的配置 Bean 如下：</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@Slf4j</span><br><span class="hljs-meta">@Configuration</span><br><span class="hljs-meta">@ConditionalOnProperty(prefix = &quot;spring.ai.model.rag&quot;, name = &quot;enabled&quot;, havingValue = &quot;true&quot;)</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">RagConfig</span> &#123;<br>	<span class="hljs-meta">@Value(&quot;$&#123;spring.data.redis.host:localhost&#125;&quot;)</span><br>	<span class="hljs-keyword">private</span> String redisHost;<br>	<span class="hljs-meta">@Value(&quot;$&#123;spring.data.redis.port:6379&#125;&quot;)</span><br>	<span class="hljs-keyword">private</span> <span class="hljs-type">int</span> redisPort;<br>	<span class="hljs-meta">@Value(&quot;$&#123;spring.data.redis.password:&#125;&quot;)</span><br>	<span class="hljs-keyword">private</span> String redisPassword;<br>	<span class="hljs-meta">@Value(&quot;$&#123;spring.data.redis.database:0&#125;&quot;)</span><br>	<span class="hljs-keyword">private</span> <span class="hljs-type">int</span> redisDatabase;<br><br>    <span class="hljs-comment">// 1. 构建Redis连接池（JedisPooled）：Spring AI的RedisVectorStore依赖Jedis客户端</span><br>	<span class="hljs-meta">@Bean</span><br>	<span class="hljs-keyword">public</span> JedisPooled <span class="hljs-title function_">jedisPooled</span><span class="hljs-params">()</span> &#123;<br>		<span class="hljs-keyword">if</span> (StringUtils.hasText(redisPassword)) &#123;<br>			<span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">JedisPooled</span>(redisHost, redisPort, <span class="hljs-literal">null</span>, redisPassword);<br>		&#125; <span class="hljs-keyword">else</span> &#123;<br>			<span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">JedisPooled</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">HostAndPort</span>(redisHost, redisPort));<br>		&#125;<br>	&#125;<br><br>    <span class="hljs-comment">// 2. 构建DashScope（阿里通义）向量存储：默认实现</span><br>	<span class="hljs-meta">@Bean</span><br>    <span class="hljs-keyword">public</span> VectorStore <span class="hljs-title function_">dashscopeVectorStore</span><span class="hljs-params">(<span class="hljs-meta">@Qualifier(&quot;dashscopeEmbeddingModel&quot;)</span> EmbeddingModel embeddingModel, JedisPooled jedisPooled)</span> &#123;<br>        <span class="hljs-comment">// Builder 配置：redis 连接池 + embedding 配置 + 索引名 + key 前缀</span><br>        <span class="hljs-keyword">return</span> RedisVectorStore.builder(jedisPooled, embeddingModel)<br>			.indexName(<span class="hljs-string">&quot;rag-vectors-dashscope&quot;</span>)<br>			.prefix(<span class="hljs-string">&quot;rag&quot;</span>)<br>			.build();<br>    &#125;<br><br>    <span class="hljs-comment">// 3. 构建OpenAI向量存储：仅当配置文件指定provider=openai时生效（条件注入）</span><br>	<span class="hljs-meta">@Bean</span><br>	<span class="hljs-meta">@ConditionalOnProperty(</span><br><span class="hljs-meta">		prefix = &quot;spring.ai.model&quot;,</span><br><span class="hljs-meta">		name = &quot;provider&quot;,</span><br><span class="hljs-meta">		havingValue = &quot;openai&quot;</span><br><span class="hljs-meta">	)</span><br>	<span class="hljs-keyword">public</span> VectorStore <span class="hljs-title function_">openAiVectorStore</span><span class="hljs-params">(<span class="hljs-meta">@Qualifier(&quot;openAiEmbeddingModel&quot;)</span> EmbeddingModel embeddingModel, JedisPooled jedisPooled)</span> &#123;<br>		<span class="hljs-keyword">return</span> RedisVectorStore.builder(jedisPooled, embeddingModel)<br>			.indexName(<span class="hljs-string">&quot;rag-vectors-openai&quot;</span>)<br>			.prefix(<span class="hljs-string">&quot;rag&quot;</span>)<br>			.build();<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
@@ -511,16 +504,21 @@ user--&gt;|原来的问题|prompt--&gt;|发送构建好的prompt|llm[大语言�
 <p>以下是进行相似性检索的代码，忽略空值检测和错误处理。</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// prompt 为用户的问题，会自动转为向量；topK 为返回最相似的前 N 条结果</span><br><span class="hljs-keyword">public</span> List&lt;String&gt; <span class="hljs-title function_">search</span><span class="hljs-params">(String query, String collection, <span class="hljs-type">int</span> topK)</span> &#123;<br>    <span class="hljs-comment">// 构造搜索请求</span><br>    <span class="hljs-type">SearchRequest</span> <span class="hljs-variable">request</span> <span class="hljs-operator">=</span> SearchRequest.builder()<br>        .query(query)<br>        .topK(topK)<br>        .similarityThreshold(<span class="hljs-number">0.5</span>) <span class="hljs-comment">// 相似度阈值，过滤低于 0.5 的低相关性结果。</span><br>        .build();<br><br>    List&lt;Document&gt; results = vectorStore.similaritySearch(request);<br><br>    <span class="hljs-comment">// 过滤指定 collection 的结果并提取内容</span><br>    <span class="hljs-keyword">return</span> results.stream()<br>        .filter(doc -&gt; collection.equals(doc.getMetadata().get(<span class="hljs-string">&quot;collection&quot;</span>)))<br>        .map(Document::getContent)<br>        .collect(Collectors.toList());<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<div class="note note-info">
-            <p><strong>融合搜索</strong>或<strong>混合搜索</strong><br>同时结合基于关键字的搜索和现代语义或向量搜索，并将其结果组合在一个检索结果中。这里的唯一关键是如何组合不同相似度分数的检索结果，可以使用 Reciprocal Rank Fusion 算法对检索结果进行重排。在 LangChain 中称为 <code>EnsembleRetriever</code>。</p> 
-          </div>
-
+<p>混合搜索<sup id="fnref:2" class="footnote-ref"><a href="#fn:2" rel="footnote"><span class="hint--top hint--rounded" aria-label="混合搜索也叫融合搜索，指把关键词检索和语义向量检索的结果合并成一份结果。">[2]</span></a></sup>要解决一个问题。两路检索的相似度分数不同，怎样统一排序？可以用 Reciprocal Rank Fusion 按各自的排名合并结果。LangChain 提供了 <code>EnsembleRetriever</code>。</p>
 <h3 id="注入-prompt"><a href="#注入-prompt" class="headerlink" title="注入 prompt"></a>注入 prompt</h3><p>将搜索完成的结果注入到用户的 prompt 里。以下是一种参考实现</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> String <span class="hljs-title function_">chatWithContext</span><span class="hljs-params">(String question, String collection, <span class="hljs-type">int</span> topK)</span> &#123;<br>    log.info(<span class="hljs-string">&quot;RAG 问答: &#123;&#125;&quot;</span>, question);<br><br>    <span class="hljs-comment">// 1. 检索相关文档</span><br>    List&lt;String&gt; contexts = search(question, collection, topK);<br><br>    <span class="hljs-keyword">if</span> (contexts.isEmpty()) &#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;未找到相关文档，无法回答该问题。&quot;</span>;<br>    &#125;<br><br>    <span class="hljs-comment">// 2. 构建提示词</span><br>    <span class="hljs-type">String</span> <span class="hljs-variable">contextText</span> <span class="hljs-operator">=</span> String.join(<span class="hljs-string">&quot;\n\n&quot;</span>, contexts);<br>    <span class="hljs-type">String</span> <span class="hljs-variable">promptText</span> <span class="hljs-operator">=</span> String.format(<br>        <span class="hljs-string">&quot;基于以下文档内容回答问题。如果文档中没有相关信息，请说明无法回答。\n\n&quot;</span> +<br>            <span class="hljs-string">&quot;文档内容：\n%s\n\n&quot;</span> +<br>            <span class="hljs-string">&quot;问题：%s\n\n&quot;</span> +<br>            <span class="hljs-string">&quot;回答：&quot;</span>,<br>        contextText, question<br>    );<br><br>    <span class="hljs-comment">// 3. 调用 LLM 生成答案</span><br>    <span class="hljs-type">Prompt</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Prompt</span>(promptText);<br>    <span class="hljs-keyword">return</span> chatModel.call(prompt).getResult().getOutput().getText();<br>&#125;<br></code></pre></td></tr></table></figure>
 
 <div class="note note-info">
             <p><strong>内容增强</strong><br>将相关的上下文组合起来供 LLM 推理，检索较小的块，以获得更好的搜索效果。内容增强一般有两种选择。</p> <ul> <li>语句窗口检索器：适用于句子级 embedding，在检索到句子后，把前后 <code>k</code> 句一起送给 LLM。</li> <li>自动合并检索器：拆成用于检索的子块和用于推理的父块，若多个子块命中统一父块，则直接返回父块。</li> </ul> 
           </div>
+
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://developer.aliyun.com/article/1662485">阿里云开发者社区 · RAG</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.zhihu.com/tardis/zm/art/675509396">知乎 · RAG 的设计与实现</a></li>
+</ul>
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>向量维度是模型将一段文本转换为浮点数数组后，这个数组的长度。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li><li><span id="fn:2" class="footnote-text"><span>混合搜索也叫融合搜索，指把关键词检索和语义向量检索的结果合并成一份结果。
+<a href="#fnref:2" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -538,7 +536,7 @@ user--&gt;|原来的问题|prompt--&gt;|发送构建好的prompt|llm[大语言�
     
       <span class="category-chain">
         
-  <a href="../../../../categories/%E4%B8%9A%E5%8A%A1/" class="category-chain-item">业务</a>
+  <a href="../../../../categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/" class="category-chain-item">人工智能</a>
   
   
 
@@ -553,9 +551,13 @@ user--&gt;|原来的问题|prompt--&gt;|发送构建好的prompt|llm[大语言�
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/java/" class="print-no-link">#java</a>
+        <a href="../../../../tags/LLM/" class="print-no-link">#LLM</a>
       
-        <a href="../../../../tags/RAG/" class="print-no-link">#RAG</a>
+        <a href="../../../../tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="print-no-link">#设计模式</a>
+      
+        <a href="../../../../tags/%E7%B4%A2%E5%BC%95%E4%B8%8E%E6%A3%80%E7%B4%A2/" class="print-no-link">#索引与检索</a>
+      
+        <a href="../../../../tags/%E5%90%91%E9%87%8F%E8%BF%90%E7%AE%97/" class="print-no-link">#向量运算</a>
       
     </div>
   
@@ -622,8 +624,8 @@ user--&gt;|原来的问题|prompt--&gt;|发送构建好的prompt|llm[大语言�
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../17/os-ex3/" title="操作系统额外内容 - IO 复用常用函数">
-                        <span class="hidden-mobile">操作系统额外内容 - IO 复用常用函数</span>
+                      <a href="../../../../2026/03/17/os-ex3/" title="操作系统实践 - I/O 多路复用与协程">
+                        <span class="hidden-mobile">操作系统实践 - I/O 多路复用与协程</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

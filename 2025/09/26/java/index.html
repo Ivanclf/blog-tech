@@ -19,26 +19,24 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="基本知识 &gt;&gt; 为带符号右移，符号位为1时高位补1，反之补0；&gt;&gt;&gt; 为无符号右移，空位都以0补齐。  Java中常见的运行概念为  JVM: Java Virtual Machine，详见虚拟机 JRE: Java Runtime Environment，Java 基础环境和类库。在 JDK 9 后，就不需要区分 JDK 和 JRE 的关系了 JDK: Java D">
+    <meta name="description" content="这篇笔记从 Java 代码怎样编译运行讲起，再看对象比较、异常、注解、反射和 SPI。 编译与运行JDK 提供编译器等开发工具，JRE 指运行环境，包含 JVM 和运行所需的类库。编译时 javac 把 Java 源文件编译为字节码。运行时，JVM 可以解释执行字节码，也可以用 JIT 编译热点代码。更详细的执行过程见 JVM 的底层实现。 例如编译 int a &#x3D; 1 + 2; 时，编译器可以直">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Java高级特性">
+<meta property="og:title" content="Java 高级特性">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/09/26/java/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="基本知识 &gt;&gt; 为带符号右移，符号位为1时高位补1，反之补0；&gt;&gt;&gt; 为无符号右移，空位都以0补齐。  Java中常见的运行概念为  JVM: Java Virtual Machine，详见虚拟机 JRE: Java Runtime Environment，Java 基础环境和类库。在 JDK 9 后，就不需要区分 JDK 和 JRE 的关系了 JDK: Java D">
+<meta property="og:description" content="这篇笔记从 Java 代码怎样编译运行讲起，再看对象比较、异常、注解、反射和 SPI。 编译与运行JDK 提供编译器等开发工具，JRE 指运行环境，包含 JVM 和运行所需的类库。编译时 javac 把 Java 源文件编译为字节码。运行时，JVM 可以解释执行字节码，也可以用 JIT 编译热点代码。更详细的执行过程见 JVM 的底层实现。 例如编译 int a &#x3D; 1 + 2; 时，编译器可以直">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://tech.ivanclf.com/2025/09/26/java/stream.png">
-<meta property="og:image" content="https://tech.ivanclf.com/2025/09/26/java/channel-buffer-selector.png">
-<meta property="og:image" content="https://tech.ivanclf.com/2025/09/26/java/rpc.png">
 <meta property="article:published_time" content="2025-09-26T00:40:25.000Z">
-<meta property="article:modified_time" content="2026-10-19T02:24:32.713Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.895Z">
 <meta property="article:author" content="Ivan Chan">
 <meta property="article:tag" content="java">
+<meta property="article:tag" content="设计模式">
+<meta property="article:tag" content="JVM">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://tech.ivanclf.com/2025/09/26/java/stream.png">
   
   
   
-  <title>Java高级特性 - Ivan的技术笔记</title>
+  <title>Java 高级特性 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -333,7 +331,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">Java高级特性</span>
+            <span id="subtitle">Java 高级特性</span>
           
         </div>
 
@@ -356,7 +354,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          10k 字
+          6.3k 字
         
       </span>
     
@@ -367,7 +365,7 @@
         
         
         
-          84 分钟
+          53 分钟
         
       </span>
     
@@ -419,47 +417,27 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">Java高级特性</h1>
+            <h1 id="seo-header">Java 高级特性</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="基本知识"><a href="#基本知识" class="headerlink" title="基本知识"></a>基本知识</h2><ul>
+                <p>这篇笔记从 Java 代码怎样编译运行讲起，再看对象比较、异常、注解、反射和 SPI。</p>
+<h2 id="编译与运行"><a href="#编译与运行" class="headerlink" title="编译与运行"></a>编译与运行</h2><p>JDK 提供编译器等开发工具，JRE 指运行环境，包含 JVM 和运行所需的类库。编译时 <code>javac</code> 把 Java 源文件编译为字节码。运行时，JVM 可以解释执行字节码，也可以用 JIT 编译热点代码。更详细的执行过程见 <a href="/2025/10/06/jvm/">JVM 的底层实现</a>。</p>
+<p>例如编译 <code>int a = 1 + 2;</code> 时，编译器可以直接算出常量 3。编译器也会检查类型，并将增强 <code>for</code> 等语法转换成字节码能表达的操作。</p>
+<h2 id="类型与参数传递"><a href="#类型与参数传递" class="headerlink" title="类型与参数传递"></a>类型与参数传递</h2><ul>
 <li><p><code>&gt;&gt;</code> 为带符号右移，符号位为1时高位补1，反之补0；<code>&gt;&gt;&gt;</code> 为无符号右移，空位都以0补齐。</p>
-</li>
-<li><p>Java中常见的运行概念为</p>
-<ul>
-<li>JVM: Java Virtual Machine，详见虚拟机</li>
-<li>JRE: Java Runtime Environment，Java 基础环境和类库。在 JDK 9 后，就不需要区分 JDK 和 JRE 的关系了</li>
-<li>JDK: Java Development Kit，是一个功能齐全的 Java 开发工具包，用于创建和编译 Java 程序。</li>
-</ul>
 </li>
 <li><p>Lambda 表达式主要用于提供一种简洁的方式来表示匿名方法，使 Java 具备了函数式编程的特性。所谓的函数式编程，就是把函数作为参数传递给方法，或者作为方法的结果返回。</p>
 </li>
 <li><p><code>Optional</code>是用于防范<code>NullPointerException</code>的工具。可以将<code>Optional</code>看作是一种包装对象的容器，当某方法的返回值可能是空的时候可以使用该容器包装。</p>
 </li>
-<li><p>源码运行时，首先 <code>javac</code> 会将 <code>.java</code> 文件编译成 <code>.class</code> 文件，然后解释器或 JIT 再将 <code>.class</code> 文件转换成机器可理解的代码。<code>javac</code> 作为前端的编译器，任务是将 Java 类代码编译成 JVM 可理解的、平台中立的 <code>.class</code> 文件。两种文件其实差别不太大，因此主要进行以下操作</p>
-<ul>
-<li>语法糖解糖，如将 <code>foreach</code> 转换为传统的 <code>for</code> 循环</li>
-<li>常量折叠，如将 <code>int a = 1 + 2</code> 转换为 <code>int a = 3</code></li>
-<li>进行简单的语法检查</li>
 </ul>
-</li>
-<li><p>程序将实参传递给方法的方式有两种：值传递和引用传递。前者接收实参值的拷贝，后者传递实参的地址。在 Java 中，严格来说只有值传递，因为对象名中存储的是示例的地址，而传递参数的时候也只是传递地址这个值。而这个值也是传递了一个副本，也就是指针的副本。</p>
-</li>
-<li><p><strong>String，StringBuilder和StringBuffer</strong></p>
-<ul>
-<li><code>String</code> 对象本身是不可变的，在JDK 8中，每次对 <code>String</code> 对象进行修改操作时（比如加号操作），实质上都会先生成一个 <code>StringBuilder</code> 对象执行 <code>.append()</code> 操作，再使用 <code>.toString()</code> 方法换上去。这可能会导致不必要的内存和性能开销。</li>
-<li>因此在需要操作大量字符串的情况下，可以采用 <code>StringBuilder</code> 类实现。<code>StringBuilder</code> 提供了一系列方法进行字符串的增删改查操作，这些操作都是在字符串原有的字符数组上实现的，不会产生新的 <code>String</code> 对象。</li>
-<li><code>StringBuffer</code> 是 <code>StringBuilder</code> 的线程安全版，方法前面都加有 <code>synchronized</code> 关键字。但真有人在并发状态下编辑字符串吗？</li>
-<li>使用 <code>String s = &quot;abc&quot;</code>（字面量方式）创建新的 <code>String</code> 对象时，JVM 会首先检查字符串常量池中是否会存在 <code>&quot;abc&quot;</code>，若存在则直接返回常量池中的引用，否则则在常量池中创建 <code>&quot;abc&quot;</code> 对象，然后返回其引用。而使用 <code>String s = new String(&quot;abc&quot;)</code>（<code>new</code> 关键字方式）创建新的 <code>String</code> 对象时，除了在常量池进行类似操作外，还会在堆内存中创建一个新的 <code>String</code> 对象，并且往后都会指向堆内存中的新对象。</li>
-<li>因此一般推荐使用字面量方式来初始化字符串。如果想使用 <code>new</code> 关键字方式实现类似字面量方式的效果，需要加 <code>.intern()</code> 方法，即 <code>String s = new String(&quot;abc&quot;).intern()</code>。</li>
-<li><code>String</code> 的不可变性使得 <code>String</code> 对象在使用时更加安全，更容易缓存和重用，并且能作为某些集合类的键。为了保证其不可变性，该类有 <code>final</code> 声明，防止被继承；字符数组成员（JDK 8 及之前）定义为 <code>private final char value[]</code>；每一次调用方法实际上都返回一个新的对象；每次构造时都会传递一份拷贝而非参数本身。</li>
-<li>由于字符串相加底层是通过 <code>StringBuilder</code> 的 <code>.append()</code> 方法且这个对象不会复用，因此在循环相加时会导致大量的对象开销。而在 JDK 9 中，字符串相加改用 <code>invokedynamic</code> 指令，引导方法指向 <code>StringConcatFactory</code>（含 <code>makeConcat</code> 和 <code>makeConcatWithConstants</code> 两个工厂方法），JVM 在运行时一次性分配出结果字符串所需精确长度的字节数组，省去了中间的 <code>StringBuilder</code> 临时对象，从而减少了部分临时对象的创建。</li>
-</ul>
-</li>
-<li><p><strong>包装类</strong><br>  对于基本数据类型，都有对应的<strong>包装类</strong>。包装类属于对象类型。基本数据类型的存放在 Java 虚拟机栈的局部变量表或 Java 虚拟机的堆中，包装类型存放在堆中。成员变量包装类型若不赋值就是 null，而基本类型有默认值，且基本不是 null。因此需要特别注意包装类拆包时可能产生的 null 值问题。</p>
-<p>  对基本类型的包装类，Java提供了缓存机制。可以在运行时添加 <code>-Djava.lang.Integer.IntegerCache.high = 10000</code>来调整缓存的最大值为10000。但不能修改下限 -128。两种浮点数类型的包装类 <code>Float</code> <code>Double</code> 并没有实现缓存机制。</p>
+<p>Java 方法按值传参。传对象时复制的是引用，所以方法可以通过引用修改对象。把形参重新赋值给另一个对象，调用方的变量仍指向原来的对象。</p>
+<h3 id="字符串"><a href="#字符串" class="headerlink" title="字符串"></a>字符串</h3><p><code>String</code> 的内容不可变。比较 <code>String a = &quot;abc&quot;</code> 和 <code>String b = new String(&quot;abc&quot;)</code> 时，<code>a.equals(b)</code> 为真，<code>a == b</code> 为假。字面量使用字符串常量池里的引用，<code>new</code> 显式创建了另一个对象，<code>b.intern()</code> 可以取得与 <code>a</code> 相同的池中引用。</p>
+<p>拼接少量字符串直接写 <code>+</code> 就够了。编译器可以折叠常量表达式。对于运行时拼接，JDK 8 的 <code>javac</code> 常生成 <code>StringBuilder</code> 调用，JDK 9 起还可以通过 <code>invokedynamic</code> 连接到 <code>StringConcatFactory</code>。</p>
+<p>循环里反复给字符串追加内容时，可以复用一个 <code>StringBuilder</code>，循环结束后再调用 <code>toString()</code>。<code>StringBuffer</code> 为单个操作提供同步，多个操作组成的步骤仍要考虑整体的并发控制。</p>
+<h3 id="包装类"><a href="#包装类" class="headerlink" title="包装类"></a>包装类</h3><p>基本类型都有对应的包装类，例如 <code>int</code> 和 <code>Integer</code>。包装类型的字段可以为 <code>null</code>，这时自动拆箱会抛出 <code>NullPointerException</code>。下面列出常见实现中 <code>valueOf</code> 会复用的一些值。</p>
 <table>
 <thead>
 <tr>
@@ -499,76 +477,64 @@
 <td>都缓存</td>
 </tr>
 </tbody></table>
-<p>  因此对于如下语句</p>
-  <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">Integer</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-number">127</span>;<br><span class="hljs-type">Integer</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-number">127</span>;<br><span class="hljs-keyword">return</span> a == b;<br></code></pre></td></tr></table></figure>
+<p>用同一个例子比较 127 和 128。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">Integer</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-number">127</span>;<br><span class="hljs-type">Integer</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-number">127</span>;<br><span class="hljs-keyword">return</span> a == b;<br></code></pre></td></tr></table></figure>
 
-<p>  会返回 true，因为在缓存区内，对象引用都是缓存区里的对象。而对于如下语句</p>
-  <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">Integer</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-number">128</span>;<br><span class="hljs-type">Integer</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-number">128</span>;<br><span class="hljs-keyword">return</span> a == b;<br></code></pre></td></tr></table></figure>
+<p>这里两个引用指向同一个缓存对象，结果为 <code>true</code>。再把值改为 128。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">Integer</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-number">128</span>;<br><span class="hljs-type">Integer</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-number">128</span>;<br><span class="hljs-keyword">return</span> a == b;<br></code></pre></td></tr></table></figure>
 
-<p>  会返回 <code>false</code>，因此不在缓存区内，这是两个不同的对象。若需要判断值是否相等，则最好调用<code>.equals()</code>方法。</p>
-<p>  总之，基本类型的包装类会部分或全部先缓存好，在新建包装类时若基本类的值在缓存内，jvm直接返回其缓存中的地址。</p>
-<p>  <strong>装箱</strong>即将基本类型用对应的包装类包装起来的过程，<strong>拆箱</strong>就是上述的逆过程。其实，装箱就是调用了包装类的 <code>valueOf()</code> 方法，拆箱就是调用了 <code>xxxValue()</code> 方法。</p>
-<p>  因此 <code>Integer i = 10</code> 等价于 <code>Integer i = Integer.valueOf(10)</code>，而 <code>int n = i</code> 等价于 <code>int n = i.intValue()</code>。</p>
-</li>
-<li><p><strong>泛型</strong></p>
-<ul>
+<p>在默认缓存范围下，后一段通常返回 <code>false</code>，但不应依赖这个结果。判断包装对象的数值是否相同，用 <code>equals</code> 或 <code>Objects.equals</code>。</p>
+<p><strong>装箱</strong>即将基本类型用对应的包装类包装起来的过程，<strong>拆箱</strong>就是上述的逆过程。其实，装箱就是调用了包装类的 <code>valueOf()</code> 方法，拆箱就是调用了 <code>xxxValue()</code> 方法。</p>
+<p>因此 <code>Integer i = 10</code> 等价于 <code>Integer i = Integer.valueOf(10)</code>，而 <code>int n = i</code> 等价于 <code>int n = i.intValue()</code>。</p>
+<h3 id="泛型"><a href="#泛型" class="headerlink" title="泛型"></a>泛型</h3><ul>
 <li>通配符只有 <code>?</code> 一个，用于泛型的<strong>使用处</strong>，如 <code>List&lt;? extends Number&gt;</code>；它自身不能作为类型参数的声明。而常见的 <code>T</code> <code>E</code> <code>K</code> <code>V</code> 是<strong>类型参数</strong>（类型变量）的命名约定，出现在<strong>声明处</strong>，如 <code>class Box&lt;T&gt;</code>、<code>List&lt;E&gt;</code>、<code>Map&lt;K, V&gt;</code>（T&#x3D;Type、E&#x3D;Element、K&#x3D;Key、V&#x3D;Value），它们并不是通配符。</li>
 <li>Java 的泛型是伪泛型，这是因为在编译期间，泛型的<strong>类型实参</strong>会被擦除（type erasure），运行时对象不再携带类型实参，例如 <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> 会返回 <code>true</code>，也无法写出 <code>new T()</code> 或 <code>instanceof List&lt;String&gt;</code>。不过擦除的只是类型实参，并非”所有类型信息”：类文件中仍保留泛型签名（Signature 属性），通过反射的 <code>getGenericSuperclass()</code>、<code>getGenericType()</code> 等仍可获取声明的泛型信息，原始类型、类本身等信息也都保留。该特性主要是为了向下兼容，因为 JDK 5 之前是没有泛型的。</li>
 <li>类似 <code>public static &lt;E&gt; void fun (E input)</code> 的结构一般被称为静态泛型方法。静态方法无法使用类上声明的泛型，根本原因是<strong>类的类型参数在静态上下文中不在作用域内</strong>（JLS 规定在静态成员中引用类的类型参数属于编译错误）。直观地理解：静态成员属于类本身、被所有实例共享，而 <code>Foo&lt;String&gt;</code> 与 <code>Foo&lt;Integer&gt;</code> 共享同一份静态成员，若静态方法使用了类上的 <code>T</code>，就无法确定它到底是 <code>String</code> 还是 <code>Integer</code>（因为根本没有实例来绑定它）。因此静态泛型方法只能使用自己声明的 <code>&lt;E&gt;</code>。需要说明的是，类型实参是在<strong>编译期</strong>由使用处（如 <code>List&lt;String&gt;</code>）确定的，并非运行时实例化时才传递；”静态方法加载先于实例化”是类加载层面的时序，与”类型参数在静态上下文不可见”这一编译期规则不是同一回事。</li>
 </ul>
-</li>
-<li><p><strong>注释</strong><br>  注解和注释不同，注解是一种特殊的注释，主要用于修饰类、方法或者变量，提供某些信息共程序在编译或者运行时使用。注解的解析方式有编译期直接扫描和运行期通过反射处理两种。声明注解时，需要继承 <code>Annotation</code> 接口。注解的生命周期有三大类，分别是：</p>
+<h2 id="Object-类中的基本方法"><a href="#Object-类中的基本方法" class="headerlink" title="Object 类中的基本方法"></a>Object 类中的基本方法</h2><p>子类可以重写 <code>Object</code> 中的方法。运行时如何选择具体实现，见 <a href="/2024/04/24/oo-2/#%E5%A4%9A%E6%80%81">Java 与 C++ 的多态对比</a>。</p>
+<p>拿到一个对象后，常见的操作有比较、复制、打印和获取类型。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>需要注意什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>equals()</code>、<code>hashCode()</code></td>
+<td>默认的 <code>equals</code> 判断引用是否指向同一对象。按业务字段重写它时，也要让相等对象的哈希码一致</td>
+</tr>
+<tr>
+<td><code>clone()</code></td>
+<td><code>Object.clone</code> 按字段做浅拷贝。引用字段仍指向原对象引用的目标，调用时还要考虑 <code>Cloneable</code></td>
+</tr>
+<tr>
+<td><code>toString()</code></td>
+<td>默认输出类名、<code>@</code> 和哈希码的十六进制表示。打印数组内容可以用 <code>Arrays.toString</code></td>
+</tr>
+<tr>
+<td><code>wait()</code>、<code>notify()</code></td>
+<td>持有对象监视器时，等待条件或通知一个等待线程</td>
+</tr>
+<tr>
+<td><code>getClass()</code></td>
+<td>获得实际运行时类型，下面的反射示例会用到</td>
+</tr>
+</tbody></table>
+<p><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#finalize()"><code>finalize()</code> 已被弃用</a>。文件、连接等需要及时释放的资源，可以用下面的 <code>try-with-resources</code>。关于流和套接字的使用，见 <a href="/2025/09/26/java-io/">Java IO 与网络编程</a>。</p>
+<h2 id="异常"><a href="#异常" class="headerlink" title="异常"></a>异常</h2><p><code>Exception</code> 和 <code>Error</code> 都继承自 <code>Throwable</code>。受检异常需要捕获或在方法签名中声明。<code>RuntimeException</code> 及其子类属于未受检异常，常见例子如下。</p>
 <ul>
-<li><code>RetentionPolicy.SOURCE</code>: 源码级别，给编译器用的，不会写入<code>class</code>文件。如<code>@Override</code>，Lombok的<code>@Getter</code>会在<code>class</code>文件中写入对应的<code>getter</code>，但注解本身不会保留。</li>
-<li><code>RetentionPolicy.CLASS</code>: 会写入<code>class</code>文件，在类加载阶段丢弃。这是定义注解时的默认配置。如一些AOP框架或字节码增强库。</li>
-<li><code>RetentionPolicy.RUNTIME</code>: 写入<code>class</code>文件，永久保存，并可以通过反射获取注解信息。如Spring框架中的<code>@Controller</code>等。</li>
-</ul>
-</li>
-</ul>
-<h2 id="面向对象，多态"><a href="#面向对象，多态" class="headerlink" title="面向对象，多态"></a>面向对象，多态</h2><p>多态就是“同一个行为，不同对象有不同的实现方式”。对于同一个方法，在同一父类下的不同子类都会有不同的反应。编译时，编译器只认某个变量的类型为其父类，只要父类中有这个方法，代码就能通过。而在运行时，jvm会查看变量指向的对象实际是什么，再调用真正的方法。这叫“动态绑定”或“运行时多态”。而在重写方法时，子类会复制一份父类的方法到自己的虚方法中。在调用方法时，若子类实现了该方法，则直接调用；反之调用指针指向的父类方法。</p>
-<p>以下是几个面向对象的设计原则：</p>
-<ul>
-<li><strong>里氏代换</strong>原则：父类能出现的地方子类也一定能出现</li>
-<li><strong>单一职责</strong>原则：一个类只负责一项职责</li>
-<li><strong>开闭原则</strong>：软件实体就扩展开放，对修改关闭（添加新功能时应该增加代码而非修改原有代码）</li>
-<li><strong>接口隔离</strong>原则：客户端不应该依赖它不需要的接口</li>
-<li><strong>依赖倒置</strong>原则：高层模块不应该依赖于底层模块，二者都应该依赖于抽象；抽象不应该依赖于细节，细节应该依赖于抽象</li>
-</ul>
-<h2 id="Object类中的基本方法"><a href="#Object类中的基本方法" class="headerlink" title="Object类中的基本方法"></a>Object类中的基本方法</h2><p>Object类是所有类的父类，其中定义了所有对象都能用的方法。</p>
-<ul>
-<li><code>hashCode()</code><br>  返回对象的哈希码。若重写了<code>equals()</code>方法，则必须要重写<code>hashCode()</code>方法。<blockquote>
-<p>hashCode方法用于获取哈希码，返回一个<code>int</code>整数。该整数多用于存放hashMap中的key。只重写了equals方法可能会导致hashMap不符合预期的问题。</p>
-</blockquote>
-</li>
-<li><code>equals()</code><br>  比较二者的内存地址是否相等（对象名本身存储着的就是地址），若需要通过比较其他部分来判断则需要重写。</li>
-<li><code>clone()</code><br>  返回某个对象的浅拷贝，需要该对象实现<code>Cloneable</code>接口，否则会报<code>CloneNotSupportedException</code>错误。<blockquote>
-<p>浅拷贝只拷贝本身，深拷贝递归地拷贝其子类。</p>
-</blockquote>
-</li>
-<li><code>toString()</code><br>  实现对象转字符串，默认返回类名@哈希码的十六进制表示，若要返回其他类型的字符串则需要重写。<blockquote>
-<p>而数组也是一个对象，直接调用<code>toString()</code>方法也会看到哈希码结果。</p>
-</blockquote>
-</li>
-<li><code>wait()</code> <code>notify()</code><br>  多线程下的线程等待和唤醒。</li>
-<li><code>getClass()</code><br>  返回对象的类信息，返回值的类型为<code>Class&lt;?&gt;</code>，在反射中常用。</li>
-<li><code>finalize()</code><br>  垃圾回收，若需在回收时自定义则调用此方法。</li>
-</ul>
-<h2 id="异常"><a href="#异常" class="headerlink" title="异常"></a>异常</h2><p>Java 中的 Exception 和 Error 都有一个共同的祖先：<code>java.lang</code> 包中的 <code>Throwable</code> 类。区别在于</p>
-<ul>
-<li>Exception 指程序本身能处理的异常，能通过 <code>catch</code> 捕获。其中的 Exception 又能分为 Checked Exception (受检异常，必须处理) 和 Unchecked Exception (未受检异常，不必处理)。前者若发现则没办法通过编译，而 <code>RuntimeException</code> 及其子类都是不受检异常，常见的有<ul>
 <li><code>NullPointerException</code> 空指针错误</li>
 <li><code>IllegalArgumentException</code> 参数错误</li>
 <li><code>NumberFormatException</code> 字符串转换为数字格式错误</li>
-<li><code>ArrayIndexOutOfBoundException</code> 数组越界错误</li>
+<li><code>ArrayIndexOutOfBoundsException</code> 数组越界错误</li>
 <li><code>ClassCastException</code> 类型转换错误</li>
 <li><code>ArithmeticException</code> 算术错误</li>
 <li><code>SecurityException</code> 安全错误，如权限不够</li>
 <li><code>UnsupportedOperationException</code> 不支持的操作错误</li>
 </ul>
-</li>
-<li>Error 指程序本身无法处理的错误，比如 Java 虚拟机运行错误或 OOM、<code>NoClassFoundError</code> 等。这些异常发生时，Java 虚拟机一般会选择线程终止</li>
-</ul>
-<p>Throwable 常用的方法有</p>
+<p><code>Error</code> 也属于未受检类型。<code>OutOfMemoryError</code>、<code>NoClassDefFoundError</code> 等错误通常需要排查运行环境或程序本身。</p>
+<p>Throwable 常用的方法如下。</p>
 <table>
 <thead>
 <tr>
@@ -597,59 +563,42 @@
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">test</span><span class="hljs-params">()</span> &#123;<br>    <span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;<br>    <span class="hljs-keyword">try</span> &#123;<br>        i = <span class="hljs-number">2</span>;<br>        <span class="hljs-keyword">return</span> i;<br>    &#125; <span class="hljs-keyword">finally</span> &#123;<br>        i = <span class="hljs-number">3</span>;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
 <p>会返回2而不是3。在<code>try</code>块开始<code>return</code>时，不是立即返回，而是先算出需要<code>return</code>的值，然后将该值进行缓存，然后跳转到<code>finally</code>块。此时的<code>finally</code>改变的仅是局部变量的值而非缓存里的值，因此无法改变其缓存。</p>
-<p>finally 中的代码在 finally 前虚拟机被终止运行、程序所在线程死亡、关闭 CPU 这3种情况，finally 中的代码不会被执行。</p>
-<p>面对必须要关闭的资源，我们应该优先使用 <code>try-with-resource</code> 而非 <code>try-finally</code>。Java 7 后提供了该语法糖以改造代码。</p>
+<p>如果虚拟机在执行 <code>finally</code> 前就退出，清理逻辑也没有机会执行。日常读写文件时，优先把需要关闭的资源放进 <code>try-with-resources</code>。</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">try</span> (<span class="hljs-type">BufferedInputStream</span> <span class="hljs-variable">bin</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BufferedInputStream</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">FileInputStream</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">File</span>(<span class="hljs-string">&quot;test.txt&quot;</span>)));<br>     <span class="hljs-type">BufferedOutputStream</span> <span class="hljs-variable">bout</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BufferedOutputStream</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">FileOutputStream</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">File</span>(<span class="hljs-string">&quot;out.txt&quot;</span>)))) &#123;<br>    <span class="hljs-type">int</span> b;<br>    <span class="hljs-keyword">while</span> ((b = bin.read()) != -<span class="hljs-number">1</span>) &#123;<br>        bout.write(b);<br>    &#125;<br>&#125;<br><span class="hljs-keyword">catch</span> (IOException e) &#123;<br>    e.printStackTrace();<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<h2 id="IO流"><a href="#IO流" class="headerlink" title="IO流"></a>IO流</h2><p>流的分类方式有很多种。可以按照其流动方向将其分为<strong>输入流</strong>和<strong>输出流</strong>；按照其数据单位分为处理音频、图像等二进制数据的<strong>字节流</strong>，和处理文本数据的<strong>字符流</strong>；按功能划分为与输入输出端相连的<strong>节点流</strong>，对已存在的流进行包装的<strong>缓冲流</strong>，进行线程间的数据传输的<strong>管道流</strong>。</p>
-<p><img src="stream.png" srcset="/img/loading.gif" lazyload alt="流的分类"></p>
-<p>当生产消费速度不匹配，数据写入速度大于读取&#x2F;处理速度时（比如客户端发送数据过快，文件写入速度过快，控制台输入数据过多等），可能会导致缓冲区无法容纳更多数据而出现异常或数据丢失的问题。为了避免此类问题，可以合理设置缓冲区大小，或者控制写入的数据量，进行流量控制，或者使用 NIO 的非阻塞 IO。</p>
-<p>字节流是由jvm将字节转换得到的，该过程比较耗时且容易出现乱码问题，因此IO流也提供了直接操作字符的字符流。在大文本中查找某个字符串时更推荐使用字符流，对视频文件通常使用字节流，并且尽量使用缓冲流来提高读写速度。</p>
-<p>Java常见的IO模型有3种：BIO、NIO、AIO。</p>
+<h2 id="注解"><a href="#注解" class="headerlink" title="注解"></a>注解</h2><p>用 <code>@interface</code> 声明注解。哪些工具能读到它，取决于 <code>@Retention</code> 指定的保留策略。</p>
 <ul>
-<li><strong>BIO</strong> (Blocking IO)阻塞式 IO，使用字节流或字符流，线程在执行IO操作时被阻塞，无法执行其他任务。适用于连接数较少且固定的架构，如传统HTTP服务器。</li>
-<li><strong>NIO</strong> (New IO 或 Non-Blocking IO)同步非阻塞 IO，使用多路复用器，轮询多个通道，只有就绪的通道才进行IO操作，线程在等待期间可以做其他事，通过轮询检查状态。使用于高并发场景，是目前的主流。</li>
-<li><strong>AIO</strong> (Asynchronous IO)异步非阻塞 IO，使用回调函数或<code>Future</code>，操作完成后IO主动通知。线程发起请求后立即返回，完全不等。适用于连接数多且连接时间长（如大型文件读写，数据库连接池等）的场景。</li>
+<li><code>SOURCE</code> 只在源码阶段保留，例如 <code>@Override</code>。</li>
+<li><code>CLASS</code> 写入 class 文件，默认策略，运行时反射不一定能读到。</li>
+<li><code>RUNTIME</code> 在运行时仍然可见，框架可以通过反射取出注解信息。</li>
 </ul>
-<h3 id="NIO"><a href="#NIO" class="headerlink" title="NIO"></a>NIO</h3><p>NIO 主要包括 Buffer、Cannel、Selector 3个部件</p>
-<p><img src="channel-buffer-selector.png" srcset="/img/loading.gif" lazyload alt="示意图"></p>
-<p>在 Java 1.4 的 NIO 库中，NIO 的读数据和写数据都在缓冲区进行操作。该 <code>buffer</code> 对象不能通过 <code>new</code> 调用构造方法创建对象，只能通过静态方法实例化。</p>
-<p>Channel 是一个通道，建立了与数据源（如文件、网络套接字）之间的链接，可以利用它来读写数据。Channel 是全双工的。在读数据时，将 Channel 中的数据填充到 Buffer 中，而写操作时将 Buffer 数据写入到 Channel 中。</p>
-<p>Selector，即选择器，是 NIO 中的一个关键组件，用于轮询注册在其上的 Channel，并在链接时轮询到就绪的 Channel 进行对应的 IO 操作。</p>
-<h3 id="序列化和反序列化"><a href="#序列化和反序列化" class="headerlink" title="序列化和反序列化"></a>序列化和反序列化</h3><p>普通的对象要想转换成流，需要先进行<strong>序列化</strong>。序列化是指将对象转换为字节流的过程，而反序列化是将字节流转换回对象的过程。若希望将某个对象序列化，需要使用 <code>Serializable</code> 接口进行标记。</p>
-<p><code>serialVersionUID</code> 是 Java 序列化机制中用于标识类版本的唯一标识符，该标识符要求在序列化和反序列化中保持一致，以保证类的版本是兼容的。该标识符可以自己设定，可以由 IDEA 自动生成，也可以交由 Java 自动生成。反序列化时会检查这个 UID 是否和当前类的 UID 一致，不一致则会抛出异常 <code>InvalidClassException</code>。</p>
-<p>Java 序列化不保存静态字段的值。这是因为序列化机制只保存对象实例的状态，而静态变量属于类的状态，不属于任何一个对象。若某个实例字段不想被序列化，可以用 <code>transient</code> 关键字修饰。</p>
-<blockquote>
-<p>但 UID 不是已经被 static 变量修饰了吗？为什么还会被序列化？通常情况下，static 是属于类的，不属于任何一个对象单例，与序列化已保存对象的目的不同，因此不会被序列化。但这个 UID 的序列化做了特殊处理。关键在于，UID 不是作为对象状态的一部分被序列化的，而是被序列化本身用作一个特殊的“指纹”或“版本号”。</p>
-</blockquote>
-<p>序列化一般包括以下步骤：先实现 <code>Serializable</code> 接口，然后使用 <code>ObjectOutputStream</code> 的 <code>writeObject()</code> 方法，将对象序列化后写入输出流中。</p>
-<p>序列化一般有3种方式：对象流序列化、JSON 序列化、Protobuf 序列化。一般使用的是 JSON 序列化，将对象转化为 byte 数组或 String 字符串。</p>
-<p>JDK 自带的序列化，只需要实现 <code>java.io.Serializable</code> 接口即可。</p>
-<blockquote>
-<p>一般不会用 JDK 自带的序列化方式，一来自带的序列化方式其他语言可能不支持，二来是自带的序列化器性能更差，三来是存在安全问题，若输入的反序列化的数据可被用户控制，那么攻击者即可构造恶意输入，让反序列化产生非预期的对象。</p>
-</blockquote>
-<p>可用的序列化包为 Kryo、Protobuf、ProtoStuff、Hessian 等。</p>
-<h2 id="Socket套接字-与-RPC"><a href="#Socket套接字-与-RPC" class="headerlink" title="Socket套接字 与 RPC"></a>Socket套接字 与 RPC</h2><p>Socket是网络通信的基础，表示两台设备间通信的一个端点，Socket通常用于建立TCP或UDP链接，实现进程间的网络通信。<br>使用socket实现一个简单的TCP通信。</p>
-<p>TCP客户端</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">TcpClient</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> IOException &#123;<br>        <span class="hljs-type">Socket</span> <span class="hljs-variable">socket</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Socket</span>(<span class="hljs-string">&quot;127.0.0.1&quot;</span>, <span class="hljs-number">8080</span>);<br><br>        <span class="hljs-type">BufferedReader</span> <span class="hljs-variable">in</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BufferedReader</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">InputStreamReader</span>(socket.getInputStream()));<br>        <span class="hljs-type">PrintWriter</span> <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">PrintWriter</span>(socket.getOutputStream(), <span class="hljs-literal">true</span>);<br><br>        <span class="hljs-comment">// ...</span><br><br>        socket.close();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<h2 id="反射"><a href="#反射" class="headerlink" title="反射"></a>反射</h2><p>例如，框架扫描带有注解的类后，需要先取得 <code>Class&lt;?&gt;</code> 对象，才能查找它的方法和字段。以下几种写法都能取得 <code>String</code> 的类型信息。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs java">Class&lt;?&gt; a = String.class;<br>Class&lt;?&gt; b = Class.forName(<span class="hljs-string">&quot;java.lang.String&quot;</span>);<br>Class&lt;?&gt; c = <span class="hljs-string">&quot;hello&quot;</span>.getClass();<br>Class&lt;?&gt; d = ClassLoader.getSystemClassLoader().loadClass(<span class="hljs-string">&quot;java.lang.String&quot;</span>);<br></code></pre></td></tr></table></figure>
 
-<p>TCP服务端</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">TcpServer</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> IOException &#123;<br>        <span class="hljs-type">ServerSocket</span> <span class="hljs-variable">serverSocket</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ServerSocket</span>(<span class="hljs-number">8080</span>);<br>        <span class="hljs-type">Socket</span> <span class="hljs-variable">socket</span> <span class="hljs-operator">=</span> serverSocket.accept();<br><br>        <span class="hljs-type">BufferedReader</span> <span class="hljs-variable">in</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">BufferedReader</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">InputStreamReader</span>(socket.getInputStream()));<br>        <span class="hljs-type">PrintWriter</span> <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">PrintWriter</span>(socket.getOutputStream(), <span class="hljs-literal">true</span>);<br><br>        <span class="hljs-comment">// ...</span><br><br>        socket.close();<br>        serverSocket.close();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<p>下面用自定义对象演示按名称读取公开字段和调用方法，避免依赖 JDK 内部字段。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ReflectionDemo</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Order</span> &#123;<br>        <span class="hljs-keyword">public</span> <span class="hljs-keyword">final</span> <span class="hljs-type">long</span> <span class="hljs-variable">id</span> <span class="hljs-operator">=</span> <span class="hljs-number">42</span>;<br>        <span class="hljs-keyword">public</span> String <span class="hljs-title function_">number</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;ORDER-&quot;</span> + id; &#125;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> ReflectiveOperationException &#123;<br>        <span class="hljs-type">Order</span> <span class="hljs-variable">order</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Order</span>();<br>        Class&lt;?&gt; type = order.getClass();<br>        System.out.println(type.getField(<span class="hljs-string">&quot;id&quot;</span>).getLong(order));<br>        System.out.println(type.getMethod(<span class="hljs-string">&quot;number&quot;</span>).invoke(order));<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<p>RPC框架是一种协议，允许程序调用位于远程服务器上的方法，就像调用本地方法一样。RPC通常基于Socket通信实现。<br><img src="rpc.png" srcset="/img/loading.gif" lazyload alt="RPC协议"></p>
-<p>RPC 可以使用多种传输协议，如 TCP、UDP 等，使用 IDL（接口定义语言）进行接口定义，如 <code>Protocol Buffers</code>、<code>Thrift</code> 等。也支持跨语言通信，可以使用 IDL 生成不同语言的客户端和服务端代码，其响应速度也比单纯的 HTTP 请求快了不少。</p>
-<h2 id="反射"><a href="#反射" class="headerlink" title="反射"></a>反射</h2><p>反射允许Java在运行时检查和操作类的方法和字段。多用于Spring框架的加载和管理Bean和动态代理，例如 IoC，注解处理、AOP等。Java程序的执行分为编译和运行两步。编译后会生成字节码文件，jvm进行类加载的时候，会加载这个字节码文件，将类型相关的所有信息加载进方法区，反射就是去获取这些信息。</p>
-<blockquote>
-<p>比如，基于反射分析类，然后拿到类&#x2F;方法&#x2F;参数上的注解。收到注解后再做进一步处理。</p>
-</blockquote>
-<p>Class 类对象将一个类的方法、变量等信息告诉运行的程序。Java 提供了四种方式获取 Class 对象。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 知道具体类的情况下</span><br><span class="hljs-type">Class</span> <span class="hljs-variable">class</span> <span class="hljs-operator">=</span> TargetObject.class;<br><span class="hljs-comment">// 遍历包下面的类，通过 Class.forName() 传入类的全路径获取</span><br><span class="hljs-type">Class</span> <span class="hljs-variable">class</span> <span class="hljs-operator">=</span> Class.forName(<span class="hljs-string">&quot;com.example.TargetObject&quot;</span>);<br><span class="hljs-comment">// 通过对象实例获取</span><br><span class="hljs-type">Target</span> <span class="hljs-variable">o</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TargetObject</span>();<br><span class="hljs-type">Class</span> <span class="hljs-variable">class</span> <span class="hljs-operator">=</span> o.getClass();<br><span class="hljs-comment">// 通过类加载器获取。该方法获取的 Class 不会初始化，静态代码块和静态对象也不会执行</span><br>ClassLoader.getSystemClassLoader.loadClass(<span class="hljs-string">&quot;com.example/TargetObject&quot;</span>);<br></code></pre></td></tr></table></figure>
+<p><code>getDeclaredField</code> 还能查找当前类自己声明的非公开字段。实际访问时仍受可见性和模块边界约束。</p>
+<h2 id="SPI"><a href="#SPI" class="headerlink" title="SPI"></a>SPI</h2><p>使用 API 时，调用方知道要调用哪个接口。做可扩展的框架时，还可以让外部实现这个接口，由框架在运行时发现实现类。这类扩展接口称为 SPI。下面用类路径上的 <a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html">ServiceLoader</a> 举例。</p>
+<p><strong>服务接口</strong>：由框架或调用方去定义。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.spi;<br><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">MessageService</span> &#123;<br>    String <span class="hljs-title function_">getMessage</span><span class="hljs-params">()</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<p>获取并调用方法</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 从Class对象中查找并获取一个特定的公共方法。</span><br><span class="hljs-type">Method</span> <span class="hljs-variable">method</span> <span class="hljs-operator">=</span> cls.getMethod(<span class="hljs-string">&quot;getTime&quot;</span>);<br><span class="hljs-comment">// 调用上一步获得的方法。第一个参数指定在哪个对象上调用这个方法，后续的参数则是方法本身的参数。</span><br><span class="hljs-type">Object</span> <span class="hljs-variable">result</span> <span class="hljs-operator">=</span> method.invoke(obj);<br></code></pre></td></tr></table></figure>
+<p><strong>服务实现</strong>。在 <code>com.example.spi.impl</code> 包下分别创建 <code>HelloService.java</code> 和 <code>HiService.java</code>，都实现 <code>com.example.spi.MessageService</code>。类路径上的实现要有公开的无参构造方法。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// HelloService.java</span><br><span class="hljs-keyword">package</span> com.example.spi.impl;<br><br><span class="hljs-keyword">import</span> com.example.spi.MessageService;<br><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HelloService</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">MessageService</span> &#123;<br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">getMessage</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hello SPI&quot;</span>; &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
-<p>访问字段</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 从Java对象中获取一个声明的字段</span><br><span class="hljs-type">Field</span> <span class="hljs-variable">field</span> <span class="hljs-operator">=</span> cls.getDeclaredField(<span class="hljs-string">&quot;fastTime&quot;</span>);<br><span class="hljs-comment">// 突破访问权限限制，对于私有变量需要这么做</span><br>field.setAccessible(<span class="hljs-literal">true</span>);<br><span class="hljs-comment">// 获取该字段的值。知道其Long类型就getLong，不知道则为get</span><br><span class="hljs-type">Long</span> <span class="hljs-variable">number</span> <span class="hljs-operator">=</span> field.getLong(obj);<br></code></pre></td></tr></table></figure>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// HiService.java</span><br><span class="hljs-keyword">package</span> com.example.spi.impl;<br><br><span class="hljs-keyword">import</span> com.example.spi.MessageService;<br><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HiService</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">MessageService</span> &#123;<br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">getMessage</span><span class="hljs-params">()</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hi SPI&quot;</span>; &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>注册服务</strong>。在类路径下创建 <code>META-INF/services/com.example.spi.MessageService</code>，每行写一个实现类的全限定名。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">com.example.spi.impl.HelloService<br>com.example.spi.impl.HiService<br></code></pre></td></tr></table></figure>
+
+<p><strong>加载服务</strong>。将配置文件和编译产物一起放进类路径，运行下面的程序。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">import</span> com.example.spi.MessageService;<br><span class="hljs-keyword">import</span> java.util.ServiceLoader;<br><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ServiceDemo</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-keyword">for</span> (MessageService service : ServiceLoader.load(MessageService.class)) &#123;<br>            System.out.println(service.getMessage());<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>遍历时，<code>ServiceLoader</code> 按需查找并实例化服务提供者，已经加载的实例会被缓存。JDBC 驱动就是一个例子。若要在多种实现之间按业务条件选择，可以对照<a href="/2025/11/08/design-mode/#%E5%B7%A5%E5%8E%82%E4%B8%8E%E7%AD%96%E7%95%A5%E6%80%8E%E6%A0%B7%E9%85%8D%E5%90%88">工厂与策略怎样配合</a>。</p>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#finalize(">Java SE 21 · Object.finalize()</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html">Java SE 21 · ServiceLoader</a></li>
+</ul>
 
                 
               </div>
@@ -668,7 +617,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" class="category-chain-item">编程基础</a>
   
   
 
@@ -685,6 +634,10 @@
       
         <a href="../../../../tags/java/" class="print-no-link">#java</a>
       
+        <a href="../../../../tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" class="print-no-link">#设计模式</a>
+      
+        <a href="../../../../tags/JVM/" class="print-no-link">#JVM</a>
+      
     </div>
   
 </div>
@@ -695,7 +648,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>Java高级特性</div>
+      <div>Java 高级特性</div>
       <div>https://tech.ivanclf.com/2025/09/26/java/</div>
     </div>
     <div class="license-meta">
@@ -740,9 +693,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../28/java-collection/" title="Java 的集合类">
+                      <a href="../java-io/" title="Java IO 与网络编程 - 从流到 Socket 和 RPC">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">Java 的集合类</span>
+                        <span class="hidden-mobile">Java IO 与网络编程 - 从流到 Socket 和 RPC</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -750,8 +703,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../25/redis-3/" title="高并发下的 redis 缓存策略 - 3">
-                        <span class="hidden-mobile">高并发下的 redis 缓存策略 - 3</span>
+                      <a href="../../../../2025/09/25/redis-3/" title="Redis - 主从复制、哨兵与集群">
+                        <span class="hidden-mobile">Redis - 主从复制、哨兵与集群</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

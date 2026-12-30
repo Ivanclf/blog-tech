@@ -21,7 +21,7 @@
   
     <meta name="description" content="多机系统图 8-1 展示了多个处理器协同工作的三种典型方式。图（a）中的处理器共享主存。图（b）中的每个节点都有自己的本地内存，节点之间通过互连网络传递消息。图（c）中的各台计算机都是完整的系统，通过广域网相连。   多计算机系统（multicomputer） 描述的是系统的组织方式，消息传递（message passing） 描述的是通信方式。可以把多计算机系统想象成一栋公寓楼，每户（节点）都有">
 <meta property="og:type" content="article">
-<meta property="og:title" content="多机系统与安全 - 现代操作系统">
+<meta property="og:title" content="现代操作系统 - 多处理器系统与安全">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/05/29/os-4/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
 <meta property="og:description" content="多机系统图 8-1 展示了多个处理器协同工作的三种典型方式。图（a）中的处理器共享主存。图（b）中的每个节点都有自己的本地内存，节点之间通过互连网络传递消息。图（c）中的各台计算机都是完整的系统，通过广域网相连。   多计算机系统（multicomputer） 描述的是系统的组织方式，消息传递（message passing） 描述的是通信方式。可以把多计算机系统想象成一栋公寓楼，每户（节点）都有">
@@ -46,16 +46,18 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/29/os-4/9-4.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/05/29/os-4/9-8.png">
 <meta property="article:published_time" content="2025-05-29T06:52:34.000Z">
-<meta property="article:modified_time" content="2026-12-29T13:49:54.788Z">
+<meta property="article:modified_time" content="2026-12-30T13:41:35.383Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="复习">
-<meta property="article:tag" content="日常">
+<meta property="article:tag" content="访问控制">
+<meta property="article:tag" content="并发控制">
+<meta property="article:tag" content="数据一致性">
+<meta property="article:tag" content="缓存">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/05/29/os-4/8-1.png">
   
   
   
-  <title>多机系统与安全 - 现代操作系统 - Ivan的技术笔记</title>
+  <title>现代操作系统 - 多处理器系统与安全 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -350,7 +352,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">多机系统与安全 - 现代操作系统</span>
+            <span id="subtitle">现代操作系统 - 多处理器系统与安全</span>
           
         </div>
 
@@ -436,7 +438,7 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">多机系统与安全 - 现代操作系统</h1>
+            <h1 id="seo-header">现代操作系统 - 多处理器系统与安全</h1>
             
             
               <div class="markdown-body">
@@ -446,8 +448,8 @@
 <blockquote>
 <p><strong>多计算机系统（multicomputer）</strong> 描述的是系统的组织方式，<strong>消息传递（message passing）</strong> 描述的是通信方式。可以把多计算机系统想象成一栋公寓楼，每户（节点）都有自己的书桌和文件柜（本地内存）。住户需要别人的资料时，可以打电话或写信请对方发来一份，这就相当于传递消息。共享内存系统中的进程也可以通过消息传递来通信。</p>
 </blockquote>
-<h3 id="多处理器系统"><a href="#多处理器系统" class="headerlink" title="多处理器系统"></a>多处理器系统</h3><p>在<strong>共享内存多处理器系统（shared-memory multiprocessor）</strong> 中，两个或更多 CPU 可以直接访问同一片物理内存。</p>
-<h4 id="多处理器硬件"><a href="#多处理器硬件" class="headerlink" title="多处理器硬件"></a>多处理器硬件</h4><p>根据 CPU 访问共享主存的时间是否随内存位置而变化，可以把共享内存多处理器系统分为两类。在<strong>统一内存访问（Uniform Memory Access，UMA）</strong> 系统中，排除缓存命中和资源争用等因素后，各个 CPU 访问共享主存中任一位置的延迟大致相同。在<strong>非统一内存访问（Nonuniform Memory Access，NUMA）</strong> 系统中，访问延迟取决于 CPU 和内存所在的节点。</p>
+<h3 id="共享内存多处理器的硬件结构"><a href="#共享内存多处理器的硬件结构" class="headerlink" title="共享内存多处理器的硬件结构"></a>共享内存多处理器的硬件结构</h3><p>在<strong>共享内存多处理器系统（shared-memory multiprocessor）</strong> 中，两个或更多 CPU 可以直接访问同一片物理内存。</p>
+<p>根据 CPU 访问共享主存的时间是否随内存位置而变化，可以把共享内存多处理器系统分为两类。在<strong>统一内存访问（Uniform Memory Access，UMA）</strong> 系统中，排除缓存命中和资源争用等因素后，各个 CPU 访问共享主存中任一位置的延迟大致相同。在<strong>非统一内存访问（Nonuniform Memory Access，NUMA）</strong> 系统中，访问延迟取决于 CPU 和内存所在的节点。</p>
 <ul>
 <li><p><strong>基于总线的 UMA 多处理器系统</strong></p>
 <p>  最简单的设计是让所有 CPU 通过一条总线访问共享主存，如图 8-2（a）所示。</p>
@@ -461,7 +463,7 @@
 <p>  要把 $n$ 个 CPU 连接到 $k$ 个内存模块，可以使用<strong>交叉开关（crossbar switch）</strong>。图 8-3 中，每条横线连接一个 CPU，每条竖线连接一个内存模块。闭合交叉点上的开关，就能接通对应的 CPU 和内存模块。</p>
 <p>  <img src="8-3.png" srcset="/img/loading.gif" lazyload alt="图 8-3（a）8 × 8 交叉开关（b）断开的交叉点（c）闭合的交叉点"></p>
 <p>  交叉开关的一个优点是它构成了<strong>无阻塞网络（nonblocking network）</strong>。只要 CPU 和目标内存模块的端口都空闲，就可以直接建立连接，已有连接不会挡住这条路径。不过，如果两个 CPU 同时请求同一个单端口内存模块，仍然需要仲裁。</p>
-<p>  代价是交叉点很多。连接 $n$ 个 CPU 和 $k$ 个内存模块需要 $n \times k$ 个交叉点。当 $n &#x3D; k$ 时，交叉点数为 $n^2$。例如，连接 1000 个 CPU 和 1000 个内存模块就需要 100 万个交叉点。因此，交叉开关适合中等规模的系统，规模再大时硬件成本就会很高。</p>
+<p>  代价是交叉点很多。连接 $n$ 个 CPU 和 $k$ 个内存模块需要 $n \times k$ 个交叉点。当 $n = k$ 时，交叉点数为 $n^2$。例如，连接 1000 个 CPU 和 1000 个内存模块就需要 100 万个交叉点。因此，交叉开关适合中等规模的系统，规模再大时硬件成本就会很高。</p>
 </li>
 <li><p><strong>采用多级交换网络的 UMA 多处理器系统</strong></p>
 <p>  为了减少开关数量，可以把多个小型开关分成几级，逐级将访存请求转发到目标内存模块。</p>
@@ -593,7 +595,7 @@
 <p>  以一种由引导程序（bootstrap）和蠕虫主体组成的蠕虫为例。引导程序在目标计算机上编译并运行后，会连接到先前发来引导程序的主机，从那里下载并运行蠕虫主体。蠕虫设法隐藏自己的踪迹，随后从新主机的路由表中了解可达的网络，再尝试向其他主机传播。路由表记录的是转发路径，通常无法直接列出网络中的所有主机。</p>
 </li>
 </ul>
-<h3 id="保护"><a href="#保护" class="headerlink" title="保护"></a>保护</h3><h4 id="密码学（Cryptography）"><a href="#密码学（Cryptography）" class="headerlink" title="密码学（Cryptography）"></a>密码学（Cryptography）</h4><p>加密算法 $E$ 使用加密密钥 $K_E$ 将明文 $P$ 转换为密文 $C&#x3D;E(P,K_E)$。解密算法 $D$ 使用相应的解密密钥 $K_D$ 恢复明文，即 $P&#x3D;D(C,K_D)$。在对称加密中，通信双方共享同一把秘密密钥。在公钥加密中，加密和解密使用一对不同的密钥。</p>
+<h3 id="保护"><a href="#保护" class="headerlink" title="保护"></a>保护</h3><h4 id="密码学（Cryptography）"><a href="#密码学（Cryptography）" class="headerlink" title="密码学（Cryptography）"></a>密码学（Cryptography）</h4><p>加密算法 $E$ 使用加密密钥 $K_E$ 将明文 $P$ 转换为密文 $C=E(P,K_E)$。解密算法 $D$ 使用相应的解密密钥 $K_D$ 恢复明文，即 $P=D(C,K_D)$。在对称加密中，通信双方共享同一把秘密密钥。在公钥加密中，加密和解密使用一对不同的密钥。</p>
 <p><img src="9-15.png" srcset="/img/loading.gif" lazyload alt="图 9-15 明文与密文之间的关系"></p>
 <ul>
 <li><p><strong>公钥密码学（Public-Key Cryptography）</strong></p>
@@ -601,7 +603,7 @@
 <p>  以公钥加密为例。发送方想给某位用户发送一条秘密消息，先确认取得的公钥确实属于该用户，再用这把公钥加密消息。接收方收到密文后，用与公钥配对的私钥解密。</p>
 </li>
 <li><p><strong>单向函数（One-Way Function）</strong></p>
-<p>  如果给定输入 $x$，很容易计算出 $y&#x3D;f(x)$，但对于随机选取的输入所产生的输出 $y$，仅凭 $y$ 和公开的算法 $f$，在计算上很难找到任意一个满足 $f(z)&#x3D;y$ 的输入 $z$，就称 $f$ 具有单向性。</p>
+<p>  如果给定输入 $x$，很容易计算出 $y=f(x)$，但对于随机选取的输入所产生的输出 $y$，仅凭 $y$ 和公开的算法 $f$，在计算上很难找到任意一个满足 $f(z)=y$ 的输入 $z$，就称 $f$ 具有单向性。</p>
 <p>  常用的<strong>密码学散列函数</strong>（cryptographic hash function）把不同长度的消息映射为固定长度的摘要。通常要求它具备以下三种性质。</p>
 <ul>
 <li><strong>原像抗性</strong>。给定一个摘要，很难找到一条具有该摘要的消息。</li>
@@ -610,22 +612,22 @@
 </ul>
 </li>
 <li><p><strong>RSA</strong></p>
-<p>  <strong>欧拉函数</strong> $\varphi(n)$ 表示从 1 到 $n$ 的整数中与 $n$ 互质的整数个数。例如，1、3、7、9 与 10 互质，所以 $\varphi(10)&#x3D;4$。</p>
-<p>  根据<strong>欧拉定理</strong>，若 $n&gt;1$ 且 $\gcd(a,n)&#x3D;1$，则</p>
-<p>  $$a^{\varphi(n)} \equiv 1 \pmod{n}$$</p>
-<p>  例如，$3^4&#x3D;81\equiv 1\pmod{10}$，而 $2^{10}&#x3D;1024\equiv 1\pmod{11}$。</p>
+<p>  <strong>欧拉函数</strong> $\varphi(n)$ 表示从 1 到 $n$ 的整数中与 $n$ 互质的整数个数。例如，1、3、7、9 与 10 互质，所以 $\varphi(10)=4$。</p>
+<p>  根据<strong>欧拉定理</strong>，若 $n&gt;1$ 且 $\gcd(a,n)=1$，则</p>
+<p>$$a^{\varphi(n)} \equiv 1 \pmod{n}$$</p>
+<p>  例如，$3^4=81\equiv 1\pmod{10}$，而 $2^{10}=1024\equiv 1\pmod{11}$。</p>
 <p>  以使用两个素数的 RSA 为例，密钥对的生成过程如下。</p>
 <ol>
 <li>随机选取两个不同的大素数 $p$ 和 $q$。</li>
-<li>计算模数 $n&#x3D;pq$。</li>
-<li>计算 $\varphi(n)&#x3D;(p-1)(q-1)$。</li>
-<li>选取公钥指数 $e$，使得 $1&lt;e&lt;\varphi(n)$，且 $\gcd(e,\varphi(n))&#x3D;1$。</li>
+<li>计算模数 $n=pq$。</li>
+<li>计算 $\varphi(n)=(p-1)(q-1)$。</li>
+<li>选取公钥指数 $e$，使得 $1&lt;e&lt;\varphi(n)$，且 $\gcd(e,\varphi(n))=1$。</li>
 <li>选取满足 $0&lt;d&lt;\varphi(n)$ 的私钥指数 $d$，使得 $ed\equiv 1\pmod{\varphi(n)}$。</li>
 <li>公钥为 $(n,e)$，私钥可以表示为 $(n,d)$。</li>
 </ol>
-<p>  设明文用整数 $m$ 表示，且 $0\le m&lt;n$。加密得到密文 $c&#x3D;m^e\bmod n$，解密时计算 $c^d\bmod n$。</p>
-<p>  为什么解密能恢复明文？由第 5 步可知，存在整数 $k$，使得 $ed&#x3D;1+k\varphi(n)$。当 $m$ 与 $n$ 互质时，由欧拉定理可得</p>
-<p>  $$c^d \equiv m^{ed} &#x3D; m\left(m^{\varphi(n)}\right)^k \equiv m \pmod{n}$$</p>
+<p>  设明文用整数 $m$ 表示，且 $0\le m&lt;n$。加密得到密文 $c=m^e\bmod n$，解密时计算 $c^d\bmod n$。</p>
+<p>  为什么解密能恢复明文？由第 5 步可知，存在整数 $k$，使得 $ed=1+k\varphi(n)$。当 $m$ 与 $n$ 互质时，由欧拉定理可得</p>
+<p>$$c^d \equiv m^{ed} = m\left(m^{\varphi(n)}\right)^k \equiv m \pmod{n}$$</p>
 <p>  当 $m$ 与 $n$ 不互质时，可以分别对 $p$ 和 $q$ 验证。以 $p$ 为例，若 $p$ 整除 $m$，则 $m^{ed}$ 和 $m$ 模 $p$ 都等于 0。否则，由费马小定理可知 $m^{p-1}\equiv 1\pmod{p}$，而 $ed-1$ 是 $p-1$ 的倍数，因此 $m^{ed}\equiv m\pmod{p}$。对 $q$ 同理。由于 $p$ 和 $q$ 互质，两个数模 $p$ 和模 $q$ 都同余，就一定模 $pq$ 同余。</p>
 <p>  以上公式只说明 RSA 的基本运算。实际应用中应使用成熟密码库提供的标准方案。RSA-OAEP 能加密的消息长度有限。传输大文件时，通常先用随机生成的对称密钥加密文件，再用接收方的公钥通过 RSA-OAEP 加密这把对称密钥。</p>
 </li>
@@ -676,7 +678,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/OS/" class="category-chain-item">OS</a>
+  <a href="../../../../categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" class="category-chain-item">操作系统</a>
   
   
 
@@ -691,9 +693,13 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E5%A4%8D%E4%B9%A0/" class="print-no-link">#复习</a>
+        <a href="../../../../tags/%E8%AE%BF%E9%97%AE%E6%8E%A7%E5%88%B6/" class="print-no-link">#访问控制</a>
       
-        <a href="../../../../tags/%E6%97%A5%E5%B8%B8/" class="print-no-link">#日常</a>
+        <a href="../../../../tags/%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6/" class="print-no-link">#并发控制</a>
+      
+        <a href="../../../../tags/%E6%95%B0%E6%8D%AE%E4%B8%80%E8%87%B4%E6%80%A7/" class="print-no-link">#数据一致性</a>
+      
+        <a href="../../../../tags/%E7%BC%93%E5%AD%98/" class="print-no-link">#缓存</a>
       
     </div>
   
@@ -705,7 +711,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>多机系统与安全 - 现代操作系统</div>
+      <div>现代操作系统 - 多处理器系统与安全</div>
       <div>https://tech.ivanclf.com/2025/05/29/os-4/</div>
     </div>
     <div class="license-meta">
@@ -760,8 +766,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../27/os-3/" title="文件系统和 I/O - 现代操作系统">
-                        <span class="hidden-mobile">文件系统和 I/O - 现代操作系统</span>
+                      <a href="../../../../2025/05/27/os-3/" title="现代操作系统 - 文件系统与 I/O">
+                        <span class="hidden-mobile">现代操作系统 - 文件系统与 I/O</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

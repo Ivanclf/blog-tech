@@ -19,12 +19,12 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="JavaScript概要变量与函数变量声明有3种    变量声明 概述    const 定义常量   let 局部变量，只在该大括号内有效   var 具有函数作用域的变量   变量类型有许多种，变量在程序运行时动态指定变量    类型 示例    number var x &#x3D; 15   string var s &#x3D; &quot;Ruirui&quot;   boolean var b &#x3D; fa">
+    <meta name="description" content="JavaScript 基础变量与函数变量声明有3种    变量声明 概述    const 定义常量   let 局部变量，只在该大括号内有效   var 具有函数作用域的变量   变量类型有许多种，变量在程序运行时动态指定变量    类型 示例    number var x &#x3D; 15   string var s &#x3D; &quot;Ruirui&quot;   boolean var b &#x3D; f">
 <meta property="og:type" content="article">
-<meta property="og:title" content="vue-3的使用">
+<meta property="og:title" content="Vue 3 的模板语法、组件、路由与状态管理">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/03/14/vue3/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="JavaScript概要变量与函数变量声明有3种    变量声明 概述    const 定义常量   let 局部变量，只在该大括号内有效   var 具有函数作用域的变量   变量类型有许多种，变量在程序运行时动态指定变量    类型 示例    number var x &#x3D; 15   string var s &#x3D; &quot;Ruirui&quot;   boolean var b &#x3D; fa">
+<meta property="og:description" content="JavaScript 基础变量与函数变量声明有3种    变量声明 概述    const 定义常量   let 局部变量，只在该大括号内有效   var 具有函数作用域的变量   变量类型有许多种，变量在程序运行时动态指定变量    类型 示例    number var x &#x3D; 15   string var s &#x3D; &quot;Ruirui&quot;   boolean var b &#x3D; f">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/03/14/vue3/config1.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/03/14/vue3/config2.png">
@@ -34,17 +34,17 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/03/14/vue3/v-on.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/03/14/vue3/v-model.png">
 <meta property="article:published_time" content="2025-03-14T03:15:18.000Z">
-<meta property="article:modified_time" content="2025-11-18T02:24:43.501Z">
+<meta property="article:modified_time" content="2026-12-30T13:41:35.434Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="前端">
-<meta property="article:tag" content="vue">
+<meta property="article:tag" content="路由">
+<meta property="article:tag" content="异步编程">
 <meta property="article:tag" content="JavaScript">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/03/14/vue3/config1.png">
   
   
   
-  <title>vue-3的使用 - Ivan的技术笔记</title>
+  <title>Vue 3 的模板语法、组件、路由与状态管理 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -339,7 +339,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">vue-3的使用</span>
+            <span id="subtitle">Vue 3 的模板语法、组件、路由与状态管理</span>
           
         </div>
 
@@ -425,12 +425,12 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">vue-3的使用</h1>
+            <h1 id="seo-header">Vue 3 的模板语法、组件、路由与状态管理</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="JavaScript概要"><a href="#JavaScript概要" class="headerlink" title="JavaScript概要"></a>JavaScript概要</h2><h3 id="变量与函数"><a href="#变量与函数" class="headerlink" title="变量与函数"></a>变量与函数</h3><p>变量声明有3种</p>
+                <h2 id="JavaScript-基础"><a href="#JavaScript-基础" class="headerlink" title="JavaScript 基础"></a>JavaScript 基础</h2><h3 id="变量与函数"><a href="#变量与函数" class="headerlink" title="变量与函数"></a>变量与函数</h3><p>变量声明有3种</p>
 <table>
 <thead>
 <tr>
@@ -532,7 +532,6 @@
 <td>浏览器已完成页面的加载</td>
 </tr>
 </tbody></table>
-<p>更多事件可以点击<a target="_blank" rel="noopener" href="https://www.runoob.com/jsref/dom-obj-event.html">这里</a></p>
 <h3 id="闭包"><a href="#闭包" class="headerlink" title="闭包"></a>闭包</h3><p>闭包通常在以下场景中形成：</p>
 <ul>
 <li>当一个函数被定义在另一个函数内部时，内部函数可以访问外部函数的变量。</li>
@@ -541,13 +540,18 @@
 <p>闭包的典型结构如下</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">function</span> <span class="hljs-title function_">outerFunction</span>(<span class="hljs-params"></span>) &#123;<br>    <span class="hljs-keyword">let</span> outerVariable = <span class="hljs-string">&quot;I am from outer function&quot;</span>;<br><br>    <span class="hljs-keyword">function</span> <span class="hljs-title function_">innerFunction</span>(<span class="hljs-params"></span>) &#123;<br>        <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(outerVariable); <span class="hljs-comment">// 访问外部函数的变量</span><br>    &#125;<br><br>    <span class="hljs-keyword">return</span> innerFunction; <span class="hljs-comment">// 返回内部函数</span><br>&#125;<br><br><span class="hljs-keyword">const</span> myClosure = <span class="hljs-title function_">outerFunction</span>(); <span class="hljs-comment">// myClosure 是闭包</span><br><span class="hljs-title function_">myClosure</span>(); <span class="hljs-comment">// 输出: I am from outer function</span><br></code></pre></td></tr></table></figure>
 
-<h2 id="环境构建"><a href="#环境构建" class="headerlink" title="环境构建"></a>环境构建</h2><p>重点介绍vite方法创建vue工程</p>
-<h3 id="cdn"><a href="#cdn" class="headerlink" title="cdn"></a>cdn</h3><p>在 <code>&lt;script&gt;</code> 标签中加入src路径</p>
+<h2 id="引入-Vue-与创建项目"><a href="#引入-Vue-与创建项目" class="headerlink" title="引入 Vue 与创建项目"></a>引入 Vue 与创建项目</h2><p>可以直接在页面中引入 Vue，也可以用 Vite 创建项目。</p>
+<h3 id="在页面中引入-Vue"><a href="#在页面中引入-Vue" class="headerlink" title="在页面中引入 Vue"></a>在页面中引入 Vue</h3><ul>
+<li><strong>CDN 脚本</strong>：用 <code>src</code> 指定脚本地址。</li>
+</ul>
 <figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;https://unpkg.com/vue@3/dist/vue.global.js&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
-<h3 id="ES模板"><a href="#ES模板" class="headerlink" title="ES模板"></a>ES模板</h3><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;module&quot;</span>&gt;</span><span class="language-javascript"></span><br><span class="language-javascript">  <span class="hljs-keyword">import</span> &#123; createApp, ref &#125; <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;https://unpkg.com/vue@3/dist/vue.esm-browser.js&#x27;</span></span><br><span class="language-javascript">  ...</span><br><span class="language-javascript"></span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span><br></code></pre></td></tr></table></figure>
+<ul>
+<li><strong>ES 模块</strong>：在 <code>type=&quot;module&quot;</code> 的脚本中按需导入。</li>
+</ul>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;module&quot;</span>&gt;</span><span class="language-javascript"></span><br><span class="language-javascript">  <span class="hljs-keyword">import</span> &#123; createApp, ref &#125; <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;https://unpkg.com/vue@3/dist/vue.esm-browser.js&#x27;</span></span><br><span class="language-javascript">  ...</span><br><span class="language-javascript"></span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
-<h3 id="vite"><a href="#vite" class="headerlink" title="vite"></a>vite</h3><p>在项目所在的文件夹下打开命令行，输入</p>
+<h3 id="用-Vite-创建项目"><a href="#用-Vite-创建项目" class="headerlink" title="用 Vite 创建项目"></a>用 Vite 创建项目</h3><p>在项目所在的文件夹下打开命令行，输入</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">npm create vite@latest &lt;name&gt; --template vue<br></code></pre></td></tr></table></figure>
 
 <p><img src="config1.png" srcset="/img/loading.gif" lazyload alt="选择vue"></p>
@@ -556,22 +560,21 @@
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-built_in">cd</span> <span class="hljs-built_in">test</span><br>npm install<br>npm run dev<br></code></pre></td></tr></table></figure>
 
 <p>最后会指示一个本地端口，用于打开一个HelloWorld网页，按CTRL+C停止</p>
-<div class="note note-info">
-            <p>保存App文件时，网页也会跟着发生改变。如果没有，就试着刷新一下</p> 
-          </div>
-
+<blockquote>
+<p>保存App文件时，网页也会跟着发生改变。如果没有，就试着刷新一下</p>
+</blockquote>
 <p><img src="config3.png" srcset="/img/loading.gif" lazyload alt="最后就像这样子"></p>
-<h2 id="大体结构"><a href="#大体结构" class="headerlink" title="大体结构"></a>大体结构</h2><p>在默认生成的代码中，App.vue的格式与HTML大致相同。其中，<code>&lt;template&gt;</code>标签定义组件的HTML结构，<code>&lt;script&gt;</code>标签定义组件的逻辑部分，<code>&lt;style&gt;</code>标签定义组件的样式。<br>Vue3中的应用是通过使用<code>createApp</code>函数来创建的，并必须在调用了<code>.mount()</code>方法后才会渲染出来。但这些都包含在文件<code>main.js</code>中，无需操心</p>
-<p>注释</p>
+<h2 id="Vue-项目结构"><a href="#Vue-项目结构" class="headerlink" title="Vue 项目结构"></a>Vue 项目结构</h2><p>在默认生成的代码中，App.vue的格式与HTML大致相同。其中，<code>&lt;template&gt;</code>标签定义组件的HTML结构，<code>&lt;script&gt;</code>标签定义组件的逻辑部分，<code>&lt;style&gt;</code>标签定义组件的样式。<br>Vue3中的应用是通过使用<code>createApp</code>函数来创建的，并必须在调用了<code>.mount()</code>方法后才会渲染出来。但这些都包含在文件<code>main.js</code>中，无需操心</p>
+<p>下面几个细节与组件的作用域和挂载有关。</p>
 <ul>
 <li><p><code>&lt;style scoped&gt;</code>: 给打包后自动给组件内的 CSS 加上作用域，避免不同组件之间相同的 CSS 类互相干扰</p>
 </li>
 <li><p><code>export</code>即导出，<code>import</code>即导入，这两个是JavaScript ES6引入的新特性，用于实现模块化。每一个 <code>Vue</code> 组件又必须有<code>export</code>（App.vue也不例外，它被main.js引入）。毕竟组件通过<code>export</code>导出一个配置对象，虽然不一定是<code>export default &#123; ... &#125;</code>的形式，也可以是命名导出，但总之必须<code>export</code>出去。<code>import</code>不是必须的，毕竟如果功能简单或者其他什么因素，也不需要用到别的组件</p>
 </li>
-<li><p>其中的<code>$mount(App)</code>用于将vue元素挂载到DOM元素上</p>
+<li><p><code>mount()</code> 把应用挂载到指定的 DOM 元素上。</p>
   <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-title function_">createApp</span>(<span class="hljs-title class_">App</span>).<span class="hljs-title function_">mount</span>(<span class="hljs-string">&#x27;#app&#x27;</span>)<br></code></pre></td></tr></table></figure></li>
 </ul>
-<h2 id="模板语法"><a href="#模板语法" class="headerlink" title="模板语法"></a>模板语法</h2><h3 id="Mustache插值"><a href="#Mustache插值" class="headerlink" title="Mustache插值"></a>Mustache插值</h3><p>可以通过两个大括号<code>&#123;&#123; &#125;&#125;</code>进行直接插值</p>
+<h2 id="模板语法"><a href="#模板语法" class="headerlink" title="模板语法"></a>模板语法</h2><h3 id="Mustache-插值"><a href="#Mustache-插值" class="headerlink" title="Mustache 插值"></a>Mustache 插值</h3><p>可以通过两个大括号<code>&#123;&#123; &#125;&#125;</code>进行直接插值</p>
 <figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>&#123;&#123; message &#125;&#125;<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span><br>  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span><br><br><span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript"></span><br><span class="language-javascript"><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> &#123;</span><br><span class="language-javascript">  <span class="hljs-title function_">data</span>(<span class="hljs-params"></span>) &#123;</span><br><span class="language-javascript">    <span class="hljs-keyword">return</span> &#123;</span><br><span class="language-javascript">      <span class="hljs-attr">message</span>: <span class="hljs-string">&#x27;Hello, Vue 3!&#x27;</span></span><br><span class="language-javascript">    &#125;</span><br><span class="language-javascript">  &#125;</span><br><span class="language-javascript">&#125;</span><br><span class="language-javascript"></span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
 <h3 id="v-text"><a href="#v-text" class="headerlink" title="v-text"></a><code>v-text</code></h3><p>该指令可以等效于Mustache插值，但Mustache插值更为灵活</p>
@@ -582,8 +585,10 @@
 
 <p>效果如图所示</p>
 <p><img src="v-html.png" srcset="/img/loading.gif" lazyload alt="标签被成功注入了网页中"></p>
-<h3 id="v-once"><a href="#v-once" class="headerlink" title="v-once"></a><code>v-once</code></h3><p>只渲染元素合组件一次，重新渲染时会被直接跳过</p>
-<h3 id="v-memo"><a href="#v-memo" class="headerlink" title="v-memo"></a><code>v-memo</code></h3><p>该指令接收一个数组，若数组中的每个值都和上次渲染时的相同，，则整个子树的更新都会跳过。当其接收的数组为空数组时，与<code>v-once</code>指令等价。</p>
+<h3 id="跳过不必要的更新"><a href="#跳过不必要的更新" class="headerlink" title="跳过不必要的更新"></a>跳过不必要的更新</h3><ul>
+<li><strong><code>v-once</code></strong>：元素和组件只渲染一次，后续更新时直接跳过。</li>
+<li><strong><code>v-memo</code></strong>：接收一个数组。如果每个值都与上次渲染时相同，就跳过整棵子树的更新。传入空数组时等价于 <code>v-once</code>。</li>
+</ul>
 <h3 id="v-bind"><a href="#v-bind" class="headerlink" title="v-bind"></a><code>v-bind</code></h3><p>可以缩写为<code>:</code>，当使用<code>.prop</code>修饰符时，也可以缩写为<code>.</code><br>用于将变量属性的绑定，以设置元素的样式，如<code>style</code>属性，<code>type</code>属性等</p>
 <figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">:style</span>=<span class="hljs-string">&quot;style.div&quot;</span>&gt;</span><br>    &#123;&#123; message &#125;&#125;<br>  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span><br><br><span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript"></span><br><span class="language-javascript"><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> &#123;</span><br><span class="language-javascript">  <span class="hljs-title function_">data</span>(<span class="hljs-params"></span>) &#123;</span><br><span class="language-javascript">    <span class="hljs-keyword">return</span> &#123;</span><br><span class="language-javascript">      <span class="hljs-attr">message</span>: <span class="hljs-string">&#x27;Hello, Vue 3!&#x27;</span>,</span><br><span class="language-javascript">    &#125;</span><br><span class="language-javascript">  &#125;,</span><br><span class="language-javascript">  <span class="hljs-attr">computed</span>: &#123;</span><br><span class="language-javascript">    <span class="hljs-title function_">style</span>(<span class="hljs-params"></span>) &#123;</span><br><span class="language-javascript">      <span class="hljs-keyword">return</span> &#123;</span><br><span class="language-javascript">        <span class="hljs-string">&#x27;div&#x27;</span>: &#123;</span><br><span class="language-javascript">          <span class="hljs-attr">color</span>: <span class="hljs-string">&#x27;red&#x27;</span>,</span><br><span class="language-javascript">          <span class="hljs-attr">fontSize</span>: <span class="hljs-string">&#x27;50px&#x27;</span>,</span><br><span class="language-javascript">        &#125;</span><br><span class="language-javascript">      &#125;</span><br><span class="language-javascript">    &#125;</span><br><span class="language-javascript">  &#125;</span><br><span class="language-javascript">&#125;</span><br><span class="language-javascript"></span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
@@ -602,10 +607,9 @@
 
 <p>的输出结果为</p>
 <p><img src="v-model.png" srcset="/img/loading.gif" lazyload alt="上面输入什么，下面就输出什么"></p>
-<div class="note note-info">
-            <p>v-model 指令一般用于表单的输入中，如<code>&lt;input/&gt;</code> <code>&lt;select/&gt;</code> <code>&lt;radio/&gt;</code> <code>&lt;checkbox/&gt;</code> 等等<br>v-bind 范围更为广泛，链接等元素也能用</p> 
-          </div>
-
+<blockquote>
+<p>v-model 指令一般用于表单的输入中，如<code>&lt;input/&gt;</code> <code>&lt;select/&gt;</code> <code>&lt;radio/&gt;</code> <code>&lt;checkbox/&gt;</code> 等等<br>v-bind 范围更为广泛，链接等元素也能用</p>
+</blockquote>
 <p>v-model 有以下3种修饰符</p>
 <table>
 <thead>
@@ -627,7 +631,7 @@
 <td>去掉输入内容前后的空格</td>
 </tr>
 </tbody></table>
-<h2 id="组合式api"><a href="#组合式api" class="headerlink" title="组合式api"></a>组合式api</h2><p>组合式api是vue3中一种新的api形式，相比以前的选项式api更为灵活，以下两个实例可以看出二者的差别</p>
+<h2 id="组合式-API"><a href="#组合式-API" class="headerlink" title="组合式 API"></a>组合式 API</h2><p>组合式api是vue3中一种新的api形式，相比以前的选项式api更为灵活，以下两个实例可以看出二者的差别</p>
 <p>选项式api</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> &#123;<br>  <span class="hljs-title function_">data</span>(<span class="hljs-params"></span>) &#123;<br>    <span class="hljs-keyword">return</span> &#123;<br>      <span class="hljs-attr">count</span>: <span class="hljs-number">0</span><br>    &#125;;<br>  &#125;,<br>  <span class="hljs-attr">methods</span>: &#123;<br>    <span class="hljs-title function_">increment</span>(<span class="hljs-params"></span>) &#123;<br>      <span class="hljs-variable language_">this</span>.<span class="hljs-property">count</span>++;<br>    &#125;<br>  &#125;,<br>  <span class="hljs-attr">computed</span>: &#123;<br>    <span class="hljs-title function_">doubleCount</span>(<span class="hljs-params"></span>) &#123;<br>      <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">count</span> * <span class="hljs-number">2</span>;<br>    &#125;<br>  &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
 
@@ -658,11 +662,10 @@
 <td>遍历数组或对象，格式为<code>v-for=&quot;(value, key, index) in object&quot;</code></td>
 </tr>
 </tbody></table>
-<div class="note note-info">
-            <p>不支持<code>v-if</code>和<code>v-for</code>同时出现在同一元素中</p> 
-          </div>
-
-<h2 id="组件"><a href="#组件" class="headerlink" title="组件"></a>组件</h2><h3 id="组件的声明"><a href="#组件的声明" class="headerlink" title="组件的声明"></a>组件的声明</h3><p>根据引入位置的不同，可以将组件分为全局组件和局部组件</p>
+<blockquote>
+<p>不支持<code>v-if</code>和<code>v-for</code>同时出现在同一元素中</p>
+</blockquote>
+<h2 id="组件的声明与使用"><a href="#组件的声明与使用" class="headerlink" title="组件的声明与使用"></a>组件的声明与使用</h2><p>根据引入位置的不同，可以将组件分为全局组件和局部组件</p>
 <p>以下为全局组件的内容，若引用成功，则输出棕色字体</p>
 <figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">h1</span> <span class="hljs-attr">style</span>=<span class="hljs-string">&quot;color:brown&quot;</span>&gt;</span>This is a global component<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span><br><br><span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript"></span><br><span class="language-javascript"><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> &#123;</span><br><span class="language-javascript">    <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;GlobalComponent&#x27;</span></span><br><span class="language-javascript">&#125;</span><br><span class="language-javascript"></span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
@@ -691,10 +694,9 @@
 <h4 id="App-vue"><a href="#App-vue" class="headerlink" title="App.vue"></a>App.vue</h4><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs html"><span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span><br><span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span><br>  An example of a Vue 3 router.<br><span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span><br><br><span class="hljs-tag">&lt;<span class="hljs-name">nav</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">router-link</span> <span class="hljs-attr">to</span>=<span class="hljs-string">&quot;/&quot;</span>&gt;</span>Home<span class="hljs-tag">&lt;/<span class="hljs-name">router-link</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">br</span>/&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">router-link</span> <span class="hljs-attr">to</span>=<span class="hljs-string">&quot;/about&quot;</span>&gt;</span>About<span class="hljs-tag">&lt;/<span class="hljs-name">router-link</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span><br><span class="hljs-tag">&lt;<span class="hljs-name">main</span>&gt;</span><br>  <span class="hljs-tag">&lt;<span class="hljs-name">router-view</span>/&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">main</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span><br></code></pre></td></tr></table></figure>
 
 <p>不同于<code>&lt;a&gt;</code>标签，我们一般使用<code>&lt;router-link&gt;</code>标签创建链接，使用<code>&lt;router-view&gt;</code>组件使Vue Router知道我们想要在哪里渲染对应的路由组件</p>
-<div class="note note-info">
-            <p><code>&lt;router-view&gt;</code>组件不一定要在App.vue中，但必须在某处被导入</p> 
-          </div>
-
+<blockquote>
+<p><code>&lt;router-view&gt;</code>组件不一定要在App.vue中，但必须在某处被导入</p>
+</blockquote>
 <h4 id="创建路由器实例"><a href="#创建路由器实例" class="headerlink" title="创建路由器实例"></a>创建路由器实例</h4><p>通过调用<code>createRouter()</code>函数创建路由器实例</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">import</span> &#123; createMemoryHistory, createRouter &#125; <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;vue-router&quot;</span>;<br><span class="hljs-keyword">import</span> <span class="hljs-title class_">HomeView</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;../components/HomeView.vue&quot;</span>;<br><span class="hljs-keyword">import</span> <span class="hljs-title class_">AboutView</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;../components/AboutView.vue&quot;</span>;<br><br><span class="hljs-keyword">const</span> routes = [<br>    &#123;<span class="hljs-attr">path</span>: <span class="hljs-string">&quot;/&quot;</span>, <span class="hljs-attr">component</span>: <span class="hljs-title class_">HomeView</span>&#125;,<br>    &#123;<span class="hljs-attr">path</span>: <span class="hljs-string">&quot;/about&quot;</span>, <span class="hljs-attr">component</span>: <span class="hljs-title class_">AboutView</span>&#125;<br>];<br><br><span class="hljs-keyword">const</span> router = <span class="hljs-title function_">createRouter</span>(&#123;<br>    <span class="hljs-attr">history</span>: <span class="hljs-title function_">createMemoryHistory</span>(),<br>    routes<br>&#125;);<br><br><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> router;<br></code></pre></td></tr></table></figure>
 
@@ -704,21 +706,17 @@
 
 <p>注意需要将路由器实例引入进来，以及<code>use()</code>需要在<code>mount()</code>之前调用</p>
 <h2 id="Axios"><a href="#Axios" class="headerlink" title="Axios"></a>Axios</h2><p>Axios用于向后端服务器发送请求</p>
-<h3 id="post请求"><a href="#post请求" class="headerlink" title="post请求"></a>post请求</h3><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-title function_">axios</span>(&#123;<br>  <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;post&#x27;</span>,<br>  <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;/...&#x27;</span>,<br>  <span class="hljs-attr">data</span>: &#123;<br>    ...<br>  &#125;<br>&#125;);<br></code></pre></td></tr></table></figure>
+<h3 id="POST-请求"><a href="#POST-请求" class="headerlink" title="POST 请求"></a>POST 请求</h3><figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-title function_">axios</span>(&#123;<br>  <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;post&#x27;</span>,<br>  <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;/...&#x27;</span>,<br>  <span class="hljs-attr">data</span>: &#123;<br>    ...<br>  &#125;<br>&#125;);<br></code></pre></td></tr></table></figure>
 
-<h3 id="get请求"><a href="#get请求" class="headerlink" title="get请求"></a>get请求</h3><p>这是默认的axios请求方式</p>
+<h3 id="GET-请求"><a href="#GET-请求" class="headerlink" title="GET 请求"></a>GET 请求</h3><p>这是默认的axios请求方式</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-title function_">axios</span>(<span class="hljs-string">&#x27;/user/12345&#x27;</span>);<br></code></pre></td></tr></table></figure>
 
 <p>也可以另外配置</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-title function_">axios</span>(&#123;<br>  <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;get&#x27;</span>,<br>  <span class="hljs-attr">url</span>: <span class="hljs-string">&#x27;/...&#x27;</span>,<br>&#125;)<br>  .<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">result</span> =&gt;</span>&#123;<br>    ...<br>  &#125;)<br>  .<span class="hljs-title function_">catch</span>(<span class="hljs-function"><span class="hljs-params">err</span> =&gt;</span> &#123;<br>    ...<br>  &#125;);<br></code></pre></td></tr></table></figure>
 
-<h2 id="Pinia"><a href="#Pinia" class="headerlink" title="Pinia"></a>Pinia</h2><p>在vue3后，我们一般使用Pinia做专属动态管理库<br><a target="_blank" rel="noopener" href="https://pinia.vuejs.org/zh/introduction.html">点击进入Pinia的官方文档</a></p>
-<h3 id="store是什么"><a href="#store是什么" class="headerlink" title="store是什么"></a>store是什么</h3><p>store是一个保存状态和业务逻辑的实体，它承载着全局状态，它有3个概念<code>state</code> <code>getter</code>和<code>action</code>，我们可以假设这些概念相当于组件中的 <code>data</code>、 <code>computed</code>和<code>methods</code>。<br>一个Store应该包含可以在整个应用中访问的数据。这包括在许多地方使用的数据，例如显示在导航栏中的用户信息，以及需要通过页面保存的数据，例如一个非常复杂的多步骤表单。</p>
-<div class="note note-info">
-            <p>通俗地说，store就是一个适用于全局的组件</p> 
-          </div>
-
-<h3 id="定义store及其属性"><a href="#定义store及其属性" class="headerlink" title="定义store及其属性"></a>定义store及其属性</h3><h4 id="定义store"><a href="#定义store" class="headerlink" title="定义store"></a>定义store</h4><p>store用<code>defineStore()</code>定义，它的第一个参数要求是一个独一无二的名字，该名字最好是 <em>use…</em> 形式的</p>
+<h2 id="Pinia"><a href="#Pinia" class="headerlink" title="Pinia"></a>Pinia</h2><p>Vue 3 中常用 Pinia 管理共享状态。一个 store<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="Store 是保存共享状态和业务逻辑的单元。可以把它理解成一个供整个应用使用的组件。">[1]</span></a></sup> 包含 <code>state</code>、<code>getter</code> 和 <code>action</code>，可以分别类比组件中的 <code>data</code>、<code>computed</code> 和 <code>methods</code>。</p>
+<p>例如，导航栏要显示的用户信息可以存入 store，分多页填写的表单也可以用它保存进度。</p>
+<h3 id="定义-store"><a href="#定义-store" class="headerlink" title="定义 store"></a>定义 store</h3><p>store用<code>defineStore()</code>定义，它的第一个参数要求是一个独一无二的名字，该名字最好是 <em>use…</em> 形式的</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">import</span> &#123; defineStore &#125; <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;pinia&#x27;</span><br><br><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useAlertsStore = <span class="hljs-title function_">defineStore</span>(<span class="hljs-string">&#x27;counter&#x27;</span>, &#123;<br><br>&#125;)<br></code></pre></td></tr></table></figure>
 
 <p>在内部方法中传入一个带有<code>state</code>、<code>actions</code>与<code>getters</code>属性的 Option 对象</p>
@@ -727,19 +725,24 @@
 <p>由于上述所说Option属性与组件属性的相似性，也可以直接代替</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useCounterStore = <span class="hljs-title function_">defineStore</span>(<span class="hljs-string">&#x27;counter&#x27;</span>, <span class="hljs-function">() =&gt;</span> &#123;<br>  <span class="hljs-keyword">const</span> count = <span class="hljs-title function_">ref</span>(<span class="hljs-number">0</span>)<br>  <span class="hljs-keyword">const</span> doubleCount = <span class="hljs-title function_">computed</span>(<span class="hljs-function">() =&gt;</span> count.<span class="hljs-property">value</span> * <span class="hljs-number">2</span>)<br>  <span class="hljs-keyword">function</span> <span class="hljs-title function_">increment</span>(<span class="hljs-params"></span>) &#123;<br>    count.<span class="hljs-property">value</span>++<br>  &#125;<br><br>  <span class="hljs-keyword">return</span> &#123; count, doubleCount, increment &#125;<br>&#125;)<br></code></pre></td></tr></table></figure>
 
-<h4 id="访问state"><a href="#访问state" class="headerlink" title="访问state"></a>访问state</h4><p>默认情况下，可以直接对state进行读写</p>
+<h3 id="访问-state"><a href="#访问-state" class="headerlink" title="访问 state"></a>访问 state</h3><p>默认情况下，可以直接对state进行读写</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">const</span> store = <span class="hljs-title function_">useStore</span>()<br>store.<span class="hljs-property">count</span>++<br></code></pre></td></tr></table></figure>
 
-<p>注解：</p>
+<p>还可以用以下方法更新状态。</p>
 <ul>
-<li>调用store.$reset()将state重置为初始值</li>
-<li>调用store.$patch()在同一时间更改多个属性，但某些变更可能会很难实现</li>
+<li><code>store.$reset()</code> 将状态恢复到初始值。</li>
+<li><code>store.$patch()</code> 一次修改多个属性。</li>
 </ul>
-<h3 id="action"><a href="#action" class="headerlink" title="action"></a>action</h3><p>action可以异步操作</p>
+<h3 id="用-action-执行异步操作"><a href="#用-action-执行异步操作" class="headerlink" title="用 action 执行异步操作"></a>用 action 执行异步操作</h3><p>action可以异步操作</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-attr">actions</span>: &#123;<br>  <span class="hljs-keyword">async</span> <span class="hljs-title function_">registerUser</span>(<span class="hljs-params">login, password</span>) &#123;<br>    <span class="hljs-keyword">try</span> &#123;<br>      <span class="hljs-variable language_">this</span>.<span class="hljs-property">userData</span> = <span class="hljs-keyword">await</span> api.<span class="hljs-title function_">post</span>(&#123; login, password &#125;)<br>      <span class="hljs-title function_">showTooltip</span>(<span class="hljs-string">`Welcome back <span class="hljs-subst">$&#123;<span class="hljs-variable language_">this</span>.userData.name&#125;</span>!`</span>)<br>    &#125; <span class="hljs-keyword">catch</span> (error) &#123;<br>      <span class="hljs-title function_">showTooltip</span>(error)<br>      <span class="hljs-comment">// 让表单组件显示错误</span><br>      <span class="hljs-keyword">return</span> error<br>    &#125;<br>  &#125;,<br>&#125;,<br></code></pre></td></tr></table></figure>
 
 <p>其中，<code>async</code>将函数标记为异步函数。<code>await</code>关键字将暂停函数执行直到该post请求被解决或拒绝</p>
-
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://www.runoob.com/jsref/dom-obj-event.html">菜鸟教程 · JavaScript 事件</a></li>
+<li><a target="_blank" rel="noopener" href="https://pinia.vuejs.org/zh/introduction.html">Pinia 官方文档 · 简介</a></li>
+</ul>
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>Store 是保存共享状态和业务逻辑的单元。可以把它理解成一个供整个应用使用的组件。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -757,7 +760,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/Web-%E5%BC%80%E5%8F%91/" class="category-chain-item">Web 开发</a>
   
   
 
@@ -772,9 +775,9 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E5%89%8D%E7%AB%AF/" class="print-no-link">#前端</a>
+        <a href="../../../../tags/%E8%B7%AF%E7%94%B1/" class="print-no-link">#路由</a>
       
-        <a href="../../../../tags/vue/" class="print-no-link">#vue</a>
+        <a href="../../../../tags/%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/" class="print-no-link">#异步编程</a>
       
         <a href="../../../../tags/JavaScript/" class="print-no-link">#JavaScript</a>
       
@@ -788,7 +791,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>vue-3的使用</div>
+      <div>Vue 3 的模板语法、组件、路由与状态管理</div>
       <div>https://tech.ivanclf.com/2025/03/14/vue3/</div>
     </div>
     <div class="license-meta">
@@ -843,8 +846,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../../../2024/12/30/data-structure-1/" title="数据结构复习">
-                        <span class="hidden-mobile">数据结构复习</span>
+                      <a href="../../../../2024/12/30/data-structure-1/" title="数据结构与算法 - 模式匹配、查找、排序与图遍历">
+                        <span class="hidden-mobile">数据结构与算法 - 模式匹配、查找、排序与图遍历</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

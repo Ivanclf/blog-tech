@@ -27,10 +27,12 @@
 <meta property="og:description" content="本文主要探讨如何在redis中添加分布式锁。 黑马点评中的相关内容分布式锁对于存在多个后端服务器的场景，就容易出现自己jvm中线程的锁无法顾及另一个jvm的情况，因此需要将一些锁放到redis中，称为分布式锁。在redis中，有命令setnx来方便地设置类似锁的键值对。我们可以通过在Spring中操作setnx操作来获取锁，通过操作的返回值判断获取成功与否。若获取成功后再释放锁，则通过del操作解">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-06-10T05:13:57.000Z">
-<meta property="article:modified_time" content="2026-06-10T13:54:27.503Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.883Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="java">
+<meta property="article:tag" content="并发控制">
 <meta property="article:tag" content="redis">
+<meta property="article:tag" content="分布式">
+<meta property="article:tag" content="幂等性">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -427,10 +429,9 @@
 <p>本不应该释放的锁却因为其他原因释放了，导致最后有两个线程在关键区域工作。因此，创建锁的时候要给这个锁创建一个标识（可以是UUID），释放锁的时候要先查看锁是不是自己创建的，若不是自己创建的则释放失败。</p>
 <h4 id="原子性操作"><a href="#原子性操作" class="headerlink" title="原子性操作"></a>原子性操作</h4><p>线程1拿到了锁，在检查了这个锁是否是自己的后就被堵塞了。随后锁超时自然释放，线程2进来正常工作。线程1醒来，继续工作，将本来是线程2的锁释放了。此时线程3正常拿到锁。这样线程2和3就同时处于关键区内。</p>
 <p>当判断锁的表示与释放锁不在同一个原子操作时，就可能出现上述情况。因此需要保证判断和释放锁的操作为一个原子操作。而这个只能通过操作lua脚本实现。</p>
-<div class="note note-info">
-            <p>redis是用C语言写的，但也支持使用lua脚本语言执行批处理操作。在这个脚本中的操作redis保证实现原子性。</p> 
-          </div>
-
+<blockquote>
+<p>redis是用C语言写的，但也支持使用lua脚本语言执行批处理操作。在这个脚本中的操作redis保证实现原子性。</p>
+</blockquote>
 <p>但是目前还存在四个问题</p>
 <ol>
 <li>同一个线程无法多次获取同一把锁</li>
@@ -438,8 +439,7 @@
 <li>若任务执行时间较长，会导致锁提前超时释放</li>
 <li>在多集群redis中，主从的同步存在一定的延迟。当主机宕机时，可能锁会出现问题</li>
 </ol>
-<h3 id="Redisson"><a href="#Redisson" class="headerlink" title="Redisson"></a>Redisson</h3><p><a target="_blank" rel="noopener" href="https://redisson.pro/">redisson官方网址</a></p>
-<p>redisson是一个基于redis的Java客户端，在redis基础上提供了许多Java中许多分布式服务的实现，如各种分布式锁（可重入锁、公平锁、红锁、读写锁等等）。</p>
+<h3 id="Redisson"><a href="#Redisson" class="headerlink" title="Redisson"></a>Redisson</h3><p>redisson是一个基于redis的Java客户端，在redis基础上提供了许多Java中许多分布式服务的实现，如各种分布式锁（可重入锁、公平锁、红锁、读写锁等等）。</p>
 <p>还可以直接利用redisson中的<code>RRateLimiter</code>来实现分布式限流。</p>
 <h4 id="Redisson可重入锁原理"><a href="#Redisson可重入锁原理" class="headerlink" title="Redisson可重入锁原理"></a>Redisson可重入锁原理</h4><p>在redis中存入哈希类型，其中的<code>field</code>存储线程的标识、<code>value</code>部分存储重入的次数。</p>
 <p>加锁时，首先判断锁是否存在。若不存在，则获取锁并添加线程标示，设置过期时间并执行业务。<br>若存在，则判断锁表示是不是自己的，若不是自己的则获取失败。<br>是自己的，就将锁的计数加1，并重新设置锁的有效期，执行业务。</p>
@@ -467,13 +467,14 @@
 <li>取消看门狗定时任务</li>
 <li>销毁Entry，释放锁资源</li>
 </ol>
-<div class="note note-info">
-            <p>反反复复折腾有效期，为什么不直接不设置有效期呢？这个主要是防止服务器宕机时锁还没释放，导致服务器重启时发生各种问题。</p> 
-          </div>
-
+<blockquote>
+<p>反反复复折腾有效期，为什么不直接不设置有效期呢？这个主要是防止服务器宕机时锁还没释放，导致服务器重启时发生各种问题。</p>
+</blockquote>
 <h4 id="主从一致性"><a href="#主从一致性" class="headerlink" title="主从一致性"></a>主从一致性</h4><p>什么是redis主从呢？是设置多个redis节点，一个为主节点，其他的为从节点。主节点处理所有写操作，从节点处理所有读操作，主节点会不断把数据同步到从节点。若主节点宕机，则将一个从节点转化为主节点。但不同机子之间毕竟存在延迟，就可能存在不一致的问题。要是Java应用设置了锁，还没同步到从节点，主节点就宕机了，又应该如何解决呢？</p>
 <p>redisson的解决方案比较暴力，就是将所有的redis节点都做读写，不做主从分别，主从设置在每一个节点直接做。换句话说，就是搞多个主从集群。Java应用设置锁则将所有节点加锁，反之亦然。这种多个锁的方法称为<code>multilock</code>（联锁）。</p>
-<h4 id="Redlock"><a href="#Redlock" class="headerlink" title="Redlock"></a>Redlock</h4><p>红锁用于解决单个redis示例作为分布式锁时存在的单点故障问题。红锁会尝试依次向所有redis示例获取锁，并记录成功获取的锁的数量，当数量达到<code>minLockAmount</code>(默认为<code>locks.size()/2 + 1</code>)就认为获取成功。虽然红锁存在一些争议，比如说时钟漂移问题、网络分区导致的脑裂问题，但它仍然是一个相对成熟的分布式锁解决方案。在实际应用中，可以通过重试机制来提高锁的获取成功率。</p>
+<ul>
+<li><strong>Redlock</strong>：红锁用于解决单个 Redis 实例作为分布式锁时存在的单点故障问题。红锁会尝试依次向所有 Redis 实例获取锁，并记录成功获取的锁的数量，当数量达到<code>minLockAmount</code>(默认为<code>locks.size()/2 + 1</code>)就认为获取成功。虽然红锁存在一些争议，比如说时钟漂移问题、网络分区导致的脑裂问题，但它仍然是一个相对成熟的分布式锁解决方案。在实际应用中，可以通过重试机制来提高锁的获取成功率。</li>
+</ul>
 <h2 id="幂等锁"><a href="#幂等锁" class="headerlink" title="幂等锁"></a>幂等锁</h2><p>在实际操作中我们可能并不需要如此复杂的操作，因为假设分布式锁超时时间为12小时，那么一个请求过来根本就不可能花这么多时间（大模型生成也不可能）。并且有时候只需要保证相同请求id或相同类型主键id（如活动id、工单id等）保持其幂等性即可。此时我们就不需要考虑这么多种情况，保证其幂等性即可。在某线上服务的实践中，其操作如下</p>
 <pre><code class=" mermaid">graph LR
 begin(&quot;开始&quot;)
@@ -532,10 +533,12 @@ continue --&gt; isLockSuccess
 <p>其函数声明为</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">public</span> &lt;T&gt; T <span class="hljs-title function_">idempotentLock</span><span class="hljs-params">(String key, Callable&lt;T&gt; callable, Supplier&lt;T&gt; supplier)</span> <span class="hljs-keyword">throw</span> Exception &#123;&#125;<br></code></pre></td></tr></table></figure>
 
-<p>其中key为存入 setnx  中 的 key，而 callable 用于执行拿到锁后的操作，supplier 用于执行拿不到锁时的兜底操作。</p>
-<div class="note note-info">
-            <p>callable 可以返回结果，也可以抛出异常，因此用于复杂操作中的返回结果和异常情况。但 supplier 只有结果没有异常，因此只适合用于兜底，比如包装一个错误体响应之类。</p> 
-          </div>
+<p>其中key为存入 setnx  中 的 key，而 callable 用于执行拿到锁后的操作，supplier<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="这里的 `Callable.call()` 可以返回结果并声明受检异常，`Supplier.get()` 返回结果，方法签名中没有受检异常。示例用前者执行业务操作，用后者提供兜底响应。">[1]</span></a></sup> 用于执行拿不到锁时的兜底操作。</p>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://redisson.pro/">Redisson 官方网站</a></li>
+</ul>
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>这里的 <code>Callable.call()</code> 可以返回结果并声明受检异常，<code>Supplier.get()</code> 返回结果，方法签名中没有受检异常。示例用前者执行业务操作，用后者提供兜底响应。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -553,7 +556,7 @@ continue --&gt; isLockSuccess
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/" class="category-chain-item">分布式系统</a>
   
   
 
@@ -568,9 +571,13 @@ continue --&gt; isLockSuccess
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/java/" class="print-no-link">#java</a>
+        <a href="../../../../tags/%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6/" class="print-no-link">#并发控制</a>
       
         <a href="../../../../tags/redis/" class="print-no-link">#redis</a>
+      
+        <a href="../../../../tags/%E5%88%86%E5%B8%83%E5%BC%8F/" class="print-no-link">#分布式</a>
+      
+        <a href="../../../../tags/%E5%B9%82%E7%AD%89%E6%80%A7/" class="print-no-link">#幂等性</a>
       
     </div>
   
@@ -627,9 +634,9 @@ continue --&gt; isLockSuccess
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../18/promotion-1/" title="促销系统业务模型 - 1">
+                      <a href="../../../../2026/06/18/promotion-1/" title="促销系统 - 领域建模与活动状态机">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">促销系统业务模型 - 1</span>
+                        <span class="hidden-mobile">促销系统 - 领域建模与活动状态机</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     

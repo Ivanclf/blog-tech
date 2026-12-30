@@ -1,0 +1,1534 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="../../../../img/image.jpg">
+  <link rel="icon" href="../../../../img/image.jpg">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ivan Chan">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="偏导数与梯度设 $f(\mathbf{x}) &#x3D; f(x_1,\ldots,x_d)$。只改变第 $j$ 个变量，固定其余变量，就得到 $f$ 对 $x_j$ 的偏导数定义： $$ \displaystyle\frac{\partial f}{\partial x_j}(\mathbf{x}) &#x3D; \lim_{h\to 0} \displaystyle\frac{f(x_1,\ldots,x_j+">
+<meta property="og:type" content="article">
+<meta property="og:title" content="梯度下降和线性回归">
+<meta property="og:url" content="https://tech.ivanclf.com/2026/12/30/linearRegression/index.html">
+<meta property="og:site_name" content="Ivan的技术笔记">
+<meta property="og:description" content="偏导数与梯度设 $f(\mathbf{x}) &#x3D; f(x_1,\ldots,x_d)$。只改变第 $j$ 个变量，固定其余变量，就得到 $f$ 对 $x_j$ 的偏导数定义： $$ \displaystyle\frac{\partial f}{\partial x_j}(\mathbf{x}) &#x3D; \lim_{h\to 0} \displaystyle\frac{f(x_1,\ldots,x_j+">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-30T03:23:39.000Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.900Z">
+<meta property="article:author" content="Ivan Chan">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="矩阵运算">
+<meta property="article:tag" content="向量运算">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>梯度下降和线性回归 - Ivan的技术笔记</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="../../../../css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="../../../../css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="../../../../css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"tech.ivanclf.com","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="../../../../js/utils.js" ></script>
+  <script  src="../../../../js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 60vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="../../../../index.html">
+      <strong>Ivan 的技术笔记</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../index.html" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="../../../../links/" target="_self">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../index.html" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="../../../../links/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-link-fill"></i>
+                  <span>友链</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true data-random-banner='../../../../img/random/IMG_20190815_195026.jpg,../../../../img/random/IMG_20191109_224459.jpg,../../../../img/random/IMG_20230830_182827.jpg,../../../../img/random/IMG_20240326_184147.jpg,../../../../img/random/IMG_20240706_181124.jpg,../../../../img/random/IMG_20240711_110928.jpg,../../../../img/random/IMG_20240803_141801.jpg,../../../../img/random/IMG_20240916_095049.jpg,../../../../img/random/IMG_20250112_125329.jpg,../../../../img/random/IMG_20250705_170737.jpg,../../../../img/random/IMG_20250707_104356.jpg,../../../../img/random/IMG_20250707_172618.jpg,../../../../img/random/IMG_20260211_080308.jpg,../../../../img/random/IMG_20260522_184054.jpg,../../../../img/random/IMG_20260524_141524.jpg'
+     style="background: url('../../../../../../../../img/random/IMG_20190815_195026.jpg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.5)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">梯度下降和线性回归</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-30 11:23" pubdate>
+          2026年12月30日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          23k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          196 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+  <script>
+    (function() {
+      var banner = document.getElementById('banner');
+      if (!banner) return;
+      var list = banner.getAttribute('data-random-banner');
+      if (!list) return;
+      list = list.split(',').filter(Boolean);
+      if (list.length === 0) return;
+      var pick = list[Math.floor(Math.random() * list.length)];
+      banner.style.backgroundImage = "url('" + pick + "')";
+    })();
+  </script>
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">梯度下降和线性回归</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="偏导数与梯度"><a href="#偏导数与梯度" class="headerlink" title="偏导数与梯度"></a>偏导数与梯度</h2><p>设 $f(\mathbf{x}) = f(x_1,\ldots,x_d)$。只改变第 $j$ 个变量，固定其余变量，就得到 $f$ 对 $x_j$ 的偏导数定义：</p>
+<p>$$
+\displaystyle\frac{\partial f}{\partial x_j}(\mathbf{x})
+= \lim_{h\to 0}
+\displaystyle\frac{f(x_1,\ldots,x_j+h,\ldots,x_d)-f(\mathbf{x})}{h}.
+$$</p>
+<p>把各个偏导数按自变量的顺序排成列向量，就得到梯度：</p>
+<p>$$
+\mathbf{x} =
+\begin{bmatrix} x_1 \\ \vdots \\ x_d \end{bmatrix},
+\qquad
+\nabla_{\mathbf{x}} f(\mathbf{x}) =
+\begin{bmatrix}
+\displaystyle\frac{\partial f}{\partial x_1}(\mathbf{x}) \\ \\
+\vdots \\ \\
+\displaystyle\frac{\partial f}{\partial x_d}(\mathbf{x})
+\end{bmatrix}.
+$$</p>
+<blockquote>
+<p>用前向差分近似偏导数时，步长 $h$ 过大会增大截断误差，过小则会放大舍入误差。以 $g(w)=3w^2-4w+2$ 为例，在 $w=1$ 处有 $\displaystyle\frac{g(1+h)-g(1)}{h}=2+3h$，而 $g'(1)=2$。因此截断误差为 $3h$。设机器精度为 $\epsilon$，令 $3h\approx\displaystyle\frac{\epsilon}{h}$ 来平衡两类误差，可得本例的步长估计 $h\approx\sqrt{\displaystyle\frac{\epsilon}{3}}$。</p>
+</blockquote>
+<h3 id="链式法则"><a href="#链式法则" class="headerlink" title="链式法则"></a>链式法则</h3><p>设 $u=g(x)$，$z=f(u)$。当 $x$ 变化时，先看它对 $u$ 的影响，再看 $u$ 对 $z$ 的影响。把这两步的导数相乘，就得到复合函数的导数：</p>
+<p>$$
+\displaystyle\frac{\mathrm{d}z}{\mathrm{d}x}
+=\displaystyle\frac{\mathrm{d}z}{\mathrm{d}u}\displaystyle\frac{\mathrm{d}u}{\mathrm{d}x}
+=f'(g(x))\,g'(x).
+$$</p>
+<p>如果 $z=f(u_1,\ldots,u_m)$，且每个 $u_j=g_j(x_1,\ldots,x_d)$，那么同一个 $x_i$ 可能通过多个中间变量影响 $z$。<strong>同一条路径上的导数相乘，不同路径的贡献相加</strong>：</p>
+<p>$$
+\displaystyle\frac{\partial z}{\partial x_i}
+=\sum_{j=1}^{m}
+\displaystyle\frac{\partial z}{\partial u_j}
+\displaystyle\frac{\partial u_j}{\partial x_i}.
+$$</p>
+<p>例如，设 $u=x_1x_2$，$v=x_2^2$，$z=u^2+v$。代入 $(x_1,x_2)=(1,2)$，得到 $u=2$，$v=4$，$z=8$。其中 $x_1$ 只影响 $u$，而 $x_2$ 同时影响 $u$ 和 $v$：</p>
+<p>$$
+\begin{aligned}
+\displaystyle\frac{\partial z}{\partial x_1}
+&amp;=2u\cdot x_2=4\cdot 2=8,\\
+\displaystyle\frac{\partial z}{\partial x_2}
+&amp;=\underbrace{2u\cdot x_1}_{x_2\to u\to z}
+ +\underbrace{1\cdot 2x_2}_{x_2\to v\to z}
+=4\cdot 1+1\cdot 4=8.
+\end{aligned}
+$$</p>
+<p>把每个中间变量对各输入的偏导数排成一行，就得到<strong>雅可比矩阵</strong> $\mathbf{J}\in\mathbb{R}^{m\times d}$。矩阵的第 $i$ 列记录了 $x_i$ 对所有中间变量的影响。将这一列与 $\nabla_{\mathbf{u}}z$ 做点积，恰好就是上面的求和：</p>
+<p>$$
+J_{ji}=\displaystyle\frac{\partial u_j}{\partial x_i},
+\qquad
+\nabla_{\mathbf{x}}z=\mathbf{J}^{\top}\nabla_{\mathbf{u}}z.
+$$</p>
+<p>在上例中，取 $\mathbf{u}=(u,v)^\top$，可以一次算出两个偏导数：</p>
+<p>$$
+\nabla_{\mathbf{x}}z
+=\begin{bmatrix}x_2 &amp; 0 \\ x_1 &amp; 2x_2\end{bmatrix}
+\begin{bmatrix}2u \\ 1\end{bmatrix}
+=\begin{bmatrix}2 &amp; 0 \\ 1 &amp; 4\end{bmatrix}
+\begin{bmatrix}4 \\ 1\end{bmatrix}
+=\begin{bmatrix}8 \\ 8\end{bmatrix}.
+$$</p>
+<h3 id="前向传播和反向传播"><a href="#前向传播和反向传播" class="headerlink" title="前向传播和反向传播"></a>前向传播和反向传播</h3><p>用直线 $\hat y=w_1+w_2x$ 拟合三个点 $(0,1)$、$(1,1)$、$(2,0)$。把每行的第一个特征固定为 $1$，这样 $w_1$ 就是截距，$w_2$ 是斜率。初始参数取 $(w_1,w_2)=(1,0)$：</p>
+<p>$$
+\mathbf{X}=\begin{bmatrix}1 &amp; 0 \\ 1 &amp; 1 \\ 1 &amp; 2\end{bmatrix},
+\qquad
+\mathbf{y}=\begin{bmatrix}1 \\ 1 \\ 0\end{bmatrix},
+\qquad
+\mathbf{w}=\begin{bmatrix}1 \\ 0\end{bmatrix}.
+$$</p>
+<p><strong>前向传播</strong>从参数出发，依次算出预测值、残差和损失。这里用残差的平方和 $S$ 作为损失：</p>
+<p>$$
+\hat{\mathbf{y}}=\mathbf{X}\mathbf{w}
+=\begin{bmatrix}1 \\ 1 \\ 1\end{bmatrix},
+\qquad
+\mathbf{r}=\hat{\mathbf{y}}-\mathbf{y}
+=\begin{bmatrix}0 \\ 0 \\ 1\end{bmatrix},
+\qquad
+S=\mathbf{r}^\top\mathbf{r}=1.
+$$</p>
+<p><strong>反向传播</strong>沿着 $S\to\mathbf{r}\to\mathbf{w}$ 计算梯度。下面用教材第 1.4.2.4 节的矩阵微积分恒等式，分别解释梯度中的系数 $2$ 和转置 $\mathbf{X}^\top$ 从哪里来。</p>
+<p><strong>第一步，从损失回到残差。</strong> 在 $S=\mathbf{r}^\top\mathbf{r}$ 中，$\mathbf{r}$ 出现了两次。先看一般的二次型 $q(\mathbf{x})=\mathbf{x}^\top\mathbf{A}\mathbf{x}$，其中 $\mathbf{A}$ 是常量方阵。对 $x_k$ 求导时，乘积左右两侧都要考虑：</p>
+<p>$$
+\begin{aligned}
+q(\mathbf{x})&amp;=\sum_i\sum_j x_i A_{ij}x_j,\\
+\displaystyle\frac{\partial q}{\partial x_k}
+&amp;=\sum_j A_{kj}x_j+\sum_i x_i A_{ik}\\
+&amp;=(\mathbf{A}\mathbf{x})_k+(\mathbf{A}^\top\mathbf{x})_k.
+\end{aligned}
+$$</p>
+<p>把各分量合起来，就得到 $\nabla_{\mathbf{x}}q=(\mathbf{A}+\mathbf{A}^\top)\mathbf{x}$。取 $\mathbf{A}=\mathbf{I}$、$\mathbf{x}=\mathbf{r}$，二次型就变成了本例的残差平方和：</p>
+<p>$$
+\nabla_{\mathbf{r}}S
+=\nabla_{\mathbf{r}}\|\mathbf{r}\|_2^2
+=(\mathbf{I}+\mathbf{I}^\top)\mathbf{r}
+=2\mathbf{r}
+=\begin{bmatrix}0 \\ 0 \\ 2\end{bmatrix}.
+$$</p>
+<p><strong>第二步，从残差回到参数。</strong> 对常量向量 $\mathbf{a}$，线性函数 $\mathbf{a}^\top\mathbf{w}=\sum_j a_jw_j$ 对 $w_j$ 的偏导数就是 $a_j$，因此 $\nabla_{\mathbf{w}}(\mathbf{a}^\top\mathbf{w})=\mathbf{a}$。将这个恒等式用于每个残差：</p>
+<p>$$
+r_i=\sum_j X_{ij}w_j-y_i
+\quad\Longrightarrow\quad
+J_{ij}=\displaystyle\frac{\partial r_i}{\partial w_j}=X_{ij}.
+$$</p>
+<p>所以残差对参数的雅可比矩阵是 $\mathbf{J}=\mathbf{X}$。求损失对 $w_j$ 的偏导数时，把三个样本的贡献加起来，正好是 $\mathbf{X}$ 的第 $j$ 列与 $\nabla_{\mathbf{r}}S$ 的点积：</p>
+<p>$$
+\displaystyle\frac{\partial S}{\partial w_j}
+=\sum_{i=1}^3\displaystyle\frac{\partial S}{\partial r_i}
+                 \displaystyle\frac{\partial r_i}{\partial w_j}
+=\sum_{i=1}^3 2r_i X_{ij}.
+$$</p>
+<p>将各列转成行，就能一次算出两个点积：</p>
+<p>$$
+\begin{aligned}
+\nabla_{\mathbf{w}}S
+&amp;=\mathbf{X}^\top\nabla_{\mathbf{r}}S
+=2\mathbf{X}^\top(\mathbf{X}\mathbf{w}-\mathbf{y})\\
+&amp;=\begin{bmatrix}1 &amp; 1 &amp; 1 \\ 0 &amp; 1 &amp; 2\end{bmatrix}
+\begin{bmatrix}0 \\ 0 \\ 2\end{bmatrix}
+=\begin{bmatrix}2 \\ 4\end{bmatrix}.
+\end{aligned}
+$$</p>
+<p>只有第三个样本的残差非零。它对截距和斜率的梯度贡献分别是 $2r_3\cdot 1=2$ 和 $2r_3\cdot 2=4$。</p>
+<p><strong>用展开式核对反向传播的结果。</strong> 将 $\mathbf{r}=\mathbf{X}\mathbf{w}-\mathbf{y}$ 代回 $S$。两个交叉项互为转置，又都是标量，所以可以合并：</p>
+<p>$$
+\begin{aligned}
+S
+&amp;=(\mathbf{X}\mathbf{w}-\mathbf{y})^\top
+  (\mathbf{X}\mathbf{w}-\mathbf{y})\\
+&amp;=\mathbf{w}^\top\mathbf{X}^\top\mathbf{X}\mathbf{w}
+  -\mathbf{w}^\top\mathbf{X}^\top\mathbf{y}
+  -\mathbf{y}^\top\mathbf{X}\mathbf{w}
+  +\mathbf{y}^\top\mathbf{y}\\
+&amp;=\mathbf{w}^\top(\mathbf{X}^\top\mathbf{X})\mathbf{w}
+  -2(\mathbf{X}^\top\mathbf{y})^\top\mathbf{w}
+  +\mathbf{y}^\top\mathbf{y}.
+\end{aligned}
+$$</p>
+<p>第一项是二次型，且 $\mathbf{X}^\top\mathbf{X}$ 对称。第二项是线性项，最后一项与 $\mathbf{w}$ 无关。逐项求导就得到：</p>
+<p>$$
+\begin{aligned}
+\nabla_{\mathbf{w}}S
+&amp;=2\mathbf{X}^\top\mathbf{X}\mathbf{w}-2\mathbf{X}^\top\mathbf{y}+\mathbf{0}\\
+&amp;=\mathbf{X}^\top\underbrace{2(\mathbf{X}\mathbf{w}-\mathbf{y})}_{\nabla_{\mathbf{r}}S}
+=\mathbf{X}^\top\nabla_{\mathbf{r}}S.
+\end{aligned}
+$$</p>
+<p>至此，反向传播算出了梯度 $(2,4)^\top$，直线仍然是 $\hat y=1$。接下来用这个梯度更新一次参数，看看直线对三个样本的拟合效果有什么变化。</p>
+<h2 id="线性回归中的梯度"><a href="#线性回归中的梯度" class="headerlink" title="线性回归中的梯度"></a>线性回归中的梯度</h2><h3 id="从平方和到平均损失"><a href="#从平方和到平均损失" class="headerlink" title="从平方和到平均损失"></a>从平方和到平均损失</h3><p>沿用上面的三个样本，把截距 $w_1$ 记作偏置 $b$，把斜率 $w_2$ 记作权重 $w$。这样，原来矩阵中全为 $1$ 的第一列就可以单独写出来：</p>
+<p>$$
+\hat{\mathbf{y}}
+=\begin{bmatrix}1 &amp; 0 \\ 1 &amp; 1 \\ 1 &amp; 2\end{bmatrix}
+\begin{bmatrix}b \\ w\end{bmatrix}
+=b\begin{bmatrix}1 \\ 1 \\ 1\end{bmatrix}
++w\begin{bmatrix}0 \\ 1 \\ 2\end{bmatrix}.
+$$</p>
+<p>如果把整份数据复制一遍，残差平方和 $S$ 及其梯度都会翻倍。对每个样本的损失 $\displaystyle\frac{1}{2}r_i^2$ 取平均，就能让梯度在这种情况下保持不变。其中 $\displaystyle\frac{1}{2}$ 用于抵消平方项求导产生的 $2$。</p>
+<p>$$
+L=\displaystyle\frac{1}{n}\sum_{i=1}^n\displaystyle\frac{1}{2}r_i^2
+=\displaystyle\frac{S}{2n},
+\qquad
+\nabla_{\mathbf{r}}L
+=\displaystyle\frac{1}{2n}\nabla_{\mathbf{r}}S
+=\displaystyle\frac{\mathbf{r}}{n}.
+$$</p>
+<p>代入 $n=3$、$S=1$，得到 $L=\displaystyle\frac{1}{6}$。把包含全 $1$ 列的矩阵记作 $\mathbf{A}$，参数按「偏置、权重」的顺序写成 $\boldsymbol{\theta}=(b,w)^\top$。从三个残差回到两个参数，还要左乘 $\mathbf{A}^\top$：</p>
+<p>$$
+\nabla_{\boldsymbol{\theta}}L
+=\mathbf{A}^\top\displaystyle\frac{\mathbf{r}}{n}
+=\displaystyle\frac{1}{3}
+\begin{bmatrix}1 &amp; 1 &amp; 1 \\ 0 &amp; 1 &amp; 2\end{bmatrix}
+\begin{bmatrix}0 \\ 0 \\ 1\end{bmatrix}
+=\displaystyle\frac{1}{3}\begin{bmatrix}1 \\ 2\end{bmatrix}.
+$$</p>
+<p>如果直接复用上一节算出的参数梯度，平方项求导产生的 $2$ 已经包含在 $(2,4)^\top$ 中，因此要乘 $\displaystyle\frac{1}{2n}$。两种算法得到相同的结果：</p>
+<p>$$
+\begin{bmatrix}
+\displaystyle\frac{\partial L}{\partial b} \\ \\
+\displaystyle\frac{\partial L}{\partial w}
+\end{bmatrix}
+=\displaystyle\frac{1}{2n}\nabla_{\boldsymbol{\theta}}S
+=\displaystyle\frac{1}{6}\begin{bmatrix}2 \\ 4\end{bmatrix}
+=\begin{bmatrix}
+\displaystyle\frac{1}{3} \\ \\
+\displaystyle\frac{2}{3}
+\end{bmatrix}.
+$$</p>
+<h3 id="更新一次参数"><a href="#更新一次参数" class="headerlink" title="更新一次参数"></a>更新一次参数</h3><p>取学习率 $\eta=0.3$，从初始参数 $(b,w)=(1,0)$ 出发，沿负梯度方向同时更新两个参数：</p>
+<p>$$
+\begin{bmatrix}b_{\text{new}} \\ w_{\text{new}}\end{bmatrix}
+=\begin{bmatrix}1 \\ 0\end{bmatrix}
+-0.3\begin{bmatrix}
+\displaystyle\frac{1}{3} \\ \\
+\displaystyle\frac{2}{3}
+\end{bmatrix}
+=\begin{bmatrix}0.9 \\ -0.2\end{bmatrix}.
+$$</p>
+<p>直线变成了 $\hat y=0.9-0.2x$。用新参数再做一次前向传播：</p>
+<table>
+<thead>
+<tr>
+<th>样本 $(x,y)$</th>
+<th align="right">更新前的预测值</th>
+<th align="right">更新后的预测值</th>
+<th align="right">更新后的残差</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>$(0,1)$</td>
+<td align="right">$1$</td>
+<td align="right">$0.9$</td>
+<td align="right">$-0.1$</td>
+</tr>
+<tr>
+<td>$(1,1)$</td>
+<td align="right">$1$</td>
+<td align="right">$0.7$</td>
+<td align="right">$-0.3$</td>
+</tr>
+<tr>
+<td>$(2,0)$</td>
+<td align="right">$1$</td>
+<td align="right">$0.5$</td>
+<td align="right">$0.5$</td>
+</tr>
+</tbody></table>
+<p>$$
+L_{\text{new}}
+=\displaystyle\frac{(-0.1)^2+(-0.3)^2+0.5^2}{6}
+=\displaystyle\frac{7}{120}\approx 0.0583.
+$$</p>
+<p>前两个样本原本预测准确，更新后都出现了偏差。但它们的平方误差合计只增加了 $0.1$，第三个样本的平方误差却从 $1$ 降到了 $0.25$。因此，<strong>平均损失从 $0.1667$ 降到了 $0.0583$</strong>。梯度下降优化的是所有样本的平均损失，单个样本的预测可能变差。</p>
+<h3 id="推广到多个特征"><a href="#推广到多个特征" class="headerlink" title="推广到多个特征"></a>推广到多个特征</h3><p>当每个样本有 $d$ 个特征时，把 $n$ 个样本按行排成特征矩阵 $\mathbf{X}\in\mathbb{R}^{n\times d}$。这里的 $\mathbf{X}$ 不再包含表示偏置的全 $1$ 列，偏置 $b$ 通过长度为 $n$ 的全 $1$ 向量 $\mathbf{1}$ 加到每个预测值上。</p>
+<p><strong>前向传播</strong>计算残差和平均损失：</p>
+<p>$$
+\mathbf{r}=\mathbf{X}\mathbf{w}+b\mathbf{1}-\mathbf{y},
+\qquad
+L=\displaystyle\frac{1}{2n}\|\mathbf{r}\|_2^2.
+$$</p>
+<p><strong>反向传播</strong>仍然把 $\nabla_{\mathbf{r}}L=\displaystyle\frac{\mathbf{r}}{n}$ 与对应的列做点积。每个权重对应一列特征，偏置对应全 $1$ 列，所以偏置的梯度就是残差的平均值：</p>
+<p>$$
+\nabla_{\mathbf{w}}L=\displaystyle\frac{1}{n}\mathbf{X}^\top\mathbf{r},
+\qquad
+\displaystyle\frac{\partial L}{\partial b}
+=\displaystyle\frac{1}{n}\mathbf{1}^\top\mathbf{r}
+=\displaystyle\frac{1}{n}\sum_{i=1}^n r_i.
+$$</p>
+<p><strong>梯度下降</strong>用同一次反向传播得到的梯度更新参数：</p>
+<p>$$
+\mathbf{w}\leftarrow\mathbf{w}-\eta\nabla_{\mathbf{w}}L,
+\qquad
+b\leftarrow b-\eta\displaystyle\frac{\partial L}{\partial b}.
+$$</p>
+<p>下一轮前向传播会用更新后的参数重新计算残差。这里的学习率 $\eta$ 控制参数更新的幅度，前面做数值微分时的步长 $h$ 只用于估算导数。</p>
+<h2 id="最小化损失"><a href="#最小化损失" class="headerlink" title="最小化损失"></a>最小化损失</h2><p>上面更新了一次参数，平均损失从 $0.1667$ 降到了 $0.0583$。如果继续更新，损失最低能降到多少？还用这三个点，先算出拟合效果最好的直线，再看每次只取一部分样本时，参数如何向它靠近。</p>
+<h3 id="正规方程"><a href="#正规方程" class="headerlink" title="正规方程"></a>正规方程</h3><p>沿用前面的记号，把全 $1$ 列放在特征矩阵的左侧，得到 $\mathbf{A}=[\mathbf{1}\ \mathbf{X}]$。把偏置和权重合在一起记作 $\boldsymbol{\theta}=(b,\mathbf{w}^\top)^\top$。这样，上一节的损失和梯度就可以写成</p>
+<p>$$
+L(\boldsymbol{\theta})=\displaystyle\frac{1}{2n}\|\mathbf{A}\boldsymbol{\theta}-\mathbf{y}\|_2^2,
+\qquad
+\nabla_{\boldsymbol{\theta}}L
+=\displaystyle\frac{1}{n}\mathbf{A}^\top(\mathbf{A}\boldsymbol{\theta}-\mathbf{y}).
+$$</p>
+<p>在损失最小的位置，偏置和每个权重的偏导数都为 $0$。令梯度为零，移项后得到<strong>正规方程</strong>：</p>
+<p>$$
+\mathbf{A}^\top\mathbf{A}\boldsymbol{\theta}^*=\mathbf{A}^\top\mathbf{y}.
+$$</p>
+<p>代入三个样本，左边的系数矩阵和右边的向量分别为</p>
+<p>$$
+\begin{aligned}
+\mathbf{A}^\top\mathbf{A}
+&amp;=\begin{bmatrix}1&amp;1&amp;1\\0&amp;1&amp;2\end{bmatrix}
+\begin{bmatrix}1&amp;0\\1&amp;1\\1&amp;2\end{bmatrix}
+=\begin{bmatrix}3&amp;3\\3&amp;5\end{bmatrix},\\
+\mathbf{A}^\top\mathbf{y}
+&amp;=\begin{bmatrix}1&amp;1&amp;1\\0&amp;1&amp;2\end{bmatrix}
+\begin{bmatrix}1\\1\\0\end{bmatrix}
+=\begin{bmatrix}2\\1\end{bmatrix}.
+\end{aligned}
+$$</p>
+<p>于是只需要解一个二元一次方程组。第二式减去第一式得到 $2w^*=-1$，再代回第一式求出截距：</p>
+<p>$$
+\begin{cases}
+3b^*+3w^*=2,\\
+3b^*+5w^*=1
+\end{cases}
+\quad\Longrightarrow\quad
+b^*=\displaystyle\frac{7}{6},\qquad w^*=-\displaystyle\frac{1}{2}.
+$$</p>
+<p>当 $\mathbf{A}$ 的列线性无关时，$\mathbf{A}^\top\mathbf{A}$ 可逆，正规方程有唯一解：</p>
+<p>$$
+\boldsymbol{\theta}^*=(\mathbf{A}^\top\mathbf{A})^{-1}\mathbf{A}^\top\mathbf{y}.
+$$</p>
+<p>如果两列特征完全相同，只要对应的权重之和不变，预测值就不变。这时仍然能求出最小损失，但达到它的参数有无穷多组。实际写代码时，可以用 PyTorch 的 <code>torch.linalg.lstsq</code> 直接求最小二乘解，避免显式计算逆矩阵。</p>
+<h3 id="最小二乘与正交投影"><a href="#最小二乘与正交投影" class="headerlink" title="最小二乘与正交投影"></a>最小二乘与正交投影</h3><p>把刚求出的直线 $\hat y=\displaystyle\frac{7}{6}-\displaystyle\frac{1}{2}x$ 代回三个样本：</p>
+<p>$$
+\hat{\mathbf{y}}^*=
+\begin{bmatrix}
+\displaystyle\frac{7}{6} \\ \\
+\displaystyle\frac{2}{3} \\ \\
+\displaystyle\frac{1}{6}
+\end{bmatrix},
+\qquad
+\mathbf{r}^*=\hat{\mathbf{y}}^*-\mathbf{y}=
+\begin{bmatrix}
+\displaystyle\frac{1}{6} \\ \\
+-\displaystyle\frac{1}{3} \\ \\
+\displaystyle\frac{1}{6}
+\end{bmatrix}
+=\displaystyle\frac{1}{6}\begin{bmatrix}1\\-2\\1\end{bmatrix}.
+$$</p>
+<p>三个样本的残差都不为零，为什么调整截距或斜率都无法继续降低损失？把残差分别与 $\mathbf{A}$ 的两列做点积：</p>
+<p>$$
+\mathbf{A}^\top\mathbf{r}^*
+=\displaystyle\frac{1}{6}
+\begin{bmatrix}1&amp;1&amp;1\\0&amp;1&amp;2\end{bmatrix}
+\begin{bmatrix}1\\-2\\1\end{bmatrix}
+=\displaystyle\frac{1}{6}\begin{bmatrix}1-2+1\\0-2+2\end{bmatrix}
+=\begin{bmatrix}0\\0\end{bmatrix}.
+$$</p>
+<p>改变截距，会让三个预测值沿 $(1,1,1)^\top$ 变化。改变斜率，会让它们沿 $(0,1,2)^\top$ 变化。所有可能的预测向量都在这两列张成的平面上。残差 $\mathbf{r}^*$ 同时垂直于这两列，因此 $\hat{\mathbf{y}}^*$ 就是标签向量 $\mathbf{y}$ 在这个平面上的<strong>正交投影</strong>。</p>
+<p>假设从 $\boldsymbol{\theta}^*$ 出发，再把参数改动 $\Delta\boldsymbol{\theta}$。新的残差等于原来的残差加上预测值的变化量。这两部分互相垂直，由勾股定理可得</p>
+<p>$$
+\begin{aligned}
+L(\boldsymbol{\theta}^*+\Delta\boldsymbol{\theta})
+&amp;=\displaystyle\frac{1}{2n}\|\mathbf{r}^*+\mathbf{A}\Delta\boldsymbol{\theta}\|_2^2\\
+&amp;=L(\boldsymbol{\theta}^*)+\displaystyle\frac{1}{2n}\|\mathbf{A}\Delta\boldsymbol{\theta}\|_2^2
+\ge L(\boldsymbol{\theta}^*).
+\end{aligned}
+$$</p>
+<p>所以这条直线确实使损失达到全局最小值。用 $\mathbf{r}^*=\displaystyle\frac{1}{6}(1,-2,1)^\top$ 计算，得到</p>
+<p>$$
+L(\boldsymbol{\theta}^*)=\displaystyle\frac{1}{6}\cdot\displaystyle\frac{1^2+(-2)^2+1^2}{6^2}
+=\displaystyle\frac{1}{36}\approx 0.0278.
+$$</p>
+<h3 id="小批量随机梯度下降"><a href="#小批量随机梯度下降" class="headerlink" title="小批量随机梯度下降"></a>小批量随机梯度下降</h3><p>既然正规方程能直接求解，为什么还要做梯度下降？如果模型有 $p$ 个参数，光是构造 $\mathbf{A}^\top\mathbf{A}$ 就要存下 $p^2$ 个数。对于多层神经网络，预测值通常还是参数的非线性函数，令梯度为零也很难得到这样一组线性方程。</p>
+<p>前面把直线从 $\hat y=1$ 更新为 $\hat y=0.9-0.2x$ 时，我们用到了全部样本，这种做法称为<strong>全批量梯度下降</strong>。如果训练集有一千万条数据，每更新一次参数就要先算完一千万个样本的梯度。能否先抽取一部分样本，算出一个近似的更新方向？</p>
+<p>把 $\mathbf{A}$ 的第 $i$ 行记作 $\mathbf{a}_i^\top$，则第 $i$ 个样本的损失梯度为 $r_i\mathbf{a}_i$。第 $t$ 次更新时，随机抽取一批样本 $\mathcal{B}_t$，用这批样本的平均梯度更新参数，这就是<strong>小批量随机梯度下降</strong>（小批量 SGD）：</p>
+<p>$$
+\mathbf{g}_t=\displaystyle\frac{1}{|\mathcal{B}_t|}
+\sum_{i\in\mathcal{B}_t}r_i\mathbf{a}_i,
+\qquad
+\boldsymbol{\theta}_{t+1}=\boldsymbol{\theta}_t-\eta\mathbf{g}_t.
+$$</p>
+<p>回到初始参数 $(b,w)=(1,0)$，此时 $\mathbf{r}=(0,0,1)^\top$。每次从三个样本中等概率地选两个，一共有三种组合：</p>
+<table>
+<thead>
+<tr>
+<th>抽到的样本编号</th>
+<th align="right">偏置梯度</th>
+<th align="right">权重梯度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1、2 个</td>
+<td align="right">$0$</td>
+<td align="right">$0$</td>
+</tr>
+<tr>
+<td>第 1、3 个</td>
+<td align="right">$\displaystyle\frac{1}{2}$</td>
+<td align="right">$1$</td>
+</tr>
+<tr>
+<td>第 2、3 个</td>
+<td align="right">$\displaystyle\frac{1}{2}$</td>
+<td align="right">$1$</td>
+</tr>
+</tbody></table>
+<p>只抽到前两个样本时，模型对它们的预测都正确，这一步参数不会变化。只要抽到第三个样本，梯度就会比全批量梯度大。将三种结果按相同概率取平均：</p>
+<p>$$
+\mathbb{E}[\mathbf{g}_t]
+=\displaystyle\frac{1}{3}\left(
+\begin{bmatrix}0\\0\end{bmatrix}
++\displaystyle\frac{1}{2}\begin{bmatrix}1\\2\end{bmatrix}
++\displaystyle\frac{1}{2}\begin{bmatrix}1\\2\end{bmatrix}
+\right)
+=\begin{bmatrix}
+\displaystyle\frac{1}{3} \\ \\
+\displaystyle\frac{2}{3}
+\end{bmatrix}.
+$$</p>
+<p>这个结果正好等于初始参数处的全批量梯度。也就是说，固定当前参数并均匀抽样时，小批量梯度是全批量梯度的<strong>无偏估计</strong>。</p>
+<blockquote>
+<p>无偏估计：估计量的期望恰好等于被估计的真值，即 $\mathbb{E}[\hat\theta]=\theta$。</p>
+</blockquote>
+<h3 id="梯度噪声与学习率"><a href="#梯度噪声与学习率" class="headerlink" title="梯度噪声与学习率"></a>梯度噪声与学习率</h3><p>再看刚才求出的最优参数。此时三个样本的梯度恰好相互抵消。如果只抽到第 1、3 个样本，两个残差都是 $\displaystyle\frac{1}{6}$，得到的梯度为</p>
+<p>$$
+\mathbf{g}_t
+=\displaystyle\frac{1}{2}\left(
+\displaystyle\frac{1}{6}\begin{bmatrix}1\\0\end{bmatrix}
++\displaystyle\frac{1}{6}\begin{bmatrix}1\\2\end{bmatrix}
+\right)
+=\displaystyle\frac{1}{6}\begin{bmatrix}1\\1\end{bmatrix}.
+$$</p>
+<p>沿用学习率 $\eta=0.3$，截距和斜率都会减小 $0.05$。即使已经到达最优点，这一步也会让参数偏离它。小批量梯度与全批量梯度之间的这种随机偏差称为<strong>梯度噪声</strong>。</p>
+<p>要减小最优点附近的波动，可以从两个地方入手：</p>
+<ul>
+<li><strong>增大批量。</strong> 每次更新时让更多样本参与平均，通常能减小梯度估计的波动。本例中，批量从 $2$ 增加到 $3$ 就用到了全部样本，抽样带来的噪声随之消失。</li>
+<li><strong>减小学习率。</strong> 同样抽到第 1、3 个样本，如果把学习率从 $0.3$ 降到 $0.03$，两个参数就只会各减小 $0.005$。训练后期逐渐减小学习率，可以让每次更新更平稳。</li>
+</ul>
+<p>这里的 $b$ 和 $w$ 由训练学得，批量大小和学习率则由我们设定，称为<strong>超参数</strong>。</p>
+<h3 id="向量化计算"><a href="#向量化计算" class="headerlink" title="向量化计算"></a>向量化计算</h3><p>上面按样本逐个计算梯度，便于看清每个样本的贡献。实际训练时，可以把抽到的行放在一起，组成小批量矩阵 $\mathbf{A}_{\mathcal{B}}$。仍以第 1、3 个样本为例：</p>
+<p>$$
+\mathbf{A}_{\mathcal{B}}=\begin{bmatrix}1&amp;0\\1&amp;2\end{bmatrix},
+\qquad
+\mathbf{y}_{\mathcal{B}}=\begin{bmatrix}1\\0\end{bmatrix}.
+$$</p>
+<p>一次矩阵乘法就能算出整批预测值。再把批内残差与每列特征做点积，就得到了前面逐个样本求和的结果：</p>
+<p>$$
+\begin{aligned}
+\mathbf{r}_{\mathcal{B}}&amp;=\mathbf{A}_{\mathcal{B}}\boldsymbol{\theta}_t-\mathbf{y}_{\mathcal{B}},\\
+\mathbf{g}_t&amp;=\displaystyle\frac{1}{|\mathcal{B}|}\mathbf{A}_{\mathcal{B}}^\top\mathbf{r}_{\mathcal{B}},\\
+\boldsymbol{\theta}_{t+1}&amp;=\boldsymbol{\theta}_t-\eta\mathbf{g}_t.
+\end{aligned}
+$$</p>
+<p>例如，在最优点处，把第 1、3 个样本的残差放在一起，就能复现上面的结果：</p>
+<p>$$
+\mathbf{g}_t
+=\displaystyle\frac{1}{2}
+\begin{bmatrix}1&amp;1\\0&amp;2\end{bmatrix}
+\begin{bmatrix}
+\displaystyle\frac{1}{6} \\ \\
+\displaystyle\frac{1}{6}
+\end{bmatrix}
+=\displaystyle\frac{1}{6}\begin{bmatrix}1\\1\end{bmatrix}.
+$$</p>
+<p>向量化让 CPU 或 GPU 并行处理整批数据，省去在 Python 中逐个样本循环的开销。把小批量换成全部样本，就回到了前面的全批量梯度下降。</p>
+<h2 id="平方损失与高斯噪声"><a href="#平方损失与高斯噪声" class="headerlink" title="平方损失与高斯噪声"></a>平方损失与高斯噪声</h2><p>上一节中，我们找到了使平方损失最小的直线 $\hat y=\displaystyle\frac{7}{6}-\displaystyle\frac{1}{2}x$。但衡量预测偏差时，为什么要把残差平方？如果改成取绝对值，拟合效果最好的还会是这条直线吗？</p>
+<h3 id="正态分布"><a href="#正态分布" class="headerlink" title="正态分布"></a>正态分布</h3><p>假设对同一个输入 $x$ 重复测量多次，每次得到的 $y$ 都略有不同。我们可以把观测值写成两部分，一部分是由输入决定的平均值，另一部分是每次测量时产生的随机噪声：</p>
+<p>$$
+y=\mathbf{w}^\top\mathbf{x}+b+\varepsilon,
+\qquad
+\varepsilon\sim\mathcal{N}(0,\sigma^2).
+$$</p>
+<p>这里假设各次测量的噪声相互独立，且在不同输入下都服从相同的正态分布。噪声的均值为 $0$，标准差为 $\sigma&gt;0$。因此，给定输入 $\mathbf{x}$，模型预测的就是标签的条件均值：</p>
+<p>$$
+\mathbb{E}[y\mid\mathbf{x}]
+=\mathbf{w}^\top\mathbf{x}+b
+=\hat y.
+$$</p>
+<p>一般地，均值为 $\mu$、方差为 $\sigma^2$ 的正态分布也叫高斯分布，它的概率密度为</p>
+<p>$$
+p(y)=\displaystyle\frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{(y-\mu)^2}{2\sigma^2}}.
+$$</p>
+<p>这条曲线关于 $\mu$ 对称。约 $68\%$ 的观测值落在 $\mu\pm\sigma$ 内，约 $95\%$ 落在 $\mu\pm 2\sigma$ 内。在线性回归中，输入改变时，曲线的中心 $\mu=\hat y$ 跟着改变，宽度由 $\sigma$ 决定。</p>
+<blockquote>
+<p>前面提到的梯度噪声来自随机抽取小批量。这里的观测噪声描述的是同一输入下标签的波动。即使训练时每次都用全部样本，采集数据时的测量误差仍然存在。</p>
+</blockquote>
+<h3 id="最大似然估计"><a href="#最大似然估计" class="headerlink" title="最大似然估计"></a>最大似然估计</h3><p>现在反过来，三个样本的输入和标签都已经给定。我们希望找到一组参数，使模型给这组观测值的联合概率密度尽可能大，这就是<strong>最大似然估计</strong>。</p>
+<p>先看一个样本。将 $\mu$ 换成预测值 $\hat y^{(i)}$。前面定义的残差是 $r_i=\hat y^{(i)}-y^{(i)}$，所以指数中的 $(y-\mu )^2$ 正好是 $r_i^2$：</p>
+<p>$$
+p(y^{(i)}\mid\mathbf{x}^{(i)};\boldsymbol{\theta})
+=\displaystyle\frac{1}{\sqrt{2\pi\sigma^2}}
+e^{-\frac{r_i^2}{2\sigma^2}}.
+$$</p>
+<p>各样本的噪声相互独立，给定输入后，把每个样本对应的密度相乘，就得到这组参数的似然函数：</p>
+<p>$$
+\mathcal{L}(\boldsymbol{\theta})
+=\prod_{i=1}^n p(y^{(i)}\mid\mathbf{x}^{(i)};\boldsymbol{\theta}).
+$$</p>
+<p>对数函数单调递增，取对数不会改变最大值的位置，还能把连乘变成求和。再加一个负号，就可以把求最大值转化为求最小值：</p>
+<p>$$
+\begin{aligned}
+-\ln\mathcal{L}(\boldsymbol{\theta})
+&amp;=-\sum_{i=1}^n\ln p(y^{(i)}\mid\mathbf{x}^{(i)};\boldsymbol{\theta})\\
+&amp;=\sum_{i=1}^n\left(
+\displaystyle\frac{1}{2}\ln(2\pi\sigma^2)
++\displaystyle\frac{r_i^2}{2\sigma^2}\right)\\
+&amp;=\displaystyle\frac{n}{2}\ln(2\pi\sigma^2)
++\displaystyle\frac{n}{\sigma^2}
+\underbrace{\left(\displaystyle\frac{1}{2n}\sum_{i=1}^n r_i^2\right)}_{L(\boldsymbol{\theta})}.
+\end{aligned}
+$$</p>
+<p>固定 $\sigma^2$ 后，第一项与参数无关，第二项只是把之前的平均损失 $L$ 乘以正数 $\displaystyle\frac{n}{\sigma^2}$。所以，<strong>在独立、同方差的高斯噪声假设下，使平方损失最小的参数，也使似然最大。</strong></p>
+<h3 id="根据预测目标选择损失函数"><a href="#根据预测目标选择损失函数" class="headerlink" title="根据预测目标选择损失函数"></a>根据预测目标选择损失函数</h3><p>如果噪声不服从正态分布，平方损失还有什么意义？固定输入 $\mathbf{x}$，假设只能给出一个预测值 $c$。当标签的方差有限时，对期望平方损失求导：</p>
+<p>$$
+\begin{aligned}
+R(c)&amp;=\mathbb{E}\left[\displaystyle\frac{1}{2}(y-c)^2\mid\mathbf{x}\right],\\
+R'(c)&amp;=\mathbb{E}[c-y\mid\mathbf{x}]
+=c-\mathbb{E}[y\mid\mathbf{x}].
+\end{aligned}
+$$</p>
+<p>令 $R'(c)=0$，得到 $c=\mathbb{E}[y\mid\mathbf{x}]$。可见，即使不假设高斯噪声，平方损失下最优的预测值仍是条件均值。如果换成绝对误差，最优预测值则是条件中位数。</p>
+<p>回到三个样本 $(0,1)$、$(1,1)$、$(2,0)$。把上一节求出的直线向下平移 $\displaystyle\frac{1}{6}$，让它恰好经过第一个点和第三个点，再比较两条直线：</p>
+<table>
+<thead>
+<tr>
+<th>直线</th>
+<th>残差向量</th>
+<th align="right">残差平方和</th>
+<th align="right">残差绝对值之和</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>$\hat y=\displaystyle\frac{7}{6}-\displaystyle\frac{1}{2}x$</td>
+<td>$\displaystyle\frac{1}{6}(1,-2,1)^\top$</td>
+<td align="right">$\displaystyle\frac{1}{6}$</td>
+<td align="right">$\displaystyle\frac{2}{3}$</td>
+</tr>
+<tr>
+<td>$\hat y=1-\displaystyle\frac{1}{2}x$</td>
+<td>$\displaystyle\frac{1}{2}(0,-1,0)^\top$</td>
+<td align="right">$\displaystyle\frac{1}{4}$</td>
+<td align="right">$\displaystyle\frac{1}{2}$</td>
+</tr>
+</tbody></table>
+<p>平移后，两个端点的误差都消失了，中间点的绝对误差却从 $\displaystyle\frac{1}{3}$ 增大到 $\displaystyle\frac{1}{2}$。把误差平方后，中间点增加的损失超过了两个端点减少的损失。按绝对误差计算，结果刚好相反。</p>
+<p>对于不同类型的数据，可以从观测值的分布出发，像上面一样取负对数似然，去掉与参数无关的常数项和正的常数因子：</p>
+<table>
+<thead>
+<tr>
+<th>数据特点</th>
+<th>分布假设</th>
+<th>单个样本的损失</th>
+<th>预测目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>测量值围绕平均值波动</td>
+<td>高斯分布</td>
+<td>$\displaystyle\frac{1}{2}r^2$</td>
+<td>条件均值</td>
+</tr>
+<tr>
+<td>偶尔出现很大的偏差</td>
+<td>拉普拉斯分布</td>
+<td>$\lvert r\rvert$</td>
+<td>条件中位数</td>
+</tr>
+<tr>
+<td>价格等正数按比例波动</td>
+<td>$\ln y$ 服从正态分布</td>
+<td>$(\ln y-c)^2$</td>
+<td>$c$ 估计 $\ln y$ 的条件均值</td>
+</tr>
+<tr>
+<td>每天到店的人数</td>
+<td>泊松分布</td>
+<td>$\nu-y\ln\nu$</td>
+<td>$\nu&gt;0$ 估计平均人数</td>
+</tr>
+</tbody></table>
+<p>平方损失对残差的导数是 $r$，偏差越大，对梯度的影响就越大。绝对误差在 $r\ne 0$ 时的导数只有 $1$ 或 $-1$，但在 $0$ 处不可导。<strong>Huber 损失</strong>用阈值 $\delta&gt;0$ 将两者结合起来：</p>
+<p>$$
+\ell_\delta(r)=
+\begin{cases}
+\displaystyle\frac{1}{2}r^2, &amp; \lvert r\rvert\leq\delta,\\[1em]
+\delta\left(\lvert r\rvert-\displaystyle\frac{\delta}{2}\right), &amp; \lvert r\rvert&gt;\delta.
+\end{cases}
+$$</p>
+<p>这样，小残差附近的梯度会平滑地趋近于 $0$，大残差对应的梯度绝对值则限制在 $\delta$。</p>
+<p>如果低估和高估的代价不同，还可以分别赋予它们不同的权重。例如，预测备货量时，若少备一件的代价是多备一件的 $9$ 倍，可以对低估和高估分别赋予 $0.9$ 和 $0.1$ 的权重。用这种<strong>分位数损失</strong>训练时，目标就是需求的条件 $90\%$ 分位数。</p>
+<h2 id="作为神经网络的线性回归"><a href="#作为神经网络的线性回归" class="headerlink" title="作为神经网络的线性回归"></a>作为神经网络的线性回归</h2><p>前面一直把 $\hat y=wx+b$ 看作一条直线。现在换个角度，沿着前向传播的顺序看一次计算。取第三个样本 $x=2$，使用最小二乘法求出的权重和偏置：</p>
+<p>$$
+\begin{aligned}
+wx&amp;=\left(-\displaystyle\frac{1}{2}\right)\cdot 2=-1,\\
+\hat y&amp;=wx+b=-1+\displaystyle\frac{7}{6}=\displaystyle\frac{1}{6}.
+\end{aligned}
+$$</p>
+<p>把「输入乘以权重，再加上偏置」这两步放进一个计算单元，就得到了一个输出为 $\hat y$ 的<strong>人工神经元</strong>。</p>
+<p>当输入有 $d$ 个特征时，每个特征 $x_j$ 都通过一个权重 $w_j$ 连接到同一个输出节点。这个节点把各路输入的加权结果相加，再加一次偏置：</p>
+<p>$$
+\begin{array}{rcl}
+x_1w_1 &amp; \searrow &amp; \\
+x_2w_2 &amp; \longrightarrow &amp; \boxed{\displaystyle\sum_{j=1}^{d}w_jx_j+b}\ \longrightarrow\ \hat y\\
+\vdots &amp; &amp; \\
+x_dw_d &amp; \nearrow &amp;
+\end{array}
+$$</p>
+<p>由于每个输入都和输出节点相连，这一层叫作<strong>全连接层</strong>。输入层只负责传入特征，按可训练的层数计算，这个网络只有一层。它有 $d$ 个权重和 $1$ 个偏置，共 $d+1$ 个可训练参数。</p>
+<p>还要区分输入的特征数和样本数。前面的三个点各有一个特征，它们共用同一个神经元。把三个输入放在一起做前向传播，仍然只用到一个权重和一个偏置：</p>
+<p>$$
+\hat{\mathbf{y}}
+=\begin{bmatrix}0\\1\\2\end{bmatrix}
+\left(-\displaystyle\frac{1}{2}\right)
++\displaystyle\frac{7}{6}\begin{bmatrix}1\\1\\1\end{bmatrix}
+=\begin{bmatrix}
+\displaystyle\frac{7}{6} \\ \\
+\displaystyle\frac{2}{3} \\ \\
+\displaystyle\frac{1}{6}
+\end{bmatrix}.
+$$</p>
+<p>因为每个样本都使用同一组参数，所以反向传播时需要汇总各个样本对这组参数的梯度贡献。以单个样本的平方损失 $\ell=\displaystyle\frac{1}{2}(\hat y-y)^2$ 为例，先算损失对输出的导数，再沿各条连接求出损失对权重和偏置的偏导数：</p>
+<p>$$
+\begin{aligned}
+\displaystyle\frac{\partial\ell}{\partial\hat y}&amp;=\hat y-y=r,\\
+\displaystyle\frac{\partial\ell}{\partial w_j}
+&amp;=\displaystyle\frac{\partial\ell}{\partial\hat y}
+  \displaystyle\frac{\partial\hat y}{\partial w_j}=r x_j,\\
+\displaystyle\frac{\partial\ell}{\partial b}
+&amp;=\displaystyle\frac{\partial\ell}{\partial\hat y}
+  \displaystyle\frac{\partial\hat y}{\partial b}=r.
+\end{aligned}
+$$</p>
+<p>把这些梯度在一个小批量上取平均，就得到了上一节用于更新参数的 $\mathbf{g}_t$。</p>
+<h2 id="代码实现"><a href="#代码实现" class="headerlink" title="代码实现"></a>代码实现</h2><p>下面用 PyTorch 复现前面的手算过程。各段代码在同一个 Python 环境中从上往下运行。矩阵乘法用 <code>@</code>，逐元素乘法用 <code>*</code>，转置用 <code>.T</code>。</p>
+<h3 id="用差分估算导数"><a href="#用差分估算导数" class="headerlink" title="用差分估算导数"></a>用差分估算导数</h3><p>先看 $g(w)=3w^2-4w+2$。在 $w=1$ 处，前向差分的理论值为 $2+3h$。逐渐减小 $h$，观察计算结果与真实导数 $2$ 的差距。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> torch<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">g</span>(<span class="hljs-params">w</span>):<br>    <span class="hljs-keyword">return</span> <span class="hljs-number">3</span> * w**<span class="hljs-number">2</span> - <span class="hljs-number">4</span> * w + <span class="hljs-number">2</span><br><br>w = <span class="hljs-number">1.0</span><br><span class="hljs-keyword">for</span> h <span class="hljs-keyword">in</span> (<span class="hljs-number">1e-2</span>, <span class="hljs-number">1e-5</span>, <span class="hljs-number">1e-8</span>, <span class="hljs-number">1e-16</span>):<br>    slope = (g(w + h) - g(w)) / h<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;h=<span class="hljs-subst">&#123;h:<span class="hljs-number">.0</span>e&#125;</span>  导数约为 <span class="hljs-subst">&#123;slope:<span class="hljs-number">.8</span>f&#125;</span>  误差为 <span class="hljs-subst">&#123;<span class="hljs-built_in">abs</span>(slope - <span class="hljs-number">2</span>):<span class="hljs-number">.2</span>e&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<p>最后一次计算中，浮点数已经无法区分 <code>1.0 + 1e-16</code> 和 <code>1.0</code>，差分的分子变成了 $0$。</p>
+<h3 id="链式法则-1"><a href="#链式法则-1" class="headerlink" title="链式法则"></a>链式法则</h3><p>取 $(x_1,x_2)=(1,2)$，先按前文的雅可比矩阵计算 $\mathbf{J}^\top\nabla_{\mathbf{u}}z$，再用自动微分核对两个偏导数。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs python">x = torch.tensor([<span class="hljs-number">1.</span>, <span class="hljs-number">2.</span>], requires_grad=<span class="hljs-literal">True</span>)<br>x1, x2 = x<br>u, v = x1 * x2, x2**<span class="hljs-number">2</span><br>z = u**<span class="hljs-number">2</span> + v<br><br><span class="hljs-comment"># 每一行分别是 u、v 对 (x1, x2) 的偏导数</span><br>J = torch.tensor([[x2.item(), x1.item()], [<span class="hljs-number">0.</span>, <span class="hljs-number">2</span> * x2.item()]])<br>grad_uv = torch.tensor([<span class="hljs-number">2</span> * u.item(), <span class="hljs-number">1.</span>])<br><span class="hljs-built_in">print</span>(J.T @ grad_uv)  <span class="hljs-comment"># tensor([8., 8.])</span><br><br>z.backward()<br><span class="hljs-built_in">print</span>(x.grad)         <span class="hljs-comment"># tensor([8., 8.])</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="前向传播"><a href="#前向传播" class="headerlink" title="前向传播"></a>前向传播</h3><p>从这里开始，沿用三个样本 $(0,1)$、$(1,1)$、$(2,0)$。矩阵 <code>A</code> 的第一列对应偏置 $b$，第二列对应权重 $w$。保留初始参数 <code>theta0</code>，方便后面从同一起点比较不同算法。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs python">A = torch.tensor([[<span class="hljs-number">1.</span>, <span class="hljs-number">0.</span>], [<span class="hljs-number">1.</span>, <span class="hljs-number">1.</span>], [<span class="hljs-number">1.</span>, <span class="hljs-number">2.</span>]], dtype=torch.float64)<br>y = torch.tensor([<span class="hljs-number">1.</span>, <span class="hljs-number">1.</span>, <span class="hljs-number">0.</span>], dtype=torch.float64)<br>theta0 = torch.tensor([<span class="hljs-number">1.</span>, <span class="hljs-number">0.</span>], dtype=torch.float64)<br>theta = theta0.clone().requires_grad_()<br><br>y_hat = A @ theta<br>r = y_hat - y<br>S = r @ r<br><br><span class="hljs-built_in">print</span>(y_hat.tolist())  <span class="hljs-comment"># [1.0, 1.0, 1.0]</span><br><span class="hljs-built_in">print</span>(r.tolist())      <span class="hljs-comment"># [0.0, 0.0, 1.0]</span><br><span class="hljs-built_in">print</span>(S.item())        <span class="hljs-comment"># 1.0</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="反向传播"><a href="#反向传播" class="headerlink" title="反向传播"></a>反向传播</h3><p>沿着 $S\to\mathbf{r}\to\boldsymbol{\theta}$，先求损失对残差的梯度，再左乘 $\mathbf{A}^\top$。用 <code>backward()</code> 计算同一个损失的梯度，结果应该与手算一致。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python">grad_r = <span class="hljs-number">2</span> * r<br>grad_S = A.T @ grad_r<br><span class="hljs-built_in">print</span>(grad_r.tolist())  <span class="hljs-comment"># [0.0, 0.0, 2.0]</span><br><span class="hljs-built_in">print</span>(grad_S.tolist())  <span class="hljs-comment"># [2.0, 4.0]</span><br><br>S.backward()<br><span class="hljs-built_in">print</span>(theta.grad.tolist())  <span class="hljs-comment"># [2.0, 4.0]</span><br><span class="hljs-built_in">print</span>(theta.tolist())       <span class="hljs-comment"># [1.0, 0.0]</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="平均损失与参数更新"><a href="#平均损失与参数更新" class="headerlink" title="平均损失与参数更新"></a>平均损失与参数更新</h3><p>前面算的是平方和 $S$ 的梯度。改用 $L=\displaystyle\frac{S}{2n}$ 后，可以将参数梯度除以 $2n$，也可以直接从残差 $\displaystyle\frac{\mathbf{r}}{n}$ 开始反向传播。下面用两种算法核对，再按学习率 $0.3$ 更新一次。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs python">n = <span class="hljs-built_in">len</span>(y)<br>eta = <span class="hljs-number">0.3</span><br>grad_L = grad_S / (<span class="hljs-number">2</span> * n)<br>torch.testing.assert_close(grad_L, A.T @ (r / n))<br><br>theta.grad = <span class="hljs-literal">None</span>  <span class="hljs-comment"># 清除上一段中 S 的梯度</span><br>L = <span class="hljs-number">0.5</span> * (A @ theta - y).square().mean()<br>L.backward()<br>torch.testing.assert_close(theta.grad, grad_L)<br><br><span class="hljs-keyword">with</span> torch.no_grad():<br>    theta -= eta * theta.grad<br>    new_r = A @ theta - y<br>    new_L = <span class="hljs-number">0.5</span> * new_r.square().mean()<br><br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;b=<span class="hljs-subst">&#123;theta[<span class="hljs-number">0</span>]:<span class="hljs-number">.1</span>f&#125;</span>, w=<span class="hljs-subst">&#123;theta[<span class="hljs-number">1</span>]:<span class="hljs-number">.1</span>f&#125;</span>&quot;</span>)  <span class="hljs-comment"># b=0.9, w=-0.2</span><br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;损失从 <span class="hljs-subst">&#123;L.item():<span class="hljs-number">.4</span>f&#125;</span> 降到 <span class="hljs-subst">&#123;new_L.item():<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)  <span class="hljs-comment"># 0.1667 → 0.0583</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="最小化损失-1"><a href="#最小化损失-1" class="headerlink" title="最小化损失"></a>最小化损失</h3><p>把前面列出的正规方程交给 <code>torch.linalg.solve</code> 求解，再用 <code>torch.linalg.lstsq</code> 直接求最小二乘解。最后检查最优点处的残差是否与矩阵的两列都正交。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python">theta_eq = torch.linalg.solve(A.T @ A, A.T @ y)<br>theta_star = torch.linalg.lstsq(A, y).solution<br>torch.testing.assert_close(theta_eq, theta_star)<br><br>r_star = A @ theta_star - y<br>L_star = <span class="hljs-number">0.5</span> * r_star.square().mean()<br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;b=<span class="hljs-subst">&#123;theta_star[<span class="hljs-number">0</span>]:<span class="hljs-number">.4</span>f&#125;</span>, w=<span class="hljs-subst">&#123;theta_star[<span class="hljs-number">1</span>]:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)  <span class="hljs-comment"># 1.1667, -0.5000</span><br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;最小损失为 <span class="hljs-subst">&#123;L_star.item():<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)                <span class="hljs-comment"># 0.0278</span><br><span class="hljs-built_in">print</span>(torch.allclose(A.T @ r_star, torch.zeros_like(theta_star)))  <span class="hljs-comment"># True</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="小批量梯度与学习率"><a href="#小批量梯度与学习率" class="headerlink" title="小批量梯度与学习率"></a>小批量梯度与学习率</h3><p>从三个样本中选两个，列出所有可能的批次。每次用矩阵索引取出对应的两行，一次算出整批梯度。Python 的下标从 $0$ 开始，所以 <code>[0, 2]</code> 对应第 1、3 个样本。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">batch_grad</span>(<span class="hljs-params">params, rows</span>):<br>    X, target = A[rows], y[rows]<br>    residual = X @ params - target<br>    <span class="hljs-keyword">return</span> X.T @ residual / <span class="hljs-built_in">len</span>(rows)<br><br>batches = [[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], [<span class="hljs-number">0</span>, <span class="hljs-number">2</span>], [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>]]<br>grads = torch.stack([batch_grad(theta0, rows) <span class="hljs-keyword">for</span> rows <span class="hljs-keyword">in</span> batches])<br><span class="hljs-built_in">print</span>(grads.tolist())  <span class="hljs-comment"># [[0.0, 0.0], [0.5, 1.0], [0.5, 1.0]]</span><br>torch.testing.assert_close(grads.mean(dim=<span class="hljs-number">0</span>), grad_L)<br><br><span class="hljs-comment"># 在最优点处，观察同一批样本让两个参数各改变多少</span><br>g_batch = batch_grad(theta_star, [<span class="hljs-number">0</span>, <span class="hljs-number">2</span>])<br><span class="hljs-keyword">for</span> lr <span class="hljs-keyword">in</span> (<span class="hljs-number">0.3</span>, <span class="hljs-number">0.03</span>):<br>    db, dw = -lr * g_batch<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;学习率 <span class="hljs-subst">&#123;lr&#125;</span>，偏置变化 <span class="hljs-subst">&#123;db:<span class="hljs-number">.3</span>f&#125;</span>，权重变化 <span class="hljs-subst">&#123;dw:<span class="hljs-number">.3</span>f&#125;</span>&quot;</span>)<br><span class="hljs-comment"># 学习率 0.3，偏置变化 -0.050，权重变化 -0.050</span><br><span class="hljs-comment"># 学习率 0.03，偏置变化 -0.005，权重变化 -0.005</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="高斯噪声与平方损失"><a href="#高斯噪声与平方损失" class="headerlink" title="高斯噪声与平方损失"></a>高斯噪声与平方损失</h3><p>固定噪声标准差 $\sigma=1$。先用正态分布计算三个观测值的负对数似然，再代入前文推导的公式，比较两者是否相等。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> math<br><br>sigma = <span class="hljs-number">1.0</span><br><span class="hljs-keyword">for</span> params <span class="hljs-keyword">in</span> (theta0, theta_star):<br>    mu = A @ params<br>    dist = torch.distributions.Normal(mu, sigma)<br>    nll = -dist.log_prob(y).<span class="hljs-built_in">sum</span>()<br><br>    loss = <span class="hljs-number">0.5</span> * (mu - y).square().mean()<br>    constant = n / <span class="hljs-number">2</span> * math.log(<span class="hljs-number">2</span> * math.pi * sigma**<span class="hljs-number">2</span>)<br>    torch.testing.assert_close(nll, constant + n * loss / sigma**<span class="hljs-number">2</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;平均损失 <span class="hljs-subst">&#123;loss:<span class="hljs-number">.4</span>f&#125;</span>，负对数似然 <span class="hljs-subst">&#123;nll:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="比较平方误差和绝对误差"><a href="#比较平方误差和绝对误差" class="headerlink" title="比较平方误差和绝对误差"></a>比较平方误差和绝对误差</h3><p>把最优直线向下平移 $\displaystyle\frac{1}{6}$，只需要减小截距。与前文的表格一样，这里比较的是三个样本的误差之和。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python">shifted = theta_star.clone()<br>shifted[<span class="hljs-number">0</span>] -= <span class="hljs-number">1</span> / <span class="hljs-number">6</span><br><br><span class="hljs-keyword">for</span> params <span class="hljs-keyword">in</span> (theta_star, shifted):<br>    residual = A @ params - y<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;平方和 <span class="hljs-subst">&#123;residual.square().<span class="hljs-built_in">sum</span>():<span class="hljs-number">.4</span>f&#125;</span>，绝对值之和 <span class="hljs-subst">&#123;residual.<span class="hljs-built_in">abs</span>().<span class="hljs-built_in">sum</span>():<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br><span class="hljs-comment"># 平方和 0.1667，绝对值之和 0.6667</span><br><span class="hljs-comment"># 平方和 0.2500，绝对值之和 0.5000</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="用一个神经元拟合直线"><a href="#用一个神经元拟合直线" class="headerlink" title="用一个神经元拟合直线"></a>用一个神经元拟合直线</h3><p>最后把手写的矩阵乘法换成一个全连接层。<code>nn.Linear</code> 自带偏置，所以输入只取 <code>A</code> 的第二列。用同样的初始参数和学习率反复更新，检查第一步能否复现手算结果，以及最后能否接近最小二乘解。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn<br><br>X = A[:, <span class="hljs-number">1</span>:]  <span class="hljs-comment"># 保留两维，形状为 (3, 1)</span><br>model = nn.Linear(<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, dtype=A.dtype)<br><span class="hljs-keyword">with</span> torch.no_grad():<br>    model.bias.fill_(theta0[<span class="hljs-number">0</span>])<br>    model.weight.fill_(theta0[<span class="hljs-number">1</span>])<br><br>optimizer = torch.optim.SGD(model.parameters(), lr=eta)<br><span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">201</span>):<br>    optimizer.zero_grad()<br>    pred = model(X).squeeze(<span class="hljs-number">1</span>)  <span class="hljs-comment"># (3, 1) → (3,)，与 y 的形状一致</span><br>    loss = <span class="hljs-number">0.5</span> * (pred - y).square().mean()<br>    loss.backward()<br>    optimizer.step()<br><br>    <span class="hljs-keyword">if</span> step <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">10</span>, <span class="hljs-number">200</span>):<br>        <span class="hljs-keyword">with</span> torch.no_grad():<br>            current = <span class="hljs-number">0.5</span> * (model(X).squeeze(<span class="hljs-number">1</span>) - y).square().mean()<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;第 <span class="hljs-subst">&#123;step&#125;</span> 步，b=<span class="hljs-subst">&#123;model.bias.item():<span class="hljs-number">.4</span>f&#125;</span>，&quot;</span><br>              <span class="hljs-string">f&quot;w=<span class="hljs-subst">&#123;model.weight.item():<span class="hljs-number">.4</span>f&#125;</span>，更新后损失=<span class="hljs-subst">&#123;current:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<p>第 1 步得到 $b=0.9$、$w=-0.2$，与前面手动更新的结果一致。第 200 步得到的直线已经接近 $\hat y=\displaystyle\frac{7}{6}-\displaystyle\frac{1}{2}x$，平均损失约为 $0.0278$。</p>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://zh.d2l.ai/chapter_preliminaries/calculus.html">《动手学深度学习》· 微积分</a></li>
+<li><a target="_blank" rel="noopener" href="https://zh.d2l.ai/chapter_linear-regression/linear-regression.html">《动手学深度学习》· 线性回归</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="../../../../categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/" class="category-chain-item">人工智能</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="../../../../tags/Python/" class="print-no-link">#Python</a>
+      
+        <a href="../../../../tags/%E7%9F%A9%E9%98%B5%E8%BF%90%E7%AE%97/" class="print-no-link">#矩阵运算</a>
+      
+        <a href="../../../../tags/%E5%90%91%E9%87%8F%E8%BF%90%E7%AE%97/" class="print-no-link">#向量运算</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>梯度下降和线性回归</div>
+      <div>https://tech.ivanclf.com/2026/12/30/linearRegression/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ivan Chan</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月30日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="../../19/kafka/" title="Kafka 的落盘机制">
+                        <span class="hidden-mobile">Kafka 的落盘机制</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="../../../../js/events.js" ></script>
+<script  src="../../../../js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="../../../../js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="../../../../js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="../../../../js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

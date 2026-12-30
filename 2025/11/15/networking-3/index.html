@@ -19,12 +19,12 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="UDP、TCP传输层向上面的应用层提供通信服务，同时也是用户功能中的最底层。传输层负责进程到进程的传递。传输层需要两种不同的协议，即面向链接的 TCP 和无连接的 UDP。 端口号用于标识计算机应用层中的各进程，是一个 16 bit 的数字。在因特网中不同计算机的相同端口号是没有联系的。              IANA 是互联网号码分配机构，它统一管理和协调全球互联网的一些关键资源数据，如 I">
+    <meta name="description" content="UDP、TCP传输层向上面的应用层提供通信服务，同时也是用户功能中的最底层。传输层负责进程到进程的传递。传输层需要两种不同的协议，即面向连接的 TCP 和无连接的 UDP。 端口号用于标识计算机应用层中的各进程，是一个 16 bit 的数字。在因特网中不同计算机的相同端口号是没有联系的。 IANA[1] 将端口号分为三段。0–1023 是系统端口，1024–49151 是用户端口，49152–65">
 <meta property="og:type" content="article">
-<meta property="og:title" content="计算机通信与网络 - 3">
+<meta property="og:title" content="计算机网络 - TCP、UDP、DNS 与应用层协议">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/11/15/networking-3/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="UDP、TCP传输层向上面的应用层提供通信服务，同时也是用户功能中的最底层。传输层负责进程到进程的传递。传输层需要两种不同的协议，即面向链接的 TCP 和无连接的 UDP。 端口号用于标识计算机应用层中的各进程，是一个 16 bit 的数字。在因特网中不同计算机的相同端口号是没有联系的。              IANA 是互联网号码分配机构，它统一管理和协调全球互联网的一些关键资源数据，如 I">
+<meta property="og:description" content="UDP、TCP传输层向上面的应用层提供通信服务，同时也是用户功能中的最底层。传输层负责进程到进程的传递。传输层需要两种不同的协议，即面向连接的 TCP 和无连接的 UDP。 端口号用于标识计算机应用层中的各进程，是一个 16 bit 的数字。在因特网中不同计算机的相同端口号是没有联系的。 IANA[1] 将端口号分为三段。0–1023 是系统端口，1024–49151 是用户端口，49152–65">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/15/networking-3/udp.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/15/networking-3/tcp.png">
@@ -32,16 +32,18 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/15/networking-3/cache.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/15/networking-3/slow-start.png">
 <meta property="article:published_time" content="2025-11-15T07:17:21.000Z">
-<meta property="article:modified_time" content="2026-10-19T03:33:16.480Z">
+<meta property="article:modified_time" content="2026-12-30T13:41:35.349Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="复习">
-<meta property="article:tag" content="日常">
+<meta property="article:tag" content="网络协议">
+<meta property="article:tag" content="可靠传输">
+<meta property="article:tag" content="HTTP">
+<meta property="article:tag" content="TCP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/11/15/networking-3/udp.png">
   
   
   
-  <title>计算机通信与网络 - 3 - Ivan的技术笔记</title>
+  <title>计算机网络 - TCP、UDP、DNS 与应用层协议 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -336,7 +338,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">计算机通信与网络 - 3</span>
+            <span id="subtitle">计算机网络 - TCP、UDP、DNS 与应用层协议</span>
           
         </div>
 
@@ -359,7 +361,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          3.9k 字
+          3.7k 字
         
       </span>
     
@@ -370,7 +372,7 @@
         
         
         
-          33 分钟
+          31 分钟
         
       </span>
     
@@ -422,17 +424,14 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">计算机通信与网络 - 3</h1>
+            <h1 id="seo-header">计算机网络 - TCP、UDP、DNS 与应用层协议</h1>
             
             
               <div class="markdown-body">
                 
-                <h2 id="UDP、TCP"><a href="#UDP、TCP" class="headerlink" title="UDP、TCP"></a>UDP、TCP</h2><p>传输层向上面的应用层提供通信服务，同时也是用户功能中的最底层。传输层负责进程到进程的传递。传输层需要两种不同的协议，即面向链接的 TCP 和无连接的 UDP。</p>
+                <h2 id="UDP、TCP"><a href="#UDP、TCP" class="headerlink" title="UDP、TCP"></a>UDP、TCP</h2><p>传输层向上面的应用层提供通信服务，同时也是用户功能中的最底层。传输层负责进程到进程的传递。传输层需要两种不同的协议，即面向连接的 TCP 和无连接的 UDP。</p>
 <p><strong>端口号</strong>用于标识计算机应用层中的各进程，是一个 16 bit 的数字。在因特网中不同计算机的相同端口号是没有联系的。</p>
-<div class="note note-info">
-            <p>IANA 是互联网号码分配机构，它统一管理和协调全球互联网的一些关键资源数据，如 IP 地址空间，顶级域名，或者端口号等。</p> <p>对于端口号的分配，<code>0~1023</code> 端口由 IANA 统一分配，<code>1024~49151</code> 端口 IANA 不分配也不控制，可以在 IANA 注册以防止重复，<code>49152~65535</code> 端口不受控制也不受注册，可作为临时端口。</p> 
-          </div>
-
+<p>IANA<sup id="fnref:1" class="footnote-ref"><a href="#fn:1" rel="footnote"><span class="hint--top hint--rounded" aria-label="IANA 是互联网号码分配机构，它统一管理和协调全球互联网的一些关键资源数据，如 IP 地址空间，顶级域名，或者端口号等。">[1]</span></a></sup> 将端口号分为三段。<code>0–1023</code> 是系统端口，<code>1024–49151</code> 是用户端口，<code>49152–65535</code> 是动态或私有端口，可用作临时端口。</p>
 <p>进程到进程的传递需要两个标识符，IP 地址和端口号，这两个结合在一起称为了<strong>套接字</strong>。</p>
 <h3 id="UDP"><a href="#UDP" class="headerlink" title="UDP"></a>UDP</h3><p><strong>用户数据报协议</strong>称为无连接不可靠的传输层协议。它除了提供进程到进程通信而不是主机到主机的通信外，就没有给 IP 服务添加任何东西。</p>
 <p><img src="udp.png" srcset="/img/loading.gif" lazyload alt="UDP 的结构"></p>
@@ -450,7 +449,7 @@
 <li>SYN 在链接时对序列号进行同步</li>
 <li>FIN 终止链接</li>
 </ul>
-<h4 id="建立链接"><a href="#建立链接" class="headerlink" title="建立链接"></a>建立链接</h4><div class="note note-danger">
+<h4 id="建立连接"><a href="#建立连接" class="headerlink" title="建立连接"></a>建立连接</h4><div class="note note-danger">
             <p>字节跳动, 中国交易与广告 - 实习, 一面</p> 
           </div>
 
@@ -472,7 +471,7 @@
             <p>TCP 发送的双方都有一个缓冲区。操作系统内核为每个 TCP 内核都预留了一块内存区域，用于临时存放待发送或已接收的数据。这里的缓冲区可以实现重传机制，以及将无序的数据重新组装等功能。</p> <p><img src="cache.png" srcset="/img/loading.gif" lazyload alt="缓冲区图示"></p> 
           </div>
 
-<h4 id="断开链接"><a href="#断开链接" class="headerlink" title="断开链接"></a>断开链接</h4><div class="note note-danger">
+<h4 id="断开连接"><a href="#断开连接" class="headerlink" title="断开连接"></a>断开连接</h4><div class="note note-danger">
             <p>字节跳动, 中国交易与广告 - 实习, 一面</p> 
           </div>
 
@@ -500,37 +499,38 @@
 <p><strong>快恢复算法</strong>与快重传协同工作。当发送端因收到三个重复ACK而触发快重传时，会随即执行快恢复：首先，将慢开始门限（ssthresh） 设置为当前拥塞窗口（cwnd） 值的一半。然后，与慢开始算法不同，它并不将 cwnd 重置为1，而是将 cwnd 设置为新的 ssthresh 值（有些实现会在此基础上加3，以补偿已离开网络的报文段）。在此之后，发送端直接进入拥塞避免阶段，开始线性地增大 cwnd。</p>
 <h4 id="TCP-的重传机制"><a href="#TCP-的重传机制" class="headerlink" title="TCP 的重传机制"></a>TCP 的重传机制</h4><p>由于 IP 数据报选择的路由变化很大，因而运输层的往返时延的方差也会很大。</p>
 <p>记录每一个报文段发出的时间，以及收到响应的确认报文段时间。这两个时间之差就是报文段的<strong>往返时延</strong>，平均往返时延可以使用<strong>自适应算法</strong> (RTT) 解决。</p>
-<p>$$<br>\overline{\text{RTT}}&#x3D;\alpha \times \text{RTT}_{旧}+(1-\alpha)\times 新的时延样本<br>$$</p>
-<p>其中有 $0\leq \alpha \leq 1$，表示加权。选择的 $\alpha$ 越接近 0，则表示加权极端的平均往返时延受新的时延样本的影响较大。一般取 $\alpha &#x3D; \frac{7}{8}$。</p>
+<p>$$
+\overline{\text{RTT}}=\alpha \times \text{RTT}_{旧}+(1-\alpha)\times 新的时延样本
+$$</p>
+<p>其中有 $0\leq \alpha \leq 1$，表示加权。选择的 $\alpha$ 越接近 0，则表示加权极端的平均往返时延受新的时延样本的影响较大。一般取 $\alpha = \frac{7}{8}$。</p>
 <p>计时器的<strong>超时重传时间</strong> (RTO) 应略大于上面得到的 RTT，即</p>
-<p>$$<br>\text{RTO}&#x3D;\beta \times \text{RTT}<br>$$</p>
+<p>$$
+\text{RTO}=\beta \times \text{RTT}
+$$</p>
 <p>其中 $\beta &gt;1$。若 $\beta$ 接近1，则表示发送端可及时重传丢失的报文段，效率提高，但可能会加重网络负担。一般设置为2。</p>
 <p>利用 <strong>Karn 算法</strong>，报文段每重传一次，就将重传时间增大一些</p>
-<p>$$<br>新的重传时间&#x3D;\gamma \times 旧的重传时间<br>$$</p>
-<div class="note note-primary">
-            <p>在实时性、速度和速率优先的场景下，通常选择 UDP；在数据准确性和完整性比较重要时，通常选择 TCP</p> 
-          </div>
-
+<p>$$
+新的重传时间=\gamma \times 旧的重传时间
+$$</p>
+<blockquote>
+<p>在实时性、速度和速率优先的场景下，通常选择 UDP；在数据准确性和完整性比较重要时，通常选择 TCP</p>
+</blockquote>
 <h4 id="粘包与拆包"><a href="#粘包与拆包" class="headerlink" title="粘包与拆包"></a>粘包与拆包</h4><div class="note note-danger">
             <p>字节跳动, 中国交易与广告 - 实习, 一面</p> 
           </div>
 
 <p>TCP 是流式协议. 为了提高效率, 发送方可能会把多个数据包合并成一个数据包一起发过去, 于是接收方一次读到多个包. 这种情况叫做’<strong>粘包</strong>; 反之, 发送方一个包很大, 但受限于 MSS(最大报文段大小), 会把它切成好几段发送, 这种情况叫做<strong>拆包</strong>.</p>
 <p>为了解决这些问题, 可以强制规定每条消息长度一样, 或者给每条消息末尾加特殊符号. 但现在最常用的是采用<strong>长度域协议</strong>, 即把消息变成 <code>[消息结构][消息体]</code> 的结构, 先读长度, 再按长度读取对应字节.</p>
-<h2 id="DNS"><a href="#DNS" class="headerlink" title="DNS"></a>DNS</h2><p>DNS (Domain Name System) 是将人类易于记忆的域名转换为计算机易于通信的 IP 地址。</p>
-<h3 id="域名空间"><a href="#域名空间" class="headerlink" title="域名空间"></a>域名空间</h3><p>为了实现无二义性，分配给机器的名字必须从<strong>名字空间</strong>中仔细选择。该名字空间完全控制对名字和 IP 地址的绑定。为了获取层次结构的名字空间，设计了<strong>域名空间</strong>。</p>
-<p>域名空间是一个层次化的树状结构，就像一棵倒过来的树</p>
+<h2 id="DNS"><a href="#DNS" class="headerlink" title="DNS"></a>DNS</h2><p>DNS（Domain Name System）将域名解析为 IP 地址。如果解析结果遭到篡改，用户就可能遇到 DNS 劫持<sup id="fnref:2" class="footnote-ref"><a href="#fn:2" rel="footnote"><span class="hint--top hint--rounded" aria-label="DNS 劫持指攻击者篡改域名解析结果，使用户访问的域名指向错误的 IP 地址。">[2]</span></a></sup>。</p>
+<h3 id="域名空间"><a href="#域名空间" class="headerlink" title="域名空间"></a>域名空间</h3><p>为了避免重名造成歧义，DNS 使用分层的域名空间<sup id="fnref:3" class="footnote-ref"><a href="#fn:3" rel="footnote"><span class="hint--top hint--rounded" aria-label="域名空间可以分为通用域、国家域和反向域三部分。">[3]</span></a></sup>。同一个名字可以出现在不同的父域下。</p>
+<p>从树根向下看，域名可以分为以下几层。</p>
 <ul>
 <li>根域名：最顶端，用 <code>.</code> 表示</li>
 <li>顶级域名：根域名的下一级，表示 <code>.com</code> <code>.org</code> <code>.cn</code> 等</li>
 <li>二级域名：TLD 下，通常由自己注册</li>
 <li>子域名：自己创建</li>
 </ul>
-<div class="note note-info">
-            <p>域名空间可以分为通用域、国家域和反向域三部分。</p> 
-          </div>
-
-<p>权威服务器上，域名通过不同类型的记录来定义其功能</p>
+<h3 id="DNS-资源记录"><a href="#DNS-资源记录" class="headerlink" title="DNS 资源记录"></a>DNS 资源记录</h3><p>权威服务器上的记录类型决定了查询能得到哪些信息。</p>
 <ul>
 <li>A 记录：域名指向 IPv4 地址</li>
 <li>AAAA 记录：域名指向 IPv6 地址</li>
@@ -539,16 +539,16 @@
 <li>TXT 记录：文本记录，用于验证域名所有权、发送方策略框架等</li>
 <li>NS 记录：域名服务器记录</li>
 </ul>
-<div class="note note-success">
-            <p>DNS 劫持是一种网络攻击，它通过修改 DNS 的解析结果，使用户访问的域名指向错误的 IP 地址，从而导致用户无法访问正常的网站。</p> 
-          </div>
-
-<h2 id="应用层协议"><a href="#应用层协议" class="headerlink" title="应用层协议"></a>应用层协议</h2><p>教学大纲基本不涉及应用层，而且涉及到的都是千禧年代的产物，因此补充的内容特别多，放另几篇上了。</p>
-<h3 id="TELNET"><a href="#TELNET" class="headerlink" title="TELNET"></a>TELNET</h3><p>用户使用 TELNET 就可以在其所在通道上通过 TCP 链接注册到远地的另一个主机上。然而目前更常用的是加密的 SSH。</p>
-<h3 id="SMTP"><a href="#SMTP" class="headerlink" title="SMTP"></a>SMTP</h3><p>基于 TCP 协议的发送电子邮箱的协议。注意：SMTP 只负责邮件的发送，而不是接收。要从邮件服务器接收邮件，需要使用 POP3 或 IMAP 协议。二者的区别在于，POP3 协议会将邮件下载到本地，然后通常在服务器上删除，适合单设备管理邮件；而 IMAP 将邮件保留到服务器上，客户端进行的所有操作都会和服务器同步。</p>
-<h3 id="HTTP"><a href="#HTTP" class="headerlink" title="HTTP"></a>HTTP</h3><p>HTTP (Hypertext Transfer Protocol) 超文本传输协议，基于 TCP 协议，用于传输超文本和多媒体内容的协议，主要用于 web 浏览器和服务器的设计中。</p>
-<h3 id="WebSocket"><a href="#WebSocket" class="headerlink" title="WebSocket"></a>WebSocket</h3><p>WebSocket 是一种基于 TCP 链接的全双工通信协议，即客户端和服务器可以同时发送和接收数据。几乎所有主流较新版本的浏览器都支持该协议，用于弥补 HTTP 协议在持久通信能力上的不足。常用于视频弹幕、实时消息推送、多用户协同编辑。</p>
-
+<h2 id="应用层协议"><a href="#应用层协议" class="headerlink" title="应用层协议"></a>应用层协议</h2><ul>
+<li><strong>TELNET</strong>：通过 TCP 远程登录主机，现在更常用支持加密的 SSH。</li>
+<li><strong>SMTP</strong>：通过 TCP 发送电子邮件。要从邮件服务器接收邮件，需要使用 POP3 或 IMAP 协议。二者的区别在于，POP3 协议会将邮件下载到本地，然后通常在服务器上删除，适合单设备管理邮件；而 IMAP 将邮件保留到服务器上，客户端进行的所有操作都会和服务器同步。</li>
+<li><strong>HTTP</strong>：超文本传输协议（Hypertext Transfer Protocol），用于浏览器和服务器之间的资源请求与响应。缓存与版本协商见 <a href="/2025/11/17/internet-2/#HTTP">HTTP</a>。</li>
+<li><strong>WebSocket</strong>：基于 TCP 连接的全双工通信协议，即客户端和服务器可以同时发送和接收数据。几乎所有主流较新版本的浏览器都支持该协议，用于弥补 HTTP 协议在持久通信能力上的不足。常用于视频弹幕、实时消息推送、多用户协同编辑。</li>
+</ul>
+<section class="footnotes"><div class="footnote-list"><ol><li><span id="fn:1" class="footnote-text"><span>IANA 是互联网号码分配机构，它统一管理和协调全球互联网的一些关键资源数据，如 IP 地址空间，顶级域名，或者端口号等。
+<a href="#fnref:1" rev="footnote" class="footnote-backref"> ↩</a></span></span></li><li><span id="fn:2" class="footnote-text"><span>DNS 劫持指攻击者篡改域名解析结果，使用户访问的域名指向错误的 IP 地址。
+<a href="#fnref:2" rev="footnote" class="footnote-backref"> ↩</a></span></span></li><li><span id="fn:3" class="footnote-text"><span>域名空间可以分为通用域、国家域和反向域三部分。
+<a href="#fnref:3" rev="footnote" class="footnote-backref"> ↩</a></span></span></li></ol></div></section>
                 
               </div>
             
@@ -566,7 +566,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/%E8%AE%A1%E7%BD%91/" class="category-chain-item">计网</a>
+  <a href="../../../../categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" class="category-chain-item">计算机网络</a>
   
   
 
@@ -581,9 +581,13 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E5%A4%8D%E4%B9%A0/" class="print-no-link">#复习</a>
+        <a href="../../../../tags/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/" class="print-no-link">#网络协议</a>
       
-        <a href="../../../../tags/%E6%97%A5%E5%B8%B8/" class="print-no-link">#日常</a>
+        <a href="../../../../tags/%E5%8F%AF%E9%9D%A0%E4%BC%A0%E8%BE%93/" class="print-no-link">#可靠传输</a>
+      
+        <a href="../../../../tags/HTTP/" class="print-no-link">#HTTP</a>
+      
+        <a href="../../../../tags/TCP/" class="print-no-link">#TCP</a>
       
     </div>
   
@@ -595,7 +599,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>计算机通信与网络 - 3</div>
+      <div>计算机网络 - TCP、UDP、DNS 与应用层协议</div>
       <div>https://tech.ivanclf.com/2025/11/15/networking-3/</div>
     </div>
     <div class="license-meta">
@@ -640,9 +644,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../17/internet-2/" title="计算机网络应用">
+                      <a href="../../../../2025/11/17/internet-2/" title="HTTP、身份认证与 Web 安全">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">计算机网络应用</span>
+                        <span class="hidden-mobile">HTTP、身份认证与 Web 安全</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -650,8 +654,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../13/networking-2/" title="计算机通信与网络 - 2">
-                        <span class="hidden-mobile">计算机通信与网络 - 2</span>
+                      <a href="../../../../2025/11/13/networking-2/" title="计算机网络 - 数据链路、IP 寻址与路由">
+                        <span class="hidden-mobile">计算机网络 - 数据链路、IP 寻址与路由</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

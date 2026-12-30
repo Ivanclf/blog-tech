@@ -19,26 +19,27 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="参考文献  https:&#x2F;&#x2F;rabbitmq.org.cn&#x2F;tutorials https:&#x2F;&#x2F;javabetter.cn&#x2F;sidebar&#x2F;sanfene&#x2F;rocketmq.html https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1h94y1Q7Xg  消息队列是一种用于在应用程序之间传递消息的通信机制。它可以异步地将消息从一个应用程序发送到另一个应用程序，以实现解耦、异步处理">
+    <meta name="description" content="消息队列是一种用于在应用程序之间传递消息的通信机制。它可以异步地将消息从一个应用程序发送到另一个应用程序，以实现解耦、异步处理和削峰填谷等功能。 怎么选消息队列假设订单已经支付，接下来要发通知、扣库存，还要把订单事件交给报表系统。三个地方关心的问题不一样。    需求 可以从哪里入手 需要考虑的问题    通知服务按事件类型接收消息 RabbitMQ 的交换机和绑定 同一条消息要发给哪些队列？每个">
 <meta property="og:type" content="article">
-<meta property="og:title" content="MQ 的使用">
+<meta property="og:title" content="消息队列 - RabbitMQ、Kafka 与 RocketMQ">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/11/19/mq/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="参考文献  https:&#x2F;&#x2F;rabbitmq.org.cn&#x2F;tutorials https:&#x2F;&#x2F;javabetter.cn&#x2F;sidebar&#x2F;sanfene&#x2F;rocketmq.html https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1h94y1Q7Xg  消息队列是一种用于在应用程序之间传递消息的通信机制。它可以异步地将消息从一个应用程序发送到另一个应用程序，以实现解耦、异步处理">
+<meta property="og:description" content="消息队列是一种用于在应用程序之间传递消息的通信机制。它可以异步地将消息从一个应用程序发送到另一个应用程序，以实现解耦、异步处理和削峰填谷等功能。 怎么选消息队列假设订单已经支付，接下来要发通知、扣库存，还要把订单事件交给报表系统。三个地方关心的问题不一样。    需求 可以从哪里入手 需要考虑的问题    通知服务按事件类型接收消息 RabbitMQ 的交换机和绑定 同一条消息要发给哪些队列？每个">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/19/mq/rocketmq-20240726163831.png">
 <meta property="article:published_time" content="2025-11-19T10:52:22.000Z">
-<meta property="article:modified_time" content="2026-04-06T11:30:49.713Z">
+<meta property="article:modified_time" content="2026-12-30T13:41:35.390Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="java">
-<meta property="article:tag" content="spring">
-<meta property="article:tag" content="MQ">
+<meta property="article:tag" content="AMQP">
+<meta property="article:tag" content="RabbitMQ">
+<meta property="article:tag" content="事务">
+<meta property="article:tag" content="Kafka">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/11/19/mq/rocketmq-20240726163831.png">
   
   
   
-  <title>MQ 的使用 - Ivan的技术笔记</title>
+  <title>消息队列 - RabbitMQ、Kafka 与 RocketMQ - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -333,7 +334,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">MQ 的使用</span>
+            <span id="subtitle">消息队列 - RabbitMQ、Kafka 与 RocketMQ</span>
           
         </div>
 
@@ -356,7 +357,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          6.3k 字
+          4.7k 字
         
       </span>
     
@@ -367,7 +368,7 @@
         
         
         
-          53 分钟
+          40 分钟
         
       </span>
     
@@ -419,249 +420,207 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">MQ 的使用</h1>
+            <h1 id="seo-header">消息队列 - RabbitMQ、Kafka 与 RocketMQ</h1>
             
             
               <div class="markdown-body">
                 
-                <p>参考文献</p>
-<ul>
-<li><a target="_blank" rel="noopener" href="https://rabbitmq.org.cn/tutorials">https://rabbitmq.org.cn/tutorials</a></li>
-<li><a target="_blank" rel="noopener" href="https://javabetter.cn/sidebar/sanfene/rocketmq.html">https://javabetter.cn/sidebar/sanfene/rocketmq.html</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1h94y1Q7Xg">https://www.bilibili.com/video/BV1h94y1Q7Xg</a></li>
-</ul>
-<p>消息队列是一种用于在应用程序之间传递消息的通信机制。它可以异步地将消息从一个应用程序发送到另一个应用程序，以实现<strong>解耦</strong>、<strong>异步处理</strong>和<strong>削峰填谷</strong>等功能。</p>
-<p>目前常用的 MQ 有三种</p>
+                <p>消息队列是一种用于在应用程序之间传递消息的通信机制。它可以异步地将消息从一个应用程序发送到另一个应用程序，以实现<strong>解耦</strong>、<strong>异步处理</strong>和<strong>削峰填谷</strong>等功能。</p>
+<h2 id="怎么选消息队列"><a href="#怎么选消息队列" class="headerlink" title="怎么选消息队列"></a>怎么选消息队列</h2><p>假设订单已经支付，接下来要发通知、扣库存，还要把订单事件交给报表系统。三个地方关心的问题不一样。</p>
 <table>
 <thead>
 <tr>
-<th>特性维度</th>
-<th>RabbitMQ</th>
-<th>RocketMQ</th>
-<th>Kafka</th>
+<th>需求</th>
+<th>可以从哪里入手</th>
+<th>需要考虑的问题</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>语言</td>
-<td>Erlang</td>
-<td>Java</td>
-<td>Scala &amp; Java</td>
+<td>通知服务按事件类型接收消息</td>
+<td>RabbitMQ 的交换机和绑定</td>
+<td>同一条消息要发给哪些队列？每个队列里谁来处理？</td>
 </tr>
 <tr>
-<td>吞吐量</td>
-<td>中，万级到十万级 QPS</td>
-<td>高，十万到百万级 QPS</td>
-<td>极高，百万级以上 QPS</td>
+<td>订单落库后通知库存服务</td>
+<td>RocketMQ 的事务消息</td>
+<td>订单已提交，但生产者没能确认消息，怎么办？</td>
 </tr>
 <tr>
-<td>消息顺序</td>
-<td>单个队列保证顺序，但若一个队列有多个消费者，顺序无法保证</td>
-<td>严格保证顺序消息（需配合 MessageQueue 选择策略）</td>
-<td>保证分区内消息顺序</td>
-</tr>
-<tr>
-<td>消息可靠性</td>
-<td>很高，支持生产者确认、消费者确认、消息持久化</td>
-<td>很高，支持同步&#x2F;异步刷盘、主从同步&#x2F;异步复制</td>
-<td>高，通过 ACK 机制、ISR 副本同步机制保证</td>
-</tr>
-<tr>
-<td>消息传递语义</td>
-<td>支持 At Most Once、At Least Once</td>
-<td>支持 At Most Once、At Least Once</td>
-<td>主要支持 At Least Once，通过幂等生产者 + 事务实现 Exactly Once</td>
-</tr>
-<tr>
-<td>延迟</td>
-<td>低，通常在微秒到毫秒级</td>
-<td>低，毫秒级</td>
-<td>较高，采用拉取模式，并且通过批量压缩来优化吞吐量，通常导致毫秒到秒级的延迟</td>
-</tr>
-<tr>
-<td>事务消息</td>
-<td>支持，但性能较差</td>
-<td>原生支持，通过半消息 + 事务回查实现</td>
-<td>支持，但相对较重</td>
-</tr>
-<tr>
-<td>回溯消费</td>
-<td>不支持，消费被确认即被删除</td>
-<td>支持，可按时间戳或位点回溯消费</td>
-<td>原生支持，消费者可重置偏移量到任意位置重新消费</td>
-</tr>
-<tr>
-<td>协议</td>
-<td>AMQP、MQTT、STOMP</td>
-<td>自定义协议（Remoting），基于 Netty 长连接</td>
-<td>自定义协议，基于 TCP</td>
-</tr>
-<tr>
-<td>应用</td>
-<td>对延迟敏感，需要复杂路由的场景</td>
-<td>电商&#x2F;金融等核心交易系统</td>
-<td>日志聚合、流式处理、网站活动追踪、实时计算等</td>
+<td>报表系统重算昨天的数据</td>
+<td>Kafka 的分区日志和消费位点</td>
+<td>日志保留多久？从哪个位置重新开始读？</td>
 </tr>
 </tbody></table>
-<p>以下将通过 spring AMQP 来实现 MQ 的各种功能。</p>
-<h2 id="相关术语"><a href="#相关术语" class="headerlink" title="相关术语"></a>相关术语</h2><ul>
-<li>Message<br>  消息是消息队列中传输和存储的最小数据单元。一条消息通常包含<ul>
-<li>业务的主体 如一串字符串</li>
-<li>及其系统属性 如 Key （消息键，用于查找）、Tag （消息标签，用于过滤）、Message Id （用于标识） 等</li>
-</ul>
-</li>
-<li>Topic<br>  主题是消息的逻辑分类或集合。生产者将消息发送到某个主题，消费者从某个主题拉取信息。如一个电商系统的 <code>order_topic</code> <code>user_topic</code> 等。</li>
-<li>Queue<br>  Topic 在物理上的分区&#x2F;分片。一个 Topic 下包含一个或多个 Queue。消息实际上存储在 Queue 中而非 Topic 中。</li>
-<li>Offset<br>  Offset 是消息在 Queue 中的位置标识，可以将其理解为一个自增的、连续的序列号。</li>
-<li>Consumer Group<br>  消费者组是消费者的一个逻辑组。每个消费者组都消费主题中一份完整的消息。不同消费者组之间的消费进度彼此不受影响。</li>
-</ul>
-<div class="note note-info">
-            <ol> <li>生产者将一条带有 Tag 的信息的 Message 发送到指定的 Topic</li> <li>消费系统根据负载均衡的策略，将这条 Message 存入 Topic 下的某个 Queue，并赋予它一个 Offset</li> <li>消费者组中的多个消费者示例共同订阅 Topic，系统将不同的 Queue 下的数据按照规则分配给不同的 Consumer。</li> </ol> 
-          </div>
-
-<h3 id="消费模式"><a href="#消费模式" class="headerlink" title="消费模式"></a>消费模式</h3><p>作为一种 broker，消息队列用于接收和广播数据，一般分为以下两种消费模式</p>
+<p>这三个需求可以共用一种中间件。选型时先看路由、重放和事务的要求，再按实际消息大小、副本数、确认方式和批量参数压测吞吐量和延迟。</p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>RabbitMQ（AMQP 0-9-1 普通队列）</th>
+<th>Kafka</th>
+<th>RocketMQ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>消息去向</td>
+<td>Exchange 按绑定规则路由到队列</td>
+<td>Topic 下的 Partition</td>
+<td>Topic 下的 MessageQueue</td>
+</tr>
+<tr>
+<td>顺序</td>
+<td>需要按序处理时要考虑并发消费和重投</td>
+<td>分区内有序</td>
+<td>顺序消息按消息组保序</td>
+</tr>
+<tr>
+<td>进度</td>
+<td>消费者确认单次投递</td>
+<td>消费者组按分区提交位点</td>
+<td>普通消息按消费组维护进度</td>
+</tr>
+<tr>
+<td>重放</td>
+<td>已确认的消息通常已从队列移除</td>
+<td>可在保留范围内重置位点</td>
+<td>可在保留范围内重置消费进度</td>
+</tr>
+</tbody></table>
+<h2 id="消息分发与消费进度"><a href="#消息分发与消费进度" class="headerlink" title="消息分发与消费进度"></a>消息分发与消费进度</h2><p>以一条 <code>order.paid</code> 消息为例，生产者把订单号、金额等业务数据发给 broker。通知服务和报表系统都要收到这条消息，而通知服务的三个实例只需其中一个发短信。</p>
 <ul>
-<li>集群消费，一个消费者组共同能一个主题的多个队列，一个队列只会被一个消费者消费，默认情况下就是集群消费。若某个消费者挂掉，组内其他消费者会接替挂掉的消费者继续消费</li>
-<li>广播消费，会给消费者组中的每一个消费者继续消费</li>
+<li><strong>不同业务各收一份</strong>。用 RabbitMQ 时，把两个队列绑定到同一个交换机。用 Kafka 时，让两个消费者组订阅同一个 Topic。</li>
+<li><strong>同一业务分摊任务</strong>。三个通知实例可以竞争消费同一个 RabbitMQ 队列，也可以在同一个 Kafka 消费者组里分配分区。</li>
+<li><strong>记录消费进度</strong>。Kafka 的 offset 标识分区内的位置。即使两个分区里都有 offset 为 10 的记录，它们也可以是完全不同的消息。</li>
+<li><strong>集群消费与广播消费</strong>。通知服务从三个实例扩到五个，发送同一条短信仍只需一个实例处理，刷新本地缓存则要让五个实例全部收到。重试可能造成额外投递，业务端仍需考虑幂等。</li>
 </ul>
-<h2 id="Rabbit-MQ"><a href="#Rabbit-MQ" class="headerlink" title="Rabbit MQ"></a>Rabbit MQ</h2><h3 id="消息的生命周期"><a href="#消息的生命周期" class="headerlink" title="消息的生命周期"></a>消息的生命周期</h3><ol>
-<li>创建一个消息队列时有以下可选属性<ul>
-<li><code>durable</code> 持久化，布尔值，true Rabbit MQ 服务器重启后是否存在</li>
-<li><code>exclusive</code> 非排他，布尔值，true 时只能被创建它的连接使用</li>
-<li><code>autoDelete</code> 自动删除，布尔值，true 则当最后一个消费者取消订阅时自动删除</li>
-</ul>
-</li>
-<li>如果需要在多个 worker 中进行分布式消费。 work queues (工作队列)的主要思想是, 避免任务密集任务等待，而是直接发送。在默认情况下，Rabbit MQ 会轮询分发信息到不同的队列中。</li>
-</ol>
-<h4 id="消息确认"><a href="#消息确认" class="headerlink" title="消息确认"></a>消息确认</h4><p>若消费者开始一个时间很长的任务，并且在完成前就异常终止了，但 rabbit mq 默认情况下在发送完信息就删除了，从而导致无法回滚。因此需要一个确认机制来保证消息有结果。</p>
-<p>Rabbit MQ 主要提供了两种消息确认模式</p>
+<h2 id="RabbitMQ"><a href="#RabbitMQ" class="headerlink" title="RabbitMQ"></a>RabbitMQ</h2><h3 id="消息的生命周期"><a href="#消息的生命周期" class="headerlink" title="消息的生命周期"></a>消息的生命周期</h3><p>以发送短信为例，先声明通知队列，再把队列绑定到交换机。生产者把消息发给交换机，交换机决定消息进入哪些队列。三个 worker 同时监听通知队列，broker 会把任务分给可接收消息的消费者。</p>
+<p>声明队列时，<code>durable</code> 决定队列能否在重启后保留，<code>exclusive</code> 将队列限定给声明它的连接，<code>autoDelete</code> 用于在最后一个消费者离开后清理曾经有消费者的队列。各参数的抓包见 <a href="/2026/11/19/amqp/#%E5%A3%B0%E6%98%8E%E9%98%9F%E5%88%97">AMQP 的队列声明</a>。</p>
+<h3 id="消息确认"><a href="#消息确认" class="headerlink" title="消息确认"></a>消息确认</h3><p>生产者的发布确认回答“broker 收到了吗”，消费者确认回答“这次投递处理完了吗”。即使生产者收到了确认，短信也可能还没发出去。</p>
 <ul>
-<li>自动确认。模式为 <code>autoAck = true</code>。当消费者成功接收到一条消息后（或者说是 Rabbit MQ 将消息发送到消费者的 TCP 套接字后），Rabbit MQ 会立即在内部将这条消息标记为已投递并立即删除。该方法吞吐量高，但风险极高，适合在对消息丢失不敏感，且处理速度非常快的场景。</li>
-<li>手动确认。模式为 <code>autoAck = false</code>。当消费者接收到并成功处理完一条消息后，它必须显式向 Rabbit MQ 服务器发送一条确认指令。这样就可以保证其安全可靠了。</li>
+<li><strong>自动确认</strong>（<code>autoAck = true</code>）下，broker 发出消息就视为已投递。此后 worker 退出，尚未完成的工作可能丢失。</li>
+<li><strong>手动确认</strong>（<code>autoAck = false</code>）下，worker 可以等处理成功后再确认。如果信道在确认前关闭，未确认的投递会重新入队。短信已发出但确认丢失时，要按业务 ID 去重。</li>
 </ul>
-<p>在手动确认的情况下，消费者可以向 Rabbit MQ 发送两种命令</p>
+<p>Java 客户端的两个常用方法如下。</p>
 <ol>
-<li>肯定确认 <code>channel.basicAck(deliveryTag, multiple)</code><br> <code>deliveryTag</code> 指消息的唯一标识 ID，在同一个 Channel 内单调递增；<code>multiple</code> 若为 true，则表示确认所有比当前 <code>deliveryTag</code> 小的消息，否则只确认这条消息。</li>
-<li>否定确认 <code>channel.basicNack(deliveryTag, multiple, requeue)</code><br> 若 <code>requeue</code> 为 true，Rabbit MQ 会将该消息重新放回队列，否则会直接丢弃该消息。</li>
+<li><code>channel.basicAck(deliveryTag, multiple)</code> 在当前信道确认投递。<code>multiple=true</code> 会一并确认编号小于或等于该值的所有未确认投递。</li>
+<li><code>channel.basicNack(deliveryTag, multiple, requeue)</code> 拒绝投递。<code>requeue=true</code> 时重新入队，否则按配置转入死信交换机或丢弃。一直失败的消息需要限制重试，避免反复占用消费者。</li>
 </ol>
-<h3 id="发布订阅机制"><a href="#发布订阅机制" class="headerlink" title="发布订阅机制"></a>发布订阅机制</h3><p>Spring AMQP 中，发布订阅的模型通常使用 Fanout Exchange (扇出交换机)实现。</p>
-<ul>
-<li>在配置类中，除了声明队列外，还需要声明 Fanout Exchange。</li>
-<li>在发送信息时，发送的对象就变了，生产者直接向路由发送信息。 </li>
-<li>消费者没有变化。</li>
-</ul>
-<p><strong>匿名队列</strong>可以实现处理临时信息的功能, 可灵活实现扩容机制, 其核心实现特点:</p>
-<ul>
-<li>Exchange 和队列绑定时, 绑定键使用方法名, 而非队列名</li>
-<li>创建队列时的 Bean 是唯一的, 但绑定使用的方法不唯一</li>
-<li>使用时, 引用的是队列 Bean, 而非固定的队列名称</li>
-</ul>
-<h3 id="路由"><a href="#路由" class="headerlink" title="路由"></a>路由</h3><p>可以发现，目前的路由都是通过不同的种类的 Exchange 实现。Rabbit MQ 提供了多种 Exchange 类型，每种都有不同的路由机制和适应场景</p>
+<h3 id="发布订阅机制"><a href="#发布订阅机制" class="headerlink" title="发布订阅机制"></a>发布订阅机制</h3><p>在 Spring AMQP 中声明一个 <code>FanoutExchange</code>，把短信队列和站内信队列分别绑定到它。生产者只发布一次，两边就各收到一份。给短信队列再加一个 worker，只会分摊短信任务。</p>
+<p>如果每个在线实例都要接收通知，可以为每个实例声明一个 <code>AnonymousQueue</code>，通过队列 Bean 建立绑定，不必在配置中写死队列名。实例离线后仍需处理的业务，要单独考虑队列和消息的持久化。</p>
+<h3 id="路由"><a href="#路由" class="headerlink" title="路由"></a>路由</h3><p>假设路由键是 <code>order.paid.cn</code>，选哪种交换机取决于订阅条件。</p>
 <table>
 <thead>
 <tr>
 <th>Exchange 类型</th>
-<th>路由机制</th>
-<th>绑定方式</th>
-<th>性能</th>
-<th>适用场景</th>
+<th>匹配规则</th>
+<th>例子</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Direct 直连交换机</td>
-<td>精确匹配</td>
-<td>队列绑定指定路由键</td>
-<td>高</td>
-<td>点对点的任务分发</td>
+<td>Direct</td>
+<td>路由键完全相等</td>
+<td>只接收 <code>order.paid.cn</code></td>
 </tr>
 <tr>
-<td>Fanout 扇出交换机</td>
-<td>广播到所有队列</td>
-<td>不需要路由键</td>
-<td>高</td>
-<td>发布订阅，广播通知</td>
+<td>Fanout</td>
+<td>忽略路由键</td>
+<td>所有绑定的队列都收到</td>
 </tr>
 <tr>
-<td>Topic 主题交换机</td>
-<td>模式匹配路由键</td>
-<td>支持通配符</td>
-<td>中</td>
-<td>灵活路由、消息分类</td>
+<td>Topic</td>
+<td>按点分段匹配，<code>*</code> 匹配一段，<code>#</code> 匹配零到多段</td>
+<td><code>order.paid.*</code> 匹配各地区的支付事件</td>
 </tr>
 <tr>
-<td>Headers 头交换机</td>
-<td>消息头匹配</td>
-<td>基于 header 属性</td>
-<td>低</td>
-<td>复杂条件路由</td>
+<td>Headers</td>
+<td>匹配消息头</td>
+<td>按地区、渠道等属性筛选</td>
 </tr>
 </tbody></table>
+<p>想看绑定键如何传给 broker，可以对照 <a href="/2026/11/19/amqp/#%E8%B7%AF%E7%94%B1%E7%BB%91%E5%AE%9A">AMQP 路由绑定的抓包</a>。消息进入 broker 后如何找到目标队列，见 <a href="/2026/12/02/rabbitMQ/#%E8%B7%AF%E7%94%B1">RabbitMQ 内部的路由过程</a>。</p>
 <h2 id="Kafka"><a href="#Kafka" class="headerlink" title="Kafka"></a>Kafka</h2><div class="note note-danger">
             <p>OPPO 后端工程师 - 实习, 二面</p> 
           </div>
 
-<h3 id="结构"><a href="#结构" class="headerlink" title="结构"></a>结构</h3><p>在 Kafka 中，同一个消息通常存在同一个 <strong>topic</strong> 下，而一个 topic 下分有多个 <strong>partition</strong> (分区)。每一个分区是一个线性增长的不可变的提交日志。消息存储到分区后即不可变更。Kafka 会为每一个消息提供一个偏移量，以记录每条消息的位置。</p>
-<p>每一条消息都是一个键值对，若键为空，则 Kafka 会以轮询的方式放到每一个分区中；若键不为空，则 Kafka 会将消息放到符合条件的分区中（根据键的哈希值选择分区）。</p>
-<p>可以通过设置 <code>replication-factor</code> 的数量，来指定一个分区的副本数量。这样，一旦主分区宕机，备份也可以立刻顶上，以实现高可用。</p>
-<h3 id="消费模型"><a href="#消费模型" class="headerlink" title="消费模型"></a>消费模型</h3><p>一个分区中的数据不能被一个消费者组中的多个消费者同时消费。通过合理分配消费者和消费者组，可以实现发布订阅模式和点对点模式。</p>
-<p>同一个生产者发送到同一分区的消息，先发送的 offset 肯定比后发送的 offset 小。同一个生产者发送到不同分区内的消息，其消息顺序无法保证。同理，对于消费者，Kafka 也只能保证分区内的消息顺序。</p>
-<h3 id="消息传递语义"><a href="#消息传递语义" class="headerlink" title="消息传递语义"></a>消息传递语义</h3><p>Kafka 提供了三种消息传递语义</p>
+<h3 id="分区、副本与消费组"><a href="#分区、副本与消费组" class="headerlink" title="分区、副本与消费组"></a>分区、副本与消费组</h3><p>订单事件写入一个 Topic，Topic 按分区追加记录。要让同一订单的创建、支付、取消事件保持先后关系，可以把订单号作为 key，让分区数和分区规则保持稳定，并按分区顺序处理。分区之间没有全局顺序。</p>
+<p>每个分区还可以配置多个副本。生产者向 leader 写入，其他副本从 leader 复制数据。分区解决了并行处理问题，副本用于故障恢复。</p>
 <ul>
-<li>最多一次：消息可能会丢失，永远不重复发送</li>
-<li>最少一次：消息不会丢失，但可能会重复</li>
-<li>精确一次：保证消息被传递到服务端且在服务端不重复</li>
+<li><strong>消费模型</strong>：报表组和通知组可以独立消费同一份日志。假设有 6 个分区，报表组有 3 个消费者，均匀分配时每个消费者负责 2 个分区。继续增加到 8 个消费者，在普通消费者组的分区分配模式下，至少有 2 个消费者拿不到分区。</li>
+<li><strong>消息传递语义</strong>：假设已经读到一笔订单，报表服务可能在更新统计值和提交消费位点之间宕机。恢复后会漏算还是重复计算，取决于这两步的顺序。三种语义和故障时序统一放在 <a href="/2026/12/19/kafka/#%E6%B6%88%E6%81%AF%E6%8A%95%E9%80%92%E8%AF%AD%E4%B9%89">Kafka 的消息投递语义</a> 中。</li>
 </ul>
-<p>在最多一次的情况下，消费者先提交消费位置，再读取消息，即使读取失败，下次读取的偏移量也不一样了；在最少一次的情况下，消费者先读取消息，再提交消费位置，若读取或提交失败，则再次读取一样的数据。</p>
-<h3 id="发送与消费流程"><a href="#发送与消费流程" class="headerlink" title="发送与消费流程"></a>发送与消费流程</h3><p>在通过 <code>send()</code> 方法异步发送时，生产者处会为每一个分区建立一个缓存，用于存放消息。若消息已发送到缓冲区则返回结果。而后台的线程则将缓冲区的消息发送给服务端。若需要实现同步发送，则需要接收 send 方法返回 <code>Future&lt;RecordMetadata&gt;</code> 数据并调用 <code>get()</code> 方法。</p>
-<p>设置 <code>linger.ms</code> (发送等待时间，单位为毫秒)，<code>batch.size</code> (发送单批的字节大小) 来实现批量发送。当二者满足任一条件时则会发送。</p>
-<p>设置 <code>acks</code> 为 <code>all</code> 则说明每一条消息都需要所有副本确认，为 0 则说明不需要确认，为 1 则需要 leader 确认。</p>
-<p>要实现精确一次语义，需要设置 <code>enable.idempotence</code> 参数值为 true，且 <code>acks</code> 为 <code>all</code>。</p>
-<h3 id="事务"><a href="#事务" class="headerlink" title="事务"></a>事务</h3><p>Kafka 默认的 <code>isolation.level</code>，即隔离级别为读未提交。这可能会导致读到未提交的事务消息。需要自己设置隔离级别为 <code>read_committed</code> 以避免此问题。</p>
-<h3 id="为什么吞吐量高"><a href="#为什么吞吐量高" class="headerlink" title="为什么吞吐量高"></a>为什么吞吐量高</h3><p>结合以上的用法, 我们可以推测出 Kafka 高吞吐量的原因.</p>
+<h3 id="发送与消费流程"><a href="#发送与消费流程" class="headerlink" title="发送与消费流程"></a>发送与消费流程</h3><p>生产者调用 <code>send()</code> 后，记录通常先进入本地缓冲区。要等待这条消息的发送结果，可以对返回的 <code>Future&lt;RecordMetadata&gt;</code> 调用 <code>get()</code>。逐条等待会限制并发，批量写入时也可以用回调处理结果。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>batch.size</code>、<code>linger.ms</code></td>
+<td>控制同一分区的批次大小和等待时间。合批能减少请求次数，代价是低流量时可能多等一会儿</td>
+</tr>
+<tr>
+<td><code>acks</code></td>
+<td><code>0</code> 不等待确认，<code>1</code> 等 leader 确认，<code>all</code> 等当前同步副本集合确认</td>
+</tr>
+<tr>
+<td><code>enable.idempotence</code></td>
+<td>处理生产者重试导致的重复写入，不能防止消费者重复执行数据库更新</td>
+</tr>
+</tbody></table>
+<p>批量压缩、页缓存和顺序写入如何影响吞吐量，见 <a href="/2026/12/19/kafka/#%E6%95%88%E7%8E%87">Kafka 的读写效率</a>。</p>
+<ul>
+<li><strong>事务</strong>：如果报表服务读入订单，再把汇总结果写回 Kafka，可以把输出记录和消费位点放进同一事务，下游用 <code>read_committed</code> 读取已提交的结果。若汇总结果写入 MySQL，还要在数据库侧安排去重，例如把订单事件 ID 的唯一约束和报表更新放在同一数据库事务中。</li>
+</ul>
+<h2 id="RocketMQ"><a href="#RocketMQ" class="headerlink" title="RocketMQ"></a>RocketMQ</h2><blockquote>
+<p>我还没在项目里使用过 RocketMQ，这一节主要整理它的工作流程和事务消息机制。</p>
+</blockquote>
+<h3 id="工作流程"><a href="#工作流程" class="headerlink" title="工作流程"></a>工作流程</h3><p>先看生产者和消费者如何找到同一个 broker。</p>
 <ol>
-<li>每次都先放缓存再刷盘, 避免了直接写入磁盘的开销.</li>
-<li>每个分区的消费者数量不能超过分区数, 且一个分区中的数据不能被多个消费者同时消费, 否则会导致消息积压.</li>
-<li>可以设置批量发送, 进一步提高吞吐量.</li>
+<li>broker 向 NameServer 注册自己负责的 Topic 和队列等路由信息，并定期更新。</li>
+<li>生产者从 NameServer 查询路由，选择一个队列，把消息发给对应的 broker。</li>
+<li>消费者根据订阅关系取得路由信息，从 broker 获取消息。NameServer 不转发消息正文。</li>
 </ol>
-<h2 id="Rocket-MQ"><a href="#Rocket-MQ" class="headerlink" title="Rocket MQ"></a>Rocket MQ</h2><div class="note note-info">
-            <p>由于本人其实没用过 Rocket MQ, 因此这里主要是借 Rocket MQ 来归纳一下消息队列的相关概念.</p> 
-          </div>
-
 <h3 id="消息可用性保证"><a href="#消息可用性保证" class="headerlink" title="消息可用性保证"></a>消息可用性保证</h3><p>消息可能在生产、存储、消费三个阶段丢失：</p>
 <ul>
-<li><strong>生产阶段</strong>：通过同步发送 + 确认机制保证，发送失败则重试</li>
-<li><strong>存储阶段</strong>：采用同步刷盘持久化到 CommitLog，配合主从架构实现高可用</li>
-<li><strong>消费阶段</strong>：业务逻辑执行完成后再发送确认，避免提前确认导致消息丢失</li>
+<li><p><strong>生产阶段</strong>：通过同步发送 + 确认机制保证，发送失败则重试</p>
+</li>
+<li><p><strong>存储阶段</strong>：采用同步刷盘持久化到 CommitLog，配合主从架构实现高可用</p>
+</li>
+<li><p><strong>消费阶段</strong>：业务逻辑执行完成后再发送确认，避免提前确认导致消息丢失</p>
+</li>
+<li><p><strong>消息幂等与去重</strong>：例如库存服务已经扣减了库存，发回确认之前进程退出，重新投递就可能导致重复扣减。可以给每次扣减分配稳定的业务 ID，把去重记录和库存更新放进同一个本地事务。重试时沿用原来的 ID。</p>
+</li>
 </ul>
-<h3 id="消息幂等与去重"><a href="#消息幂等与去重" class="headerlink" title="消息幂等与去重"></a>消息幂等与去重</h3><p>Rocket MQ 能保证消息一定能投递，且不丢失，但无法保证消息不重复消费。但不能保证幂等性。因此在业务端需要做好去重功能，如生成全局唯一 id 等。</p>
-<h3 id="消息过滤"><a href="#消息过滤" class="headerlink" title="消息过滤"></a>消息过滤</h3><p>常用的消息过滤有三种：根据 Tag 过滤、使用 SQL 表达式过滤和使用 Filter Server 过滤。</p>
+<h3 id="消息过滤"><a href="#消息过滤" class="headerlink" title="消息过滤"></a>消息过滤</h3><p>下面用两种方式过滤消息：按 Tag 订阅，或者用 SQL 表达式匹配消息属性。</p>
 <p>使用 Tag 过滤是更常见的方法，用起来高效简单</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">DefaultMQPushConsumer</span> <span class="hljs-variable">consumer</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">DefaultMQPushConsumer</span>(<span class="hljs-string">&quot;CID_EXAMPLE&quot;</span>);<br>consumer.subscribe(<span class="hljs-string">&quot;TOPIC&quot;</span>, <span class="hljs-string">&quot;TAGA || TAGB || TAGC&quot;</span>);<br></code></pre></td></tr></table></figure>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">DefaultMQPushConsumer</span> <span class="hljs-variable">consumer</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">DefaultMQPushConsumer</span>(<span class="hljs-string">&quot;CID_EXAMPLE&quot;</span>);<br>consumer.subscribe(<span class="hljs-string">&quot;TOPIC&quot;</span>, <span class="hljs-string">&quot;TAGA || TAGB || TAGC&quot;</span>);<br></code></pre></td></tr></table></figure>
 
 <p>而 SQL 表达式则更加灵活</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">DefaultMQPushConsumer</span> <span class="hljs-variable">consumer</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">DefaultMQPushConsumer</span>(<span class="hljs-string">&quot;please_rename_unique_group_name_4&quot;</span>);<br><span class="hljs-comment">// 只有订阅的消息有这个属性a, a &gt;=0 and a &lt;= 3</span><br>consumer.subscribe(<span class="hljs-string">&quot;TopicTest&quot;</span>, MessageSelector.bySql(<span class="hljs-string">&quot;a between 0 and 3&quot;</span>));<br>consumer.registerMessageListener(<span class="hljs-keyword">new</span> <span class="hljs-title class_">MessageListenerConcurrently</span>() &#123;<br>   <span class="hljs-meta">@Override</span><br>   <span class="hljs-keyword">public</span> ConsumeConcurrentlyStatus <span class="hljs-title function_">consumeMessage</span><span class="hljs-params">(List&lt;MessageExt&gt; msgs, ConsumeConcurrentlyContext context)</span> &#123;<br>       <span class="hljs-keyword">return</span> ConsumeConcurrentlyStatus.CONSUME_SUCCESS;<br>   &#125;<br>&#125;);<br>consumer.start();<br></code></pre></td></tr></table></figure>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-type">DefaultMQPushConsumer</span> <span class="hljs-variable">consumer</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">DefaultMQPushConsumer</span>(<span class="hljs-string">&quot;please_rename_unique_group_name_4&quot;</span>);<br><span class="hljs-comment">// 只有订阅的消息有这个属性a, a &gt;=0 and a &lt;= 3</span><br>consumer.subscribe(<span class="hljs-string">&quot;TopicTest&quot;</span>, MessageSelector.bySql(<span class="hljs-string">&quot;a between 0 and 3&quot;</span>));<br>consumer.registerMessageListener(<span class="hljs-keyword">new</span> <span class="hljs-title class_">MessageListenerConcurrently</span>() &#123;<br>   <span class="hljs-meta">@Override</span><br>   <span class="hljs-keyword">public</span> ConsumeConcurrentlyStatus <span class="hljs-title function_">consumeMessage</span><span class="hljs-params">(List&lt;MessageExt&gt; msgs, ConsumeConcurrentlyContext context)</span> &#123;<br>       <span class="hljs-keyword">return</span> ConsumeConcurrentlyStatus.CONSUME_SUCCESS;<br>   &#125;<br>&#125;);<br>consumer.start();<br></code></pre></td></tr></table></figure>
 
-<h3 id="分布式消息事务和半消息"><a href="#分布式消息事务和半消息" class="headerlink" title="分布式消息事务和半消息"></a>分布式消息事务和半消息</h3><p><strong>半消息</strong>指暂时还不能被消费者消费的信息，生产者成功发送到 broker 的消息，此消息被标记为”暂不可投递“的状态，只有等生产端执行完本地事务并经过二次确认后，消费者才能消费此条消息。</p>
-<p>依赖半消息，就可以实现分布式消息事务，其中的关键在于二次确认和消息回查。</p>
+<h3 id="分布式消息事务和半消息"><a href="#分布式消息事务和半消息" class="headerlink" title="分布式消息事务和半消息"></a>分布式消息事务和半消息</h3><p>订单服务准备落库时，库存服务还不能扣库存。用 <a target="_blank" rel="noopener" href="https://rocketmq.apache.org/docs/featureBehavior/04transactionmessage/">RocketMQ 事务消息</a> 可以先把消息交给 broker，等订单事务有了结果再决定是否投递。</p>
 <ol>
-<li>生产者发送半消息，并执行本地事务<ol>
-<li>生产者向 MQ Server 发送一条半消息。MQ 收到后，将其持久化存储，但不会将其投递到目标 Topic 中。MQ 返回 ACK 相应给生产者。</li>
-<li>生产者收到半消息发送成功相应后，开始执行本地数据库事务。本地事务执行完成后，生产者会向 MQ 发送提交会回滚指令。</li>
+<li>生产者先发一条<strong>半消息</strong>。broker 保存消息并返回确认，此时消费者还看不到它。</li>
+<li>收到确认后，生产者执行本地事务，写入订单和可供回查的事务状态。</li>
+<li>订单提交后，生产者通知 broker 提交消息，库存服务才能消费。订单回滚时，则通知 broker 回滚消息。</li>
 </ol>
-</li>
-<li>若生产者在执行完本地事务后，发送指令前，发生了宕机合伙网络异常，此时的半消息就处于未知状态。Rocket MQ 引入了<strong>事务回查</strong>机制。MQ 会定期扫描所有处于“半消息”状态且超时未确认的消息。对于每条需要回查的消息，MQ 会回调消息中指定的生产者应用程序的一个接口。生产者会对该消息检查本地事务的执行结果，并发送提交或回调指令。</li>
-</ol>
+<p>如果订单已经落库，生产者却在发出二次确认前宕机，broker 会向生产者发起<strong>事务回查</strong>。生产者按业务 ID 查询持久化的事务状态，返回提交、回滚或暂时未知。回查时不需要重新创建订单。</p>
+<p>这套机制解决的是订单落库与消息发布的一致性。库存服务仍需处理消费失败和重复投递。另一种方案见 <a href="/2025/11/08/distributed/#%E6%9C%AC%E5%9C%B0%E6%B6%88%E6%81%AF%E8%A1%A8">本地消息表</a>。</p>
 <h3 id="死信队列"><a href="#死信队列" class="headerlink" title="死信队列"></a>死信队列</h3><p><img src="rocketmq-20240726163831.png" srcset="/img/loading.gif" lazyload alt="死信队列的触发机制"></p>
 <p>若消费者在处理消息时发生异常，且达到了最大重试次数，这条消息就成了<strong>死信</strong>。当消费失败的原因排查并解决后，就可以重发这条死信消息，让消费者重新消费；如果暂时无法处理，可以将死信进行保存或直接丢弃。</p>
-<h3 id="工作流程"><a href="#工作流程" class="headerlink" title="工作流程"></a>工作流程</h3><p>Rocket MQ 作为一个分布式消息队列，兼具消息队列和分布式系统的功能。作为消息队列，它只是一个队列，对应生产者、broker、消费者；作为分布式系统，它就有服务端、客户端、注册中心，对应 broker、生产&#x2F;消费者、NameServer。</p>
-<ol>
-<li>broker 在启动时去向所有的 NameServer 注册，并保持长连接，每 30s 发一次心跳</li>
-<li>生产者在发送信息时从 NameServer 中获取 broker 服务器地址，按照负载均衡算法选择一台服务器发送</li>
-<li>消费者在接收信息时从 NameServer 中获取 broker 地址，然后通过 Push 或 Pull 模式消费消息</li>
-</ol>
-<h3 id="文件读写"><a href="#文件读写" class="headerlink" title="文件读写"></a>文件读写</h3><p>MQ 对文件读写有很高的速度要求。因此对文件读写的机制也和一般程序不同。</p>
-<p>Rocket MQ 中 Consume Queue 存储的数据较少，并且是顺序读取，因此在 page cache 的预读取作用下，Consume Queue 文件的读性能几乎接近读内存，即使在有消息堆积的情况下也不会影响性能。而对于 Commit log 中存储的文件，当消费者根据 Consume Queue 的索引去拉取消息内容时，会访问 Commit Log 中的不同位置。这种访问模式在逻辑上是随机的。然而，由于消息在 Commit Log 中是顺序写入的，其在物理磁盘上的分布相对连续，加之 OS 的 PageCache 和 SSD 硬盘的高 IOPS，使得这种读取模式的性能依然很高，其影响远没有在机械硬盘上传统随机读写那样严重。</p>
-<p>此外，Rocket MQ 主要通过 <code>MappedByteBuffer</code> 对文件进行读写操作。其中，利用了 <code>mmap</code> 系统调用，将磁盘文件直接映射到进程的虚拟内存地址空间。这样，应用程序对这段内存的读写操作，就由操作系统在后台自动转换为对文件的读写，从而避免了使用传统 <code>read</code>&#x2F;<code>write</code> 系统调用引发的用户态和内核态间的数据拷贝，极大提高了文件效率.</p>
-<p>此外, 由于没有更改机制, 因此相比关系型数据库, 也就不需要先写 undo log 了, 因此此处消息队列本质上是在写 redo log.</p>
+<h3 id="文件读写"><a href="#文件读写" class="headerlink" title="文件读写"></a>文件读写</h3><p>一条订单消息写入 broker 后，消息正文追加到 CommitLog，ConsumeQueue 记录对应队列中各条消息的位置。消费者要读某个逻辑位点时，先查 ConsumeQueue，再按查到的物理位置读取 CommitLog。</p>
+<p>这也解释了为什么顺序消费不一定等于顺序读盘。多个队列的消息交错写入 CommitLog，读同一队列时可能需要跳到不同位置。ConsumeQueue 的索引项小，便于预读。底层文件可以通过 <code>MappedByteBuffer</code> 映射到虚拟地址空间，访问性能仍然受页缓存命中率和磁盘读写能力影响。</p>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://rabbitmq.org.cn/tutorials">RabbitMQ 中文教程</a></li>
+<li><a target="_blank" rel="noopener" href="https://javabetter.cn/sidebar/sanfene/rocketmq.html">JavaBetter · RocketMQ</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1h94y1Q7Xg">哔哩哔哩 · 消息队列视频</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rabbitmq.com/docs/confirms">RabbitMQ 的确认机制</a></li>
+<li><a target="_blank" rel="noopener" href="https://kafka.apache.org/41/configuration/producer-configs/">Kafka 生产者参数</a></li>
+<li><a target="_blank" rel="noopener" href="https://rocketmq.apache.org/docs/featureBehavior/04transactionmessage/">RocketMQ 事务消息</a></li>
+<li><a target="_blank" rel="noopener" href="https://rocketmq.apache.org/docs/featureBehavior/11messagestorepolicy/">RocketMQ 的消息存储和清理</a></li>
+</ul>
 
                 
               </div>
@@ -680,7 +639,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/" class="category-chain-item">消息队列</a>
   
   
 
@@ -695,11 +654,13 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/java/" class="print-no-link">#java</a>
+        <a href="../../../../tags/AMQP/" class="print-no-link">#AMQP</a>
       
-        <a href="../../../../tags/spring/" class="print-no-link">#spring</a>
+        <a href="../../../../tags/RabbitMQ/" class="print-no-link">#RabbitMQ</a>
       
-        <a href="../../../../tags/MQ/" class="print-no-link">#MQ</a>
+        <a href="../../../../tags/%E4%BA%8B%E5%8A%A1/" class="print-no-link">#事务</a>
+      
+        <a href="../../../../tags/Kafka/" class="print-no-link">#Kafka</a>
       
     </div>
   
@@ -711,7 +672,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>MQ 的使用</div>
+      <div>消息队列 - RabbitMQ、Kafka 与 RocketMQ</div>
       <div>https://tech.ivanclf.com/2025/11/19/mq/</div>
     </div>
     <div class="license-meta">
@@ -756,9 +717,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../../12/09/deepseek-param/" title="deepseek 调参">
+                      <a href="../../../12/09/deepseek-param/" title="在 Ollama 中调整 DeepSeek 参数">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">deepseek 调参</span>
+                        <span class="hidden-mobile">在 Ollama 中调整 DeepSeek 参数</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -766,8 +727,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../17/internet-2/" title="计算机网络应用">
-                        <span class="hidden-mobile">计算机网络应用</span>
+                      <a href="../../../../2025/11/17/internet-2/" title="HTTP、身份认证与 Web 安全">
+                        <span class="hidden-mobile">HTTP、身份认证与 Web 安全</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

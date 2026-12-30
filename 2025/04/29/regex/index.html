@@ -19,17 +19,19 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="引用参考资料 语法普通字符   字符 描述    [aeiou] 匹配[ ]中的所有字符   [^aeiou] 匹配除[ ]中的所有字符   [A-Z] [A-Z]表示一个区间，匹配所有大写字母   \w 匹配字母、数字、下划线，等价于[A-Za-z0-9_]   \d 匹配阿拉伯数字，等价于[0-9]   非打印字符   字符 描述    \cx 由x指明的控制字符。如\cM匹配一个 Contr">
+    <meta name="description" content="语法普通字符   字符 描述    [aeiou] 匹配[ ]中的所有字符   [^aeiou] 匹配除[ ]中的所有字符   [A-Z] [A-Z]表示一个区间，匹配所有大写字母   \w 匹配字母、数字、下划线，等价于[A-Za-z0-9_]   \d 匹配阿拉伯数字，等价于[0-9]   非打印字符   字符 描述    \cx 由x指明的控制字符。如\cM匹配一个 Control-M 或回">
 <meta property="og:type" content="article">
 <meta property="og:title" content="正则表达式的用法">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/04/29/regex/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="引用参考资料 语法普通字符   字符 描述    [aeiou] 匹配[ ]中的所有字符   [^aeiou] 匹配除[ ]中的所有字符   [A-Z] [A-Z]表示一个区间，匹配所有大写字母   \w 匹配字母、数字、下划线，等价于[A-Za-z0-9_]   \d 匹配阿拉伯数字，等价于[0-9]   非打印字符   字符 描述    \cx 由x指明的控制字符。如\cM匹配一个 Contr">
+<meta property="og:description" content="语法普通字符   字符 描述    [aeiou] 匹配[ ]中的所有字符   [^aeiou] 匹配除[ ]中的所有字符   [A-Z] [A-Z]表示一个区间，匹配所有大写字母   \w 匹配字母、数字、下划线，等价于[A-Za-z0-9_]   \d 匹配阿拉伯数字，等价于[0-9]   非打印字符   字符 描述    \cx 由x指明的控制字符。如\cM匹配一个 Control-M 或回">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2025-04-29T07:23:59.000Z">
-<meta property="article:modified_time" content="2025-11-18T02:24:43.278Z">
+<meta property="article:modified_time" content="2026-12-30T13:41:35.443Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="碎片知识">
+<meta property="article:tag" content="速查">
+<meta property="article:tag" content="正则表达式">
+<meta property="article:tag" content="JavaScript">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -420,8 +422,7 @@
             
               <div class="markdown-body">
                 
-                <h2 id="引用"><a href="#引用" class="headerlink" title="引用"></a>引用</h2><p><a target="_blank" rel="noopener" href="https://www.runoob.com/regexp/regexp-tutorial.html">参考资料</a></p>
-<h2 id="语法"><a href="#语法" class="headerlink" title="语法"></a>语法</h2><h3 id="普通字符"><a href="#普通字符" class="headerlink" title="普通字符"></a>普通字符</h3><table>
+                <h2 id="语法"><a href="#语法" class="headerlink" title="语法"></a>语法</h2><h3 id="普通字符"><a href="#普通字符" class="headerlink" title="普通字符"></a>普通字符</h3><table>
 <thead>
 <tr>
 <th>字符</th>
@@ -565,7 +566,9 @@
 <td>匹配确定的n次</td>
 </tr>
 </tbody></table>
-<h3 id="贪婪与非贪婪量词"><a href="#贪婪与非贪婪量词" class="headerlink" title="贪婪与非贪婪量词"></a>贪婪与非贪婪量词</h3><p>默认情况下，量词(<code>*</code> <code>+</code> <code>?</code> <code>&#123;&#125;</code>)会尽可能匹配多个字符（贪婪的），量词后加?会使其尽可能少匹配（非贪婪的）。具体可见<a href="#%E8%B4%AA%E5%A9%AA%E4%B8%8E%E9%9D%9E%E8%B4%AA%E5%A9%AA%E9%87%8F%E8%AF%8D">这里</a></p>
+<ul>
+<li><strong>贪婪与非贪婪量词</strong>：默认情况下，量词(<code>*</code> <code>+</code> <code>?</code> <code>&#123;&#125;</code>)会尽可能匹配多个字符（贪婪的），量词后加?会使其尽可能少匹配（非贪婪的）。见<a href="#%E9%87%8D%E5%A4%8D%E6%AC%A1%E6%95%B0%E4%B8%8E%E5%8C%B9%E9%85%8D%E8%8C%83%E5%9B%B4">匹配示例</a></li>
+</ul>
 <h3 id="正向与负向检查"><a href="#正向与负向检查" class="headerlink" title="正向与负向检查"></a>正向与负向检查</h3><table>
 <thead>
 <tr>
@@ -627,16 +630,16 @@
 <td>扩展模式，忽略模式中的空白和注释，使正则表达式更易读</td>
 </tr>
 </tbody></table>
-<h3 id="示例"><a href="#示例" class="headerlink" title="示例"></a>示例</h3><p>匹配a某c</p>
+<h2 id="匹配示例"><a href="#匹配示例" class="headerlink" title="匹配示例"></a>匹配示例</h2><h3 id="字符与数字"><a href="#字符与数字" class="headerlink" title="字符与数字"></a>字符与数字</h3><p>匹配 <code>a</code> 和 <code>c</code> 中间有一个字符的字符串</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/a.<span class="hljs-property">c</span>/g<br></code></pre></td></tr></table></figure>
 
 <p>匹配一个正整数</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/[<span class="hljs-number">1</span>-<span class="hljs-number">9</span>][<span class="hljs-number">0</span>-<span class="hljs-number">9</span>]*/g<br></code></pre></td></tr></table></figure>
 
-<p>匹配一个两位数</p>
+<p>匹配一位或两位由 1 至 9 组成的数字</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/[<span class="hljs-number">1</span>-<span class="hljs-number">9</span>][<span class="hljs-number">1</span>-<span class="hljs-number">9</span>]?/g<br></code></pre></td></tr></table></figure>
 
-<p>匹配开头为<code>nig</code>的单词</p>
+<h3 id="位置和分组"><a href="#位置和分组" class="headerlink" title="位置和分组"></a>位置和分组</h3><p>匹配以 <code>nig</code> 开头的字符串</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/^nig/<br></code></pre></td></tr></table></figure>
 
 <p>匹配含有<code>ay</code>但不在结尾的单词</p>
@@ -645,23 +648,24 @@
 <p>查找重复的单词</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/\<span class="hljs-title function_">b</span>([a-z]+) \<span class="hljs-number">1</span>\b/igm<br></code></pre></td></tr></table></figure>
 
-<p>匹配后面跟着<code>95</code>或<code>98</code>的<code>Windows</code></p>
+<p>匹配后面没有紧跟 <code>95</code> 或 <code>98</code> 的 <code>Windows</code></p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/<span class="hljs-title class_">Windows</span>(?!<span class="hljs-number">95</span>|<span class="hljs-number">98</span>)/g<br></code></pre></td></tr></table></figure>
 
-<p>匹配一个邮箱</p>
+<h3 id="邮箱与-HTML-标记"><a href="#邮箱与-HTML-标记" class="headerlink" title="邮箱与 HTML 标记"></a>邮箱与 HTML 标记</h3><p>匹配邮箱地址</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/\b[\w.%+-]+@[\w.-]+\.[a-zA-Z]&#123;<span class="hljs-number">2</span>,<span class="hljs-number">6</span>&#125;\b/g<br></code></pre></td></tr></table></figure>
 
 <p>其中</p>
 <ul>
 <li><code>[\w.%+-]+</code> 匹配一个由字母、数字、下划线、<code>.</code>、<code>%</code>、<code>+</code>、<code>-</code>或<code>*</code>组成的字符串</li>
-<li><code>[a-zA-Z]&#123;2,6&#125;</code>至少由2-6个字符组成的字符串<br>匹配HTML标记</li>
+<li><code>[a-zA-Z]&#123;2,6&#125;</code>至少由2-6个字符组成的字符串</li>
 </ul>
+<p>匹配 HTML 标记</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/&lt;[a-zA-Z]+.*?&gt;([\s\S]*?)&lt;<span class="hljs-regexp">/[a-zA-Z]*?&gt;/g</span><br></code></pre></td></tr></table></figure>
 
-<p>匹配多于两个a的字符串</p>
+<h3 id="重复次数与匹配范围"><a href="#重复次数与匹配范围" class="headerlink" title="重复次数与匹配范围"></a>重复次数与匹配范围</h3><p>匹配以至少两个 <code>a</code> 开头的字符串</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/^a&#123;<span class="hljs-number">2</span>,&#125;/<br></code></pre></td></tr></table></figure>
 
-<p>贪婪与非贪婪的区别<br>对于同一个字符串 <code>&lt;h1&gt; 正则表达式的用法 &lt;/h1&gt;</code>，一般情况下的匹配</p>
+<p>量词默认尽可能多地匹配字符。下面用 <code>&lt;h1&gt; 正则表达式的用法 &lt;/h1&gt;</code> 对比贪婪与非贪婪匹配。</p>
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/<span class="language-xml">&lt;.*&gt;/s</span><br></code></pre></td></tr></table></figure>
 
 <p>会匹配整个字符串的内容（整个字符串都符合），但在非贪婪下的匹配</p>
@@ -671,6 +675,9 @@
 <figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs js">/<span class="language-xml">&lt;\w+?&gt;/s</span><br></code></pre></td></tr></table></figure>
 
 <p>只匹配到<code>&lt;h1&gt;</code></p>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://www.runoob.com/regexp/regexp-tutorial.html">菜鸟教程 · 正则表达式</a></li>
+</ul>
 
                 
               </div>
@@ -679,11 +686,36 @@
             <div>
               <div class="post-metas my-3">
   
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="../../../../categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5%E4%B8%8E%E5%B7%A5%E5%85%B7/" class="category-chain-item">工程实践与工具</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
   
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E7%A2%8E%E7%89%87%E7%9F%A5%E8%AF%86/" class="print-no-link">#碎片知识</a>
+        <a href="../../../../tags/%E9%80%9F%E6%9F%A5/" class="print-no-link">#速查</a>
+      
+        <a href="../../../../tags/%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F/" class="print-no-link">#正则表达式</a>
+      
+        <a href="../../../../tags/JavaScript/" class="print-no-link">#JavaScript</a>
       
     </div>
   
@@ -740,9 +772,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../../05/14/os/" title="进程和线程 - 现代操作系统">
+                      <a href="../../../../2025/05/14/os/" title="现代操作系统 - 进程、线程与调度">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">进程和线程 - 现代操作系统</span>
+                        <span class="hidden-mobile">现代操作系统 - 进程、线程与调度</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -750,8 +782,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../../03/14/vue3/" title="vue-3的使用">
-                        <span class="hidden-mobile">vue-3的使用</span>
+                      <a href="../../../03/14/vue3/" title="Vue 3 的模板语法、组件、路由与状态管理">
+                        <span class="hidden-mobile">Vue 3 的模板语法、组件、路由与状态管理</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

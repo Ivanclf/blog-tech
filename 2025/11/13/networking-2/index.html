@@ -21,7 +21,7 @@
   
     <meta name="description" content="数据链路层链路是一条无源的点到点的物理线路段。数据链路则是在链路上加上实现通信协议以控制数据传输的软件或硬件。 成帧数据链路层需要将一组比特位组成帧，以便帧和帧之间是可以识别的。 面向字符协议该协议将帧看作是由特定字符集组成的字符串。使用特殊的控制字符来界定帧的开始和结束，并管理通信过程。 面向字符协议采用了字节填充方式，添加 SYN、STX、ETX 等 8bit 控制字符。 一个典型的帧结构如下">
 <meta property="og:type" content="article">
-<meta property="og:title" content="计算机通信与网络 - 2">
+<meta property="og:title" content="计算机网络 - 数据链路、IP 寻址与路由">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/11/13/networking-2/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
 <meta property="og:description" content="数据链路层链路是一条无源的点到点的物理线路段。数据链路则是在链路上加上实现通信协议以控制数据传输的软件或硬件。 成帧数据链路层需要将一组比特位组成帧，以便帧和帧之间是可以识别的。 面向字符协议该协议将帧看作是由特定字符集组成的字符串。使用特殊的控制字符来界定帧的开始和结束，并管理通信过程。 面向字符协议采用了字节填充方式，添加 SYN、STX、ETX 等 8bit 控制字符。 一个典型的帧结构如下">
@@ -38,16 +38,17 @@
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/13/networking-2/proposal-IPv6.png">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/13/networking-2/icmp.png">
 <meta property="article:published_time" content="2025-11-13T14:22:08.000Z">
-<meta property="article:modified_time" content="2026-01-15T13:55:59.031Z">
+<meta property="article:modified_time" content="2026-12-30T11:31:38.908Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="复习">
-<meta property="article:tag" content="日常">
+<meta property="article:tag" content="网络协议">
+<meta property="article:tag" content="可靠传输">
+<meta property="article:tag" content="路由">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/11/13/networking-2/CSMA_CD.png">
   
   
   
-  <title>计算机通信与网络 - 2 - Ivan的技术笔记</title>
+  <title>计算机网络 - 数据链路、IP 寻址与路由 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -342,7 +343,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">计算机通信与网络 - 2</span>
+            <span id="subtitle">计算机网络 - 数据链路、IP 寻址与路由</span>
           
         </div>
 
@@ -376,7 +377,7 @@
         
         
         
-          79 分钟
+          80 分钟
         
       </span>
     
@@ -428,7 +429,7 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">计算机通信与网络 - 2</h1>
+            <h1 id="seo-header">计算机网络 - 数据链路、IP 寻址与路由</h1>
             
             
               <div class="markdown-body">
@@ -493,10 +494,9 @@
 <li><p>选择重发 ARQ<br>  接收方会逐个确认每一个正确收到的帧。当发送方发现某帧超时未确认时，它只重传那一帧。该方法效率最高，但实现最复杂。适用于信道质量差或延迟高的环境。</p>
 </li>
 </ul>
-<div class="note note-info">
-            <p>返回 N 帧 ARQ 中，发送窗口和接收窗口的大小都是 1。<br>选择重传 ARQ 中，发送窗口的大小是 $2^{m-1}$。</p> 
-          </div>
-
+<blockquote>
+<p>停等 ARQ 的发送窗口和接收窗口大小都是 1。后退 N 帧 ARQ 允许连续发送多个帧，接收窗口大小为 1。选择重传 ARQ 采用 $m$ 位序号、收发窗口等大时，窗口上限为 $2^{m-1}$。</p>
+</blockquote>
 <h3 id="协议"><a href="#协议" class="headerlink" title="协议"></a>协议</h3><h4 id="高级数据链路控制协议"><a href="#高级数据链路控制协议" class="headerlink" title="高级数据链路控制协议"></a>高级数据链路控制协议</h4><p><strong>HDLC</strong> (High-level Data Link Control) 是一个实际应用的<strong>面向比特</strong>的数据链路协议。其帧样式参考<a href="#%E9%9D%A2%E5%90%91%E4%BD%8D%E5%8D%8F%E8%AE%AE">上面的例子</a>。</p>
 <p>HDLC 中的帧可以分为三种</p>
 <ul>
@@ -515,9 +515,9 @@
 <h2 id="多路访问"><a href="#多路访问" class="headerlink" title="多路访问"></a>多路访问</h2><p>从介质访问控制方法的角度来对局域网进行分类，应该将局域网分为<strong>共享式局域网</strong>和<strong>交换式局域网</strong>两类。共享式将所有站点挂载同一个总线&#x2F;环上，在碰撞后重传；交换式局域网的帧直接由交换机&#x2F;网桥根据 MAC 地址转发，各端口并行收发而不冲突。</p>
 <h3 id="随机访问协议"><a href="#随机访问协议" class="headerlink" title="随机访问协议"></a>随机访问协议</h3><p>没有一个站点是优于其他站点的，也不能控制其他站点。站点之间的发送是随机的。</p>
 <h4 id="纯-ALOHA"><a href="#纯-ALOHA" class="headerlink" title="纯 ALOHA"></a>纯 ALOHA</h4><p>这是最早的一种形式。即想发就发。任何站点有数据帧需要发送时，可以立即发送。该协议的效率非常低。</p>
-<p>纯 ALOHA 的吞吐量是 $S&#x3D;G\times e^{-2G}$，其中 $G$ 是一个帧传输时间内系统产生的帧平均数量，当 $G&#x3D;\frac{1}{2}$ 时，最大吞吐量为 $S_{max}&#x3D;0.184$。</p>
+<p>纯 ALOHA 的吞吐量是 $S=G\times e^{-2G}$，其中 $G$ 是一个帧传输时间内系统产生的帧平均数量，当 $G=\frac{1}{2}$ 时，最大吞吐量为 $S_{max}=0.184$。</p>
 <h4 id="时隙-ALOHA"><a href="#时隙-ALOHA" class="headerlink" title="时隙 ALOHA"></a>时隙 ALOHA</h4><p>纯 ALOHA 的改进版，在约定的时间点中想发就发。将时间划分为等长的时隙，站点在每个时隙的开始时才能发送帧。但是，如果一个时隙内有两个以上的帧要发送，他们就会完全重叠，导致冲突。</p>
-<p>时隙 ALOHA 的吞吐量是 $S&#x3D;G\times e^{-G}$，当 $G&#x3D;1$ 时，最大吞吐量为 $S_{max}&#x3D;0.368$。</p>
+<p>时隙 ALOHA 的吞吐量是 $S=G\times e^{-G}$，当 $G=1$ 时，最大吞吐量为 $S_{max}=0.368$。</p>
 <h4 id="CSMA"><a href="#CSMA" class="headerlink" title="CSMA"></a>CSMA</h4><p>在 ALOHA 的基础上增加了一个“先听后说”的步骤。在发送前，如果信道空闲，就发送整个帧，如果信道繁忙，就根据不同的策略进行处理。</p>
 <ol>
 <li>1-坚持 CSMA：持续侦听，一旦发现空闲，立即以概率1发送，容易产生冲突</li>
@@ -525,26 +525,28 @@
 <li>P-坚持 CSMA：侦听到空闲时以概率 P 发送，是前两者的折中</li>
 </ol>
 <p>CSMA 只适用于于总线拓补结构。</p>
-<div class="note note-info">
-            <p>其实就是类似互斥锁的操作，但原子性不太强。</p> 
-          </div>
-
+<blockquote>
+<p>其实就是类似互斥锁的操作，但原子性不太强。</p>
+</blockquote>
 <h4 id="CSMA-CD"><a href="#CSMA-CD" class="headerlink" title="CSMA&#x2F;CD"></a>CSMA&#x2F;CD</h4><p>传统的有线以太网使用的协议。增加了“边说边听”的步骤。</p>
 <p>发送时，站点持续侦听<strong>信道</strong>（总线）。发送前先侦听。发送过程中通过比较发送的信号和接收到的信号，检测是否发生了冲突。一旦检测到冲突，立即停止发送当前帧，并发送一个干扰信号，以确保所有站点都知道发生了冲突。等待一个随机时间后，重新尝试发送。</p>
 <p>使用该协议的以太网不能进行全双工通信而只能进行半双工通信。</p>
 <p><img src="CSMA_CD.png" srcset="/img/loading.gif" lazyload alt="示意图"></p>
-<div class="note note-info">
-            <p>在数据发送完整前，冲突信号必须能往返于“最远两端”之间，因此有线网站点的最大距离首先于此。</p> 
-          </div>
-
+<blockquote>
+<p>在数据发送完整前，冲突信号必须能往返于“最远两端”之间，因此有线网站点的最大距离首先于此。</p>
+</blockquote>
 <h4 id="CSMA-CA"><a href="#CSMA-CA" class="headerlink" title="CSMA&#x2F;CA"></a>CSMA&#x2F;CA</h4><p>为无线局域网设计的协议。由于无线局域网中干扰信号不可能全部都发送到。</p>
 <p>发送前先侦听。然后使用 RTS&#x2F;CTS （请求发送&#x2F;清除发送）帧。发送方先向接收方发送一个很小的 RTS 帧，接收方若准备号接收，就广播一个 CTS 帧。这个 CTS 会告知发送方和发送方周围的所有站点，从而达到预约信道的功能。即使侦听到信号空闲，站点也必须等待一个特定的<strong>帧间间隔</strong> IFS (DIFS 或 SIFS) 后才能行动。优先级高的帧（如 ACK）等待时间短，数据帧等待时间长。</p>
 <h3 id="受控访问协议"><a href="#受控访问协议" class="headerlink" title="受控访问协议"></a>受控访问协议</h3><p>站点不能随意发送数据，必须受到一个中心控制器或一个特定规则的约束，才能获得发送权限。</p>
-<h4 id="预约协议"><a href="#预约协议" class="headerlink" title="预约协议"></a>预约协议</h4><p>将信道时间划分为一个个清晰的周期，每个周期分为预约阶段和数据传输阶段。站点在发送数据前需要预约，即在数据帧前发送一个预约帧。适用于流量稳定、连续的应用（如语音、视频流）。</p>
-<h4 id="轮询协议"><a href="#轮询协议" class="headerlink" title="轮询协议"></a>轮询协议</h4><p>网络中有一个主站，它按照一个特定顺序逐个询问所有从站是否有数据要发送。该方法实现简单，但开销很大。</p>
-<h4 id="令牌传递协议"><a href="#令牌传递协议" class="headerlink" title="令牌传递协议"></a>令牌传递协议</h4><p>令牌在网络中从一个站点到下一个站点顺序传递，拿到令牌的站点发送一个数据帧。数据帧和令牌一起在环上传输，被所有站点看到，但只有目的站点会复制它。该方法无冲突，高效率，但令牌维护开销大。</p>
-<h2 id="链接局域网、主干网和虚拟局域网"><a href="#链接局域网、主干网和虚拟局域网" class="headerlink" title="链接局域网、主干网和虚拟局域网"></a>链接局域网、主干网和虚拟局域网</h2><h3 id="MAC-地址"><a href="#MAC-地址" class="headerlink" title="MAC 地址"></a>MAC 地址</h3><p>MAC 是数据链路层使用的 48 位硬件标识符，唯一标识一个网卡。</p>
-<h3 id="局域网间的链接"><a href="#局域网间的链接" class="headerlink" title="局域网间的链接"></a>局域网间的链接</h3><p><strong>LAN</strong> 即局域网，链接局域网的设备有许多种。</p>
+<ul>
+<li><strong>预约协议</strong>：将信道时间划分为一个个清晰的周期，每个周期分为预约阶段和数据传输阶段。站点在发送数据前需要预约，即在数据帧前发送一个预约帧。适用于流量稳定、连续的应用（如语音、视频流）。</li>
+<li><strong>轮询协议</strong>：网络中有一个主站，它按照一个特定顺序逐个询问所有从站是否有数据要发送。该方法实现简单，但开销很大。</li>
+<li><strong>令牌传递协议</strong>：令牌在网络中从一个站点到下一个站点顺序传递，拿到令牌的站点发送一个数据帧。数据帧和令牌一起在环上传输，被所有站点看到，但只有目的站点会复制它。该方法无冲突，高效率，但令牌维护开销大。</li>
+</ul>
+<h2 id="局域网互连、主干网与虚拟局域网"><a href="#局域网互连、主干网与虚拟局域网" class="headerlink" title="局域网互连、主干网与虚拟局域网"></a>局域网互连、主干网与虚拟局域网</h2><ul>
+<li><strong>MAC 地址</strong>：以太网中常用的 48 位硬件地址，用于标识网络接口。</li>
+</ul>
+<h3 id="局域网的互连设备"><a href="#局域网的互连设备" class="headerlink" title="局域网的互连设备"></a>局域网的互连设备</h3><p><strong>LAN</strong> 即局域网，链接局域网的设备有许多种。</p>
 <p>根据连接设备在网络中的工作层次，可以将连接设备分为五类：无源集线器 <code>Passive Hubs</code>、有源集线器 <code>Active Hubs</code> 或中继器 <code>Repeater</code>、网桥 <code>Bridges</code>  或二层交换机 <code>Two-Layer Switches</code>、路由器 <code>Routers</code> 或三层交换机 <code>Three Layer Switches</code>、网关 <code>Gateways</code>。</p>
 <p><img src="connect.png" srcset="/img/loading.gif" lazyload alt="分类"></p>
 <ul>
@@ -563,7 +565,7 @@
 <p>而<strong>交换机</strong> (Switch) 则是集线器和网桥的升级版。他继承了网桥基于 MAC 地址转发，隔离冲突域的特点，并且每个端口都是一个独立的冲突域，这意味着连接在交换机上的每台设备都可以独享带宽，实现全双工通信。相当于一个邮局分拣中心。</p>
 <p>每个交换机端口都可以视为一个<strong>冲突域</strong>。</p>
 <p>而网关则是传输层到应用层的操作，用于协议转换。</p>
-<h3 id="主干网"><a href="#主干网" class="headerlink" title="主干网"></a>主干网</h3><p>还可以利用主干网还链接多个局域网。</p>
+<h3 id="主干网"><a href="#主干网" class="headerlink" title="主干网"></a>主干网</h3><p>多个局域网可以通过主干网连接，常见的拓扑有总线型和星形。</p>
 <p><img src="batch.png" srcset="/img/loading.gif" lazyload alt="总线型主干网的拓补结构"></p>
 <p><img src="ratio.png" srcset="/img/loading.gif" lazyload alt="星形主干网的拓补结构"></p>
 <h3 id="虚拟局域网-VLAN"><a href="#虚拟局域网-VLAN" class="headerlink" title="虚拟局域网 VLAN"></a>虚拟局域网 VLAN</h3><p>虚拟局域网是由一些局域网网段构成的和物理位置无关的逻辑组。虚拟局域网其实只是局域网给用户提供的一种服务，而并不是一种新型局域网。</p>
@@ -641,7 +643,7 @@
 <li>动态 NAT：从地址池里临时性的一对一，在会话期间临时分配，会话结束后归还，也不改端口。</li>
 <li>PAT(NAT Overload)：多对一，用多端口区分，用于多对一，通常只需要一个公网地址。</li>
 </ol>
-<h3 id="IPv6"><a href="#IPv6" class="headerlink" title="IPv6"></a>IPv6</h3><p>一个 IPv6 地址的长度是 128 位，可以拆分为8个两字节的的冒号格式。</p>
+<h3 id="IPv6-地址与缩写"><a href="#IPv6-地址与缩写" class="headerlink" title="IPv6 地址与缩写"></a>IPv6 地址与缩写</h3><p>IPv6 地址长 128 位，通常写作八组十六进制数，组间用冒号分隔。</p>
 <p><img src="IPv6-for-short.png" srcset="/img/loading.gif" lazyload alt="IPv6 地址可以缩写"></p>
 <h2 id="IP-协议"><a href="#IP-协议" class="headerlink" title="IP 协议"></a>IP 协议</h2><p>因特网中的网络层交换是利用数据报分组交换的方法实现的。</p>
 <h3 id="IPv4-1"><a href="#IPv4-1" class="headerlink" title="IPv4"></a>IPv4</h3><p>一个 IP 数据报由首部和数据两部分组成。首部的前一部分是固定长度，共20字节，是所有的 IP 数据报必须具有的。在首部的固定部分的后面是一些可选字段，其长度是可变的。</p>
@@ -663,7 +665,7 @@
 <p>IPv4 分组可以在源主机或中间路由器上进行分片。</p>
 <h3 id="MTU"><a href="#MTU" class="headerlink" title="MTU"></a>MTU</h3><p>每一个数据链路层协议都有自己的帧格式，并定义一个字段为数据字段的最大长度。数据报封装成帧时，该数据的总长度必须小于最大数据长度 <strong>MTU</strong>。默认的 IPv4 数据报的最大长度为 65535 个字节。</p>
 <p>IPv6 中由于中间路由器上不能分片，因此在某个 IPv6 数据包大小超过了出接口的 MTU，路由器将直接丢弃该数据包，并向源节点发送分组太大报文。而 IPv4 则会在路由器中拆包，发给下一片。若 DF 位置1，则返回报错并丢弃原包。</p>
-<h3 id="IPv6-1"><a href="#IPv6-1" class="headerlink" title="IPv6"></a>IPv6</h3><p><img src="proposal-IPv6.png" srcset="/img/loading.gif" lazyload alt="IP 数据报的格式"></p>
+<h3 id="IPv6"><a href="#IPv6" class="headerlink" title="IPv6"></a>IPv6</h3><p><img src="proposal-IPv6.png" srcset="/img/loading.gif" lazyload alt="IP 数据报的格式"></p>
 <ul>
 <li>通信量类<br>  占 8 bit，这是为了区分不同的 IPv6 数据报的类别和优先级</li>
 <li>流标号<br>  占 20 bit，所有属于同一个流的数据报都有同样的流标号</li>
@@ -722,8 +724,10 @@
 </ul>
 <p>可以使用 <strong>PING</strong> (Packet InterNet Groper) 请求来测试两个主机之间的连通性。PING 使用了 ICMP 回送请求于会送回答报文。PING 是应用层直接使用网络层 ICMP 的例子，它没有经过运输层的 TCP 和 UDP。</p>
 <p>可以使用 <strong>traceroute</strong> (Linux) 或 <strong>tracert</strong> (Windows) 来了解信息从计算机到互联网另一端的主机走的是什么路径。输出结果中包括每次测试的时间和设备名称（如果有）及其 IP 地址。有时一些行是以 <code>*</code> 显示的，这可能是防火墙封掉了 ICMP 的返回信息。</p>
-<h2 id="IGMP-协议"><a href="#IGMP-协议" class="headerlink" title="IGMP 协议"></a>IGMP 协议</h2><p>Internet 组管理协议，用于 IP 主机向任一个直接相邻路由器报告组成员情况。IGMP 信息封装在 IP 报文中，IP 协议号为2。</p>
-<h2 id="NDP-协议"><a href="#NDP-协议" class="headerlink" title="NDP 协议"></a>NDP 协议</h2><p>其全称是<strong>邻居发现协议</strong>，用于在 IPv6 中，通过 IP 地址解析出源主机的 MAC 地址。</p>
+<h2 id="组成员管理与邻居发现"><a href="#组成员管理与邻居发现" class="headerlink" title="组成员管理与邻居发现"></a>组成员管理与邻居发现</h2><ul>
+<li><strong>IGMP 协议</strong>：Internet 组管理协议，用于 IP 主机向任一个直接相邻路由器报告组成员情况。IGMP 信息封装在 IP 报文中，IP 协议号为2。</li>
+<li><strong>NDP 协议</strong>：其全称是<strong>邻居发现协议</strong>，用于在 IPv6 中，通过 IP 地址解析出源主机的 MAC 地址。</li>
+</ul>
 <h2 id="传递、转发和路由选择"><a href="#传递、转发和路由选择" class="headerlink" title="传递、转发和路由选择"></a>传递、转发和路由选择</h2><h3 id="路由表"><a href="#路由表" class="headerlink" title="路由表"></a>路由表</h3><p>路由转发主要分为两种方法：</p>
 <ul>
 <li>路由方法：在路由表中保存完整路由信息，各条目之间相互协调。</li>
@@ -733,12 +737,14 @@
 <p>此外，无类寻址的路由遵循<strong>最长掩码匹配</strong>原则，即路由表中的掩码按从长到短的顺序排列，确保更精确的路由匹配优先执行。</p>
 <p>在类 UNIX 系统下，可用 <code>netstat</code> 指令查找路由信息和路由表的内容。</p>
 <p>路由的选择算法有 Dijkstra 算法和 Bellman-Ford 算法。</p>
-<h3 id="AS"><a href="#AS" class="headerlink" title="AS"></a>AS</h3><p><strong>自治系统</strong>是指由 ISP 或管理机构统一管理的一组<strong>路由器</strong>。每个 AS 都有一个全球唯一的的编号，称为 AS 号。</p>
+<h3 id="自治系统与路由协议"><a href="#自治系统与路由协议" class="headerlink" title="自治系统与路由协议"></a>自治系统与路由协议</h3><p><strong>自治系统</strong>是指由 ISP 或管理机构统一管理的一组<strong>路由器</strong>。每个 AS 都有一个全球唯一的的编号，称为 AS 号。</p>
 <p>自治系统中地址聚合和最长掩码匹配的原则用于优化路由表。一般来说，最长掩码匹配原则的优先级高于偏好权重和 Cost 权重。</p>
-<p>在此之中通信的协议均为<strong>域内协议</strong> (infra-domain)，如 RIP、OSPF 等，而 BFP 则属于<strong>域间协议</strong> (inter-domain)。</p>
-<h4 id="RIP-协议"><a href="#RIP-协议" class="headerlink" title="RIP 协议"></a>RIP 协议</h4><p>这是一种最早出现的内部网关协议，用于在同一个 AS 内部交换路由信息。它是一种<strong>距离矢量协议</strong>，其核心决策依据就是跳数，只会选择跳数最小的路径。该协议配置简单，但收敛速度慢，因此只适用于小型网络。</p>
-<h4 id="OSPF-协议"><a href="#OSPF-协议" class="headerlink" title="OSPF 协议"></a>OSPF 协议</h4><p>这是另一种内部网关协议，用于在同一个 AS 内部工作。它是一种<strong>链路状态协议</strong>。OSPF 中的每台路由器都会主动收集周围网络的链路状态信息，并构建除整个网络的完整拓补图。然后使用 Dijkstra 算法计算出所有网络的最短路径。该方法收敛速度快，可靠性高，但实现复杂。</p>
-<h3 id="BGP-协议"><a href="#BGP-协议" class="headerlink" title="BGP 协议"></a>BGP 协议</h3><p>该协议是唯一在 Internet 上大规模运行的<strong>路径矢量、外部网关</strong>路由协议，用于在不同自治系统之间交换路由信息。</p>
+<p>在此之中通信的协议均为<strong>域内协议</strong> (intra-domain)，如 RIP、OSPF 等，而 BGP 则属于<strong>域间协议</strong> (inter-domain)。</p>
+<ul>
+<li><strong>RIP 协议</strong>：这是一种最早出现的内部网关协议，用于在同一个 AS 内部交换路由信息。它是一种<strong>距离矢量协议</strong>，其核心决策依据就是跳数，只会选择跳数最小的路径。该协议配置简单，但收敛速度慢，因此只适用于小型网络。</li>
+<li><strong>OSPF 协议</strong>：这是另一种内部网关协议，用于在同一个 AS 内部工作。它是一种<strong>链路状态协议</strong>。OSPF 中的每台路由器都会主动收集周围网络的链路状态信息，并构建除整个网络的完整拓补图。然后使用 Dijkstra 算法计算出所有网络的最短路径。该方法收敛速度快，可靠性高，但实现复杂。</li>
+<li><strong>BGP 协议</strong>：该协议是唯一在 Internet 上大规模运行的<strong>路径矢量、外部网关</strong>路由协议，用于在不同自治系统之间交换路由信息。</li>
+</ul>
 
                 
               </div>
@@ -757,7 +763,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/%E8%AE%A1%E7%BD%91/" class="category-chain-item">计网</a>
+  <a href="../../../../categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" class="category-chain-item">计算机网络</a>
   
   
 
@@ -772,9 +778,11 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/%E5%A4%8D%E4%B9%A0/" class="print-no-link">#复习</a>
+        <a href="../../../../tags/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/" class="print-no-link">#网络协议</a>
       
-        <a href="../../../../tags/%E6%97%A5%E5%B8%B8/" class="print-no-link">#日常</a>
+        <a href="../../../../tags/%E5%8F%AF%E9%9D%A0%E4%BC%A0%E8%BE%93/" class="print-no-link">#可靠传输</a>
+      
+        <a href="../../../../tags/%E8%B7%AF%E7%94%B1/" class="print-no-link">#路由</a>
       
     </div>
   
@@ -786,7 +794,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>计算机通信与网络 - 2</div>
+      <div>计算机网络 - 数据链路、IP 寻址与路由</div>
       <div>https://tech.ivanclf.com/2025/11/13/networking-2/</div>
     </div>
     <div class="license-meta">
@@ -831,9 +839,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../15/networking-3/" title="计算机通信与网络 - 3">
+                      <a href="../../../../2025/11/15/networking-3/" title="计算机网络 - TCP、UDP、DNS 与应用层协议">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">计算机通信与网络 - 3</span>
+                        <span class="hidden-mobile">计算机网络 - TCP、UDP、DNS 与应用层协议</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -841,8 +849,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../networking/" title="计算机通信与网络 - 1">
-                        <span class="hidden-mobile">计算机通信与网络 - 1</span>
+                      <a href="../../../../2025/11/13/networking/" title="计算机网络 - 网络模型、信号传输与编码">
+                        <span class="hidden-mobile">计算机网络 - 网络模型、信号传输与编码</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

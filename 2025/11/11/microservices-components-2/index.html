@@ -19,30 +19,26 @@
   <meta name="author" content="Ivan Chan">
   <meta name="keywords" content="">
   
-    <meta name="description" content="参考文献  https:&#x2F;&#x2F;javaguide.cn&#x2F;distributed-system&#x2F;api-gateway.html https:&#x2F;&#x2F;javabetter.cn&#x2F;sidebar&#x2F;sanfene&#x2F;weifuwu.html https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1LQ4y127n4 https:&#x2F;&#x2F;zhuanlan.zhihu.com&#x2F;p&#x2F;715997276  服务">
+    <meta name="description" content="从一次下单请求出发，看网关怎样把请求交给订单服务，以及请求变慢时怎样找到耗时的那一步。 服务网关API 网关是一种中间层服务器，用于集中管理、保护和路由对后端服务的访问。其功能主要包括请求转发+请求过滤，但小型要求不少，包括 请求转发、负载均衡、安全认证（对客户端请求进行身份验证并仅允许可新用户访问 api，并且还能够使用类似 RBAC 等方式来授权）、参数校验（支持参数映射和校验逻辑）、日志记录">
 <meta property="og:type" content="article">
-<meta property="og:title" content="微服务系统组件 - 2">
+<meta property="og:title" content="微服务 - 服务网关与链路追踪">
 <meta property="og:url" content="https://tech.ivanclf.com/2025/11/11/microservices-components-2/index.html">
 <meta property="og:site_name" content="Ivan的技术笔记">
-<meta property="og:description" content="参考文献  https:&#x2F;&#x2F;javaguide.cn&#x2F;distributed-system&#x2F;api-gateway.html https:&#x2F;&#x2F;javabetter.cn&#x2F;sidebar&#x2F;sanfene&#x2F;weifuwu.html https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1LQ4y127n4 https:&#x2F;&#x2F;zhuanlan.zhihu.com&#x2F;p&#x2F;715997276  服务">
+<meta property="og:description" content="从一次下单请求出发，看网关怎样把请求交给订单服务，以及请求变慢时怎样找到耗时的那一步。 服务网关API 网关是一种中间层服务器，用于集中管理、保护和路由对后端服务的访问。其功能主要包括请求转发+请求过滤，但小型要求不少，包括 请求转发、负载均衡、安全认证（对客户端请求进行身份验证并仅允许可新用户访问 api，并且还能够使用类似 RBAC 等方式来授权）、参数校验（支持参数映射和校验逻辑）、日志记录">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://tech.ivanclf.com/2025/11/11/microservices-components-2/up-35e102c633bbe8e0dea1e075ea3fee5dcfb.png">
 <meta property="article:published_time" content="2025-11-11T06:51:08.000Z">
-<meta property="article:modified_time" content="2026-04-03T09:02:44.915Z">
+<meta property="article:modified_time" content="2026-12-30T13:41:35.408Z">
 <meta property="article:author" content="Ivan Chan">
-<meta property="article:tag" content="java">
-<meta property="article:tag" content="spring">
+<meta property="article:tag" content="路由">
 <meta property="article:tag" content="分布式">
 <meta property="article:tag" content="spring-cloud">
-<meta property="article:tag" content="服务网关">
-<meta property="article:tag" content="链路追踪">
-<meta property="article:tag" content="Elasticsearch">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tech.ivanclf.com/2025/11/11/microservices-components-2/up-35e102c633bbe8e0dea1e075ea3fee5dcfb.png">
   
   
   
-  <title>微服务系统组件 - 2 - Ivan的技术笔记</title>
+  <title>微服务 - 服务网关与链路追踪 - Ivan的技术笔记</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -337,7 +333,7 @@
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle">微服务系统组件 - 2</span>
+            <span id="subtitle">微服务 - 服务网关与链路追踪</span>
           
         </div>
 
@@ -360,7 +356,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          8.8k 字
+          2.7k 字
         
       </span>
     
@@ -371,7 +367,7 @@
         
         
         
-          74 分钟
+          23 分钟
         
       </span>
     
@@ -423,27 +419,20 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">微服务系统组件 - 2</h1>
+            <h1 id="seo-header">微服务 - 服务网关与链路追踪</h1>
             
             
               <div class="markdown-body">
                 
-                <p>参考文献</p>
-<ul>
-<li><a target="_blank" rel="noopener" href="https://javaguide.cn/distributed-system/api-gateway.html">https://javaguide.cn/distributed-system/api-gateway.html</a></li>
-<li><a target="_blank" rel="noopener" href="https://javabetter.cn/sidebar/sanfene/weifuwu.html">https://javabetter.cn/sidebar/sanfene/weifuwu.html</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1LQ4y127n4">https://www.bilibili.com/video/BV1LQ4y127n4</a></li>
-<li><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/715997276">https://zhuanlan.zhihu.com/p/715997276</a></li>
-</ul>
+                <p>从一次下单请求出发，看网关怎样把请求交给订单服务，以及请求变慢时怎样找到耗时的那一步。</p>
 <h2 id="服务网关"><a href="#服务网关" class="headerlink" title="服务网关"></a>服务网关</h2><p>API 网关是一种中间层服务器，用于集中管理、保护和路由对后端服务的访问。其功能主要包括请求转发+请求过滤，但小型要求不少，包括 请求转发、负载均衡、安全认证（对客户端请求进行身份验证并仅允许可新用户访问 api，并且还能够使用类似 RBAC 等方式来授权）、参数校验（支持参数映射和校验逻辑）、日志记录、监控告警、流量控制、熔断降级、响应缓存、响应聚合、灰度发布、异常处理、API 文档、协议转换、协议转换、证书管理，等等。</p>
 <p><img src="up-35e102c633bbe8e0dea1e075ea3fee5dcfb.png" srcset="/img/loading.gif" lazyload alt="参考链路层"></p>
-<div class="note note-primary">
-            <p>需要注意的是，网关中的校验不能当作安全性的唯一保证，需要有其他手段保证外来用户不能绕过网关。</p> 
-          </div>
-
+<blockquote>
+<p>需要注意的是，网关中的校验不能当作安全性的唯一保证，需要有其他手段保证外来用户不能绕过网关。</p>
+</blockquote>
 <h3 id="Netflix-Zuul"><a href="#Netflix-Zuul" class="headerlink" title="Netflix Zuul"></a>Netflix Zuul</h3><p>Zuul 是 Netflix 开发的一款提供动态路由、监控、弹性、安全的网关服务，可以和 Eureka、Ribbon、Hystrix 等组件组合使用。Zuul 主要通过过滤器来过滤请求，从而实现网关的各种功能。</p>
 <p>Zuul 1.x 基于同步 IO，性能较差，而 Zuul 基于 Netty 实现了异步 IO，性能得到了大幅改进。</p>
-<h3 id="Spring-Could-Gateway"><a href="#Spring-Could-Gateway" class="headerlink" title="Spring Could Gateway"></a>Spring Could Gateway</h3><p>这是属于 Spring Cloud 系统中的网关，基于 Spring WebFlux。Spring WebFlux 使用 Reactor 库实现响应式编程，底层是基于 Netty 实现的同步非阻塞 IO。</p>
+<h3 id="Spring-Cloud-Gateway"><a href="#Spring-Cloud-Gateway" class="headerlink" title="Spring Cloud Gateway"></a>Spring Cloud Gateway</h3><p>这是属于 Spring Cloud 系统中的网关，基于 Spring WebFlux。Spring WebFlux 使用 Reactor 库实现响应式编程，底层是基于 Netty 实现的同步非阻塞 IO。</p>
 <p>一般在网关服务中的配置类文件如下</p>
 <figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs yaml"><span class="hljs-attr">spring:</span><br>    <span class="hljs-attr">cloud:</span><br>        <span class="hljs-attr">gateway:</span><br>            <span class="hljs-attr">routes:</span><br>                <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">user-service</span> <span class="hljs-comment"># 路由标示，必须唯一</span><br>                  <span class="hljs-attr">uri:</span> <span class="hljs-string">lb://</span> <span class="hljs-string">userservice</span> <span class="hljs-comment"># 路由的目标地址</span><br>                  <span class="hljs-attr">predicates:</span> <span class="hljs-comment"># 路由断言，判断请求是否符合规则</span><br>                    <span class="hljs-bullet">-</span> <span class="hljs-string">Path=/user/**</span> <span class="hljs-comment"># 路径断言，判断路径是否是以 /user 开头，如果是则符合</span><br></code></pre></td></tr></table></figure>
 
@@ -460,12 +449,16 @@
           </div>
 
 <p>要实现网关的动态路由，一般是通过 Nacos 动态配置来做。</p>
-<p>网关过滤器有三种，分别是 默认过滤器、路由过滤器、全局过滤器。每一个过滤器都必须指定一个 int 类型的 order 值（可以是负数），order 值最小，优先级越高，执行顺序约靠前。在全局过滤器中，这个 order 可以通过<a target="_blank" rel="noopener" href="https://ivanclf.github.io/2025/10/29/spring/#%E9%80%9A%E7%9F%A5">注解</a>或者实现接口的方式指定；而路由过滤器的顺序由 Spring 指定，默认是按照声明顺序从1指定。当过滤器的 order 值一样时，会按照 默认过滤器 &gt; 路由过滤器 &gt; 全局过滤器的顺序进行。</p>
+<p>路由匹配后，Spring Cloud Gateway 会把 <code>GlobalFilter</code> 和这条路由使用的 <code>GatewayFilter</code> 合并成一条过滤器链，按 <code>Ordered</code> 排序。自定义全局过滤器可以实现 <code>Ordered</code>，通过 <code>getOrder()</code> 返回顺序值。</p>
+<p>例如两个过滤器的顺序值分别为 1 和 2。请求进入时先执行 1 再执行 2，响应返回时则先经过 2 再经过 1。两个过滤器有明确的先后依赖时，给它们设置不同的顺序值。</p>
 <p>在 Spring Boot 项目中我们捕获全局异常只需要在项目中配置 <code>@RestControllerAdvice</code> 和 <code>ExceptionHandler</code> 即可。而在 Spring Cloud Gateway 中，比较常用的是实现 <code>ErrorWebExceptionHandler</code> 并重写其中的 <code>handle</code> 方法。</p>
-<h3 id="OpenResty"><a href="#OpenResty" class="headerlink" title="OpenResty"></a>OpenResty</h3><p>这个基于 Nginx + Lua，并发能力较好，但二次开发门槛较高。</p>
-<h3 id="Kong"><a href="#Kong" class="headerlink" title="Kong"></a>Kong</h3><p>这个基于 OpenResty，支持多种插件和扩展，可以满足不同的 API 管理需求。</p>
-<h3 id="APISIX"><a href="#APISIX" class="headerlink" title="APISIX"></a>APISIX</h3><p>APISIX 是基于 OpenResty 和 etcd (使用 go 语言开发的分布式 key-value 存储系统，使用 Raft 协议做分布式共识) 的网关系统。与传统的 API 网关相比，APISIX 具有动态路由和插件热加载，特别适合微服务下的 API 管理。</p>
-<h2 id="链路追踪"><a href="#链路追踪" class="headerlink" title="链路追踪"></a>链路追踪</h2><p>通过链路追踪服务可以可视化追踪请求从一个微服务到另一个微服务的调用情况。常用的工具有</p>
+<h3 id="基于-Nginx-或-OpenResty-的网关"><a href="#基于-Nginx-或-OpenResty-的网关" class="headerlink" title="基于 Nginx 或 OpenResty 的网关"></a>基于 Nginx 或 OpenResty 的网关</h3><ul>
+<li><strong>OpenResty</strong>：基于 Nginx + Lua，并发能力较好，但二次开发门槛较高。</li>
+<li><strong>Kong</strong>：基于 OpenResty，支持多种插件和扩展，可以满足不同的 API 管理需求。</li>
+<li><strong>APISIX</strong>：基于 OpenResty，使用 etcd 存储配置，支持动态路由和插件热加载。</li>
+</ul>
+<h2 id="链路追踪"><a href="#链路追踪" class="headerlink" title="链路追踪"></a>链路追踪</h2><p>下单接口耗时两秒，可能是订单服务自己执行得慢，也可能是它在等库存服务。只看网关的总耗时很难区分。链路追踪用同一个 Trace ID 串起一次请求，每段操作用一个 Span 表示，记录起止时间和父子关系。</p>
+<h3 id="链路追踪工具"><a href="#链路追踪工具" class="headerlink" title="链路追踪工具"></a>链路追踪工具</h3><p>下面几种工具可以用来采集或展示服务之间的调用记录。</p>
 <table>
 <thead>
 <tr>
@@ -500,195 +493,16 @@
 <td>Spring Cloud 技术栈，简化代码中追踪信息的追踪和上报</td>
 </tr>
 </tbody></table>
-<h2 id="Elasticsearch"><a href="#Elasticsearch" class="headerlink" title="Elasticsearch"></a>Elasticsearch</h2><p>Elasticsearch 用于在海量的数据中快速找到需要的内容，Elasticsearch 结合 kibana、Logstash、Beats，形成 elastic stack (ELK)，广泛应用于日志分析，实时监控领域。</p>
-<h3 id="原理"><a href="#原理" class="headerlink" title="原理"></a>原理</h3><div class="note note-danger">
-            <p>OPPO 后端工程师 - 实习, 二面</p> 
-          </div>
-
-<p>ES 的底层基于倒排索引实现。</p>
-<p>我们使用<strong>文档</strong>表示关系型数据库的每一条数据，使用<strong>词条</strong> (term) 表示文档按照语义分成的词语（类似 Python 中 jieba 分词后的词语集合）。在关系型数据库中，文档中存储的是关键词列表，而在倒排索引中，我们用关键词存储文档列表。</p>
-<p>例如，假设数据库中的数据为</p>
-<table>
-<thead>
-<tr>
-<th>武将 id</th>
-<th>武将名</th>
-<th>武将描述</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>001</td>
-<td>“董卓”</td>
-<td>“辅助型英雄，为自己的武将增伤并对敌人的武将减防”</td>
-</tr>
-<tr>
-<td>002</td>
-<td>“吕布”</td>
-<td>“输出型英雄，主要打单体伤害”</td>
-</tr>
-</tbody></table>
-<p>现在需要建立武将描述的倒排索引。因此此处的文本首先会被分析器处理</p>
-<p>001: [“辅助”, “英雄”, “自己”, “武将”, “增伤”, “敌人”, “减防”]<br>002: [“输出”, “英雄”, “主要”, “单体”, “伤害”]</p>
-<p>于是开始构建倒排索引</p>
-<table>
-<thead>
-<tr>
-<th>词条</th>
-<th align="right">文档频率 (df)</th>
-<th>倒排表（文档ID: [位置序号]）</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>“辅助”</td>
-<td align="right">1</td>
-<td>001: [1]</td>
-</tr>
-<tr>
-<td>“英雄”</td>
-<td align="right">2</td>
-<td>001: [2], 002: [2]</td>
-</tr>
-<tr>
-<td>“自己”</td>
-<td align="right">1</td>
-<td>001: [3]</td>
-</tr>
-<tr>
-<td>“武将”</td>
-<td align="right">1</td>
-<td>001: [4]</td>
-</tr>
-<tr>
-<td>“增伤”</td>
-<td align="right">1</td>
-<td>001: [5]</td>
-</tr>
-<tr>
-<td>“敌人”</td>
-<td align="right">1</td>
-<td>001: [6]</td>
-</tr>
-<tr>
-<td>“减防”</td>
-<td align="right">1</td>
-<td>001: [7]</td>
-</tr>
-<tr>
-<td>“输出”</td>
-<td align="right">1</td>
-<td>002: [1]</td>
-</tr>
-<tr>
-<td>“主要”</td>
-<td align="right">1</td>
-<td>002: [3]</td>
-</tr>
-<tr>
-<td>“单体”</td>
-<td align="right">1</td>
-<td>002: [4]</td>
-</tr>
-<tr>
-<td>“伤害”</td>
-<td align="right">1</td>
-<td>002: [5]</td>
-</tr>
-</tbody></table>
-<p>查询 “辅助的英雄”，分词为 [“辅助”, “英雄”]，于是分条查找。”辅助” 的结果为 001，”英雄” 的结果为 001 和 002。最后按照搜索的筛选取其交集或并集即可。</p>
-<p>ES 中正常的文档数据会被序列化成 json 格式后存储在 ES 中。而<strong>索引</strong>是相同类型的文档的集合，而在表中一般是一个表。在数据库中称为约束的，在 ES 中称为<strong>映射</strong>。数据库中的列在 ES 中称为<strong>字段</strong> (Field)。ES 使用 <strong>DSL</strong> 这种 json 风格的请求语句来操作，实现 CRUD。ES 的调用通过发 HTTP 请求实现。</p>
-<h3 id="文档操作"><a href="#文档操作" class="headerlink" title="文档操作"></a>文档操作</h3><h4 id="mapping-类型"><a href="#mapping-类型" class="headerlink" title="mapping 类型"></a>mapping 类型</h4><p>mapping 是对索引库中文档的约束，常见的 mapping 属性包括</p>
-<ul>
-<li>type 数据类型<br>ES 中的基本数值类型与布尔值和 Java 是一样的（因为 ES 的底层就是拿 Java 写的）。<br>对于字符串，ES 可将其分为 text（可分词的文本）和 keyword（精确值，不可分词）。<br>还有日期 date 和对象 object 类型。<br>若出现数组，则表示其可能的取值，其数据类型是数组中元素对应的类型。<br>两种地理坐标的数据类型：geo_point（由经纬度确定的一个点）和 geo_shape（由经纬度组成的图形）。</li>
-<li>index 是否创建索引，默认为 true，设置为 false 时则不为该字段创建倒排索引。</li>
-<li>analyzer 分词器。只和 text 配合使用。</li>
-<li>properties 指定该字段的子字段。</li>
+<h3 id="用-Trace-ID-排查慢请求"><a href="#用-Trace-ID-排查慢请求" class="headerlink" title="用 Trace ID 排查慢请求"></a>用 Trace ID 排查慢请求</h3><p>假设网关记录的总耗时是 2 秒，订单服务处理了 1.9 秒，其中调用库存接口用了 1.7 秒。这三个时间有包含关系，不能相加。先沿调用链找到占用时间最长的那段，再去对应服务核对日志。</p>
+<p>如果服务把 Trace ID 写进结构化日志，并将日志送入 Elasticsearch，就能按这个 ID 查同一次请求在不同节点上的记录。先限定时间范围，再按 Trace ID 精确筛选，最后按时间排列，看库存服务是在等数据库，还是在重试远程调用。</p>
+<p>查询时，Trace ID 适合按完整值匹配，日志正文则常常只记得几个词。为什么这两种字段需要不同的映射，见 <a href="/2025/11/11/elasticsearch/">Elasticsearch 的索引、查询与聚合</a>。</p>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://javaguide.cn/distributed-system/api-gateway.html">JavaGuide · API 网关</a></li>
+<li><a target="_blank" rel="noopener" href="https://javabetter.cn/sidebar/sanfene/weifuwu.html">JavaBetter · 微服务</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1LQ4y127n4">哔哩哔哩 · 微服务组件视频</a></li>
+<li><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/715997276">知乎 · 微服务网关与链路追踪相关资料</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/global-filters.html">Spring Cloud Gateway 的过滤器执行顺序</a></li>
 </ul>
-<h4 id="索引库的-CRUD"><a href="#索引库的-CRUD" class="headerlink" title="索引库的 CRUD"></a>索引库的 CRUD</h4><p>按照上面 mapping 的不同属性，我们可以创建一个索引库</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs json">PUT /heima<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;mappings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>      <span class="hljs-attr">&quot;info&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;text&quot;</span><span class="hljs-punctuation">,</span><br>        <span class="hljs-attr">&quot;analyzer&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ik_smart&quot;</span><br>      <span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span><br>      <span class="hljs-attr">&quot;email&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;keyword&quot;</span><span class="hljs-punctuation">,</span><br>        <span class="hljs-attr">&quot;index&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><br>      <span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span><br>      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>        <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;object&quot;</span><span class="hljs-punctuation">,</span><br>        <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>          <span class="hljs-attr">&quot;firstName&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;keyword&quot;</span><br>          <span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span><br>          <span class="hljs-attr">&quot;lastName&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>            <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;keyword&quot;</span><br>          <span class="hljs-punctuation">&#125;</span><br>        <span class="hljs-punctuation">&#125;</span><br>      <span class="hljs-punctuation">&#125;</span><br>    <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<p>查看索引库只需要将请求换成 <code>GET</code>，删除索引库只需要将请求换成 <code>DELETE</code>。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /heima<br></code></pre></td></tr></table></figure>
-<p>而直接修改索引库的操作是不允许的（索引库不允许修改），只能新增新的字段。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs json">PUT /heima/_mapping<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;age&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>      <span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;integer&quot;</span><br>    <span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span>  <br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<h4 id="文档-CRUD"><a href="#文档-CRUD" class="headerlink" title="文档 CRUD"></a>文档 CRUD</h4><p>新增文档时，若没有指定文档 id，ES 会随机生成一个 id，因此最好还是自己指定一个 id（如例子中的 1）。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs json">POST /heima/_doc/<span class="hljs-number">1</span><br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;info&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;黑马程序员&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;email&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;zy@itcast.cn&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;firstName&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;云&quot;</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;lastName&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;赵&quot;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<div class="note note-info">
-            <p>定义主键时，都使用字符串类型。不分词，因此最后为 <code>keyword</code>。</p> 
-          </div>
-
-<p>查询文档则是使用 <code>GET</code> 请求。同理删除文档使用 <code>DELETE</code> 请求。删除时只是进行逻辑删除，并将版本号 +1。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /heima/_doc/<span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
-
-<p>更新文档时，有两种修改方式。一种是全量修改，用法是将新增文档的请求改为 <code>PUT</code>，这样会删除旧文档，添加新文档。另一种是增量修改，只修改指定字段的值。以下是增量修改的例子</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs json">POST /heima/_update/<span class="hljs-number">1</span><br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;doc&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;email&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ZY@itheima.com&quot;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<h4 id="杂记"><a href="#杂记" class="headerlink" title="杂记"></a>杂记</h4><ul>
-<li>使用 <code>copy_to</code> 属性将当前字段拷贝到指定字段，相当于关系型数据库的联合索引，以支持在同一个搜索引擎中搜索多种类型的值的功能。</li>
-<li>一般在 Java 中使用 RestClient 操作索引库。</li>
-</ul>
-<h3 id="DSL-查询"><a href="#DSL-查询" class="headerlink" title="DSL 查询"></a>DSL 查询</h3><p>一般的查询语法如下</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /indexName/_search<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;查询类型&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>      <span class="hljs-attr">&quot;查询条件&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;条件值&quot;</span><br>    <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<h4 id="查询所有"><a href="#查询所有" class="headerlink" title="查询所有"></a>查询所有</h4><p>查询所有的数据。由于没有查询条件，因此该部分置空。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /indexName/_search<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;match_all&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<h4 id="全文检索查询"><a href="#全文检索查询" class="headerlink" title="全文检索查询"></a>全文检索查询</h4><p>对于用户输入的内容分词后搜索。</p>
-<p><code>match</code> 即普通的查询。其中 <code>FIELD</code> 是搜索的字段，<code>TEXT</code> 是搜索的内容。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /indexName/_search<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;match&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>      <span class="hljs-attr">&quot;FIELD&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;TEXT&quot;</span><br>    <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<p>而 <code>multi_match</code> 允许同时对一个 <code>TEXT</code> 查询多个 <code>FIELD</code>。</p>
-<h4 id="精确查询"><a href="#精确查询" class="headerlink" title="精确查询"></a>精确查询</h4><p>查找 keyword 时的操作，适用于搜索日期、布尔值等类型。</p>
-<p><code>term</code> 查询用于按照词条来精确查询。</p>
-<p><code>range</code> 按照值的范围查询（如数字、日期等）。</p>
-<h4 id="地理查询"><a href="#地理查询" class="headerlink" title="地理查询"></a>地理查询</h4><p>按照经纬度查询，即查询附近的酒店。</p>
-<p><code>geo_bounding_box</code> 查询 <code>gro_point</code> 值落在某个矩形范围内的所有文档。</p>
-<p><code>geo_distance</code> 查询 <code>gro_point</code> 值落在某个圆形范围内的所有文档。</p>
-<h4 id="复合查询"><a href="#复合查询" class="headerlink" title="复合查询"></a>复合查询</h4><p>将简单查询组合起来，实现更复杂的查询逻辑</p>
-<p><strong><code>function score</code></strong> 算分函数，控制文档相关性打分，以控制文档排名。一般而言文档结果会按照搜索词的关联度打分，返回结果时按照分值降序排列。</p>
-<div class="note note-info">
-            <p>一般情况下，算分值按照 <code>TF</code> （词条频率）算法来计算，即<code>词条出现次数</code>和文档中<code>词条总数</code>的比值。</p> <p>然而，为了减少相同词汇的权重，增加相异但符合的词汇的权重，ES 早期（5.0前）采用了 <strong>TF-IDF</strong> 算法，其中 <strong>IDF</strong> 表示逆文档频率</p> <p>$$<br>\text{IDF} &#x3D; \log(\frac{文档总数}{包含词条的文档总数})\quad \text{score} &#x3D; \sum^n_i\text{TF}\times \text{IDF}<br>$$</p> <p>目前的 ES 主要采用 <strong>BM25</strong> 算法，计算速度较快，受词频影响较少，且可以通过调参来实现不同的查询需求。</p> <p>$$<br>\text{score}(d, q) &#x3D; \sum_{t \in q} \text{IDF}(t) \cdot \frac{\text{TF}(t, d) \cdot (k_1 + 1)}{\text{TF}(t, d) + k_1 \cdot (1 - b + b \cdot \frac{|d|}{\text{avgdl}})}<br>$$</p> <ul> <li>$|d|$ 为文档字段的长度。</li> <li>$\text{avgdl}$ 为索引中所有文档的平均字段长度。</li> <li>$k_1$ 为控制词频饱和度的参数（默认 1.2）。</li> <li>$b$ 为控制字段归一化的参数（默认为 0.75）。</li> </ul> 
-          </div>
-
-<p>以下的示例中，我们给某个 id 的文档增加权重，从而排到最前面。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /indexName/_search<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;function_score&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>      <span class="hljs-attr">&quot;query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;match&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;all&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;外滩&quot;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// 原始查询条件，搜索文档并按照相关性打分</span><br>      <span class="hljs-attr">&quot;functions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><br>        <span class="hljs-punctuation">&#123;</span><br>          <span class="hljs-attr">&quot;filter&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;term&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1&quot;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// 过滤条件，符合条件的文档会被重新算分</span><br>          <span class="hljs-attr">&quot;weight&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">10</span> <span class="hljs-comment">// 算分函数</span><br>        <span class="hljs-punctuation">&#125;</span><br>      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>      <span class="hljs-attr">&quot;boost_mode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;multiply&quot;</span> <span class="hljs-comment">// 加权模式，定义 function score 和 query score 的运算方式</span><br>    <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<p>常见的算分函数为</p>
-<ul>
-<li><code>weight</code> 给一个常量值作为函数结果</li>
-<li><code>field_value_score</code> 用文档中的某一个字段值作为函数结果</li>
-<li><code>random_score</code> 随机结果</li>
-<li><code>script_score</code> 自定义计算公式</li>
-</ul>
-<p>常见的加权模式有 <code>multiply</code>（默认） <code>add</code> <code>avg</code> <code>max</code> <code>min</code> <code>replace</code> 几种。</p>
-<p><strong><code>boolean query</code></strong> 是一个或多个查询子句的集合。常见的组合方式有</p>
-<ul>
-<li><code>must</code> 与</li>
-<li><code>should</code> 或</li>
-<li><code>must_not</code> 非</li>
-<li><code>filter</code> 必须匹配，不参与算分</li>
-</ul>
-<div class="note note-info">
-            <p>ES 的过滤性查询会放到缓存里面，在下一次查询时会进一步提升性能。</p> 
-          </div>
-
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /indexName/_search<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;bool&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>      <span class="hljs-attr">&quot;must&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><br>        <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;term&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;city&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;上海&quot;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><br>      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>      <span class="hljs-attr">&quot;should&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><br>        <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;term&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;brand&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;希尔顿&quot;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span><br>        <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;term&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;brand&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;四季&quot;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><br>      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>      <span class="hljs-attr">&quot;must_not&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><br>        <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;range&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;price&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;lte&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">500</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><br>      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>      <span class="hljs-attr">&quot;filter&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><br>        <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;range&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;score&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><span class="hljs-attr">&quot;gte&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">45</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">&#125;</span><br>      <span class="hljs-punctuation">]</span><br>    <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<h4 id="搜索结果处理"><a href="#搜索结果处理" class="headerlink" title="搜索结果处理"></a>搜索结果处理</h4><h5 id="排序"><a href="#排序" class="headerlink" title="排序"></a>排序</h5><p>可以对 keyword 类型、数值类型、地理坐标类型、日期类型进行排序。使用 <code>sort</code> 字句处理。</p>
-<h5 id="分页"><a href="#分页" class="headerlink" title="分页"></a>分页</h5><p>ES 默认情况下只返回前 10 的数据，如果要查询更多数据就需要修改分页参数。使用 <code>from</code> 和 <code>size</code> 字句处理。ES 设定结果集查询的上限是 10000。</p>
-<p>在 ES 集群中，每一片 ES 集群中的数据会不一样。但不同分片中的排序和总排序可能会不一样。ES 提供了两种方案</p>
-<ul>
-<li>search after 分页时需要排序，即从上一次的排序值开始，查询下一页的数据。官方推荐。</li>
-<li>scroll 将排序数据形成快照，保存在内存。</li>
-</ul>
-<h5 id="高亮"><a href="#高亮" class="headerlink" title="高亮"></a>高亮</h5><p>即把搜索结果中的关键字突出显示。使用 <code>highlight</code> 关键字进行高亮标记。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /indexName/_search<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;query&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;match&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>      <span class="hljs-attr">&quot;FIELD&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;TEXT&quot;</span><br>    <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;highlight&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;fields&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>      <span class="hljs-attr">&quot;FIELD&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>        <span class="hljs-attr">&quot;pre_tags&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;em&gt;&quot;</span><span class="hljs-punctuation">,</span><br>        <span class="hljs-attr">&quot;post_tags&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;/em&gt;&quot;</span><br>      <span class="hljs-punctuation">&#125;</span><br>    <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<h3 id="数据聚合"><a href="#数据聚合" class="headerlink" title="数据聚合"></a>数据聚合</h3><p>集合即 SQL 中的 group by 功能。</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs json">GET /indexName/_search<br><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// 表明结果中不含文档，只包含聚合结果</span><br>  <span class="hljs-attr">&quot;aggs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span> <span class="hljs-comment">// 定义聚合</span><br>    <span class="hljs-attr">&quot;brandEggs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span> <span class="hljs-comment">// 聚合名字</span><br>      <span class="hljs-attr">&quot;terms&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span> <span class="hljs-comment">// 聚合的类型</span><br>        <span class="hljs-attr">&quot;field&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;brand&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// 参与聚合的字段</span><br>        <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20</span> <span class="hljs-comment">// 获取的聚合结果数量</span><br>      <span class="hljs-punctuation">&#125;</span><br>    <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
-
-<p>要是要实现 Metric 聚合（即计算总和、平均值这些），则需要定义子聚合，在分组后，对每组进行计算。</p>
 
                 
               </div>
@@ -707,7 +521,7 @@
     
       <span class="category-chain">
         
-  <a href="../../../../categories/web/" class="category-chain-item">web</a>
+  <a href="../../../../categories/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/" class="category-chain-item">分布式系统</a>
   
   
 
@@ -722,19 +536,11 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
-        <a href="../../../../tags/java/" class="print-no-link">#java</a>
-      
-        <a href="../../../../tags/spring/" class="print-no-link">#spring</a>
+        <a href="../../../../tags/%E8%B7%AF%E7%94%B1/" class="print-no-link">#路由</a>
       
         <a href="../../../../tags/%E5%88%86%E5%B8%83%E5%BC%8F/" class="print-no-link">#分布式</a>
       
         <a href="../../../../tags/spring-cloud/" class="print-no-link">#spring-cloud</a>
-      
-        <a href="../../../../tags/%E6%9C%8D%E5%8A%A1%E7%BD%91%E5%85%B3/" class="print-no-link">#服务网关</a>
-      
-        <a href="../../../../tags/%E9%93%BE%E8%B7%AF%E8%BF%BD%E8%B8%AA/" class="print-no-link">#链路追踪</a>
-      
-        <a href="../../../../tags/Elasticsearch/" class="print-no-link">#Elasticsearch</a>
       
     </div>
   
@@ -746,7 +552,7 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>微服务系统组件 - 2</div>
+      <div>微服务 - 服务网关与链路追踪</div>
       <div>https://tech.ivanclf.com/2025/11/11/microservices-components-2/</div>
     </div>
     <div class="license-meta">
@@ -791,9 +597,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="../../13/networking/" title="计算机通信与网络 - 1">
+                      <a href="../elasticsearch/" title="Elasticsearch - 倒排索引、文档操作与查询聚合">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">计算机通信与网络 - 1</span>
+                        <span class="hidden-mobile">Elasticsearch - 倒排索引、文档操作与查询聚合</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -801,8 +607,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="../../10/microservices-components/" title="微服务系统组件 - 1">
-                        <span class="hidden-mobile">微服务系统组件 - 1</span>
+                      <a href="../../../../2025/11/10/microservices-components/" title="微服务 - 服务发现、远程调用与容灾">
+                        <span class="hidden-mobile">微服务 - 服务发现、远程调用与容灾</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>
